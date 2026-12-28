@@ -1,3 +1,7 @@
+## 1.7.0
+
+Nowy dashboard z podsumowaniem, terminami, skrótami i menu. Usprawnienia widoku telefonu.
+
 ## 1.6.0
 
 Faktury PDF z wielostronicowym podglądem, dopasowanie opłat do cykli oraz kontrola powtórzeń.
