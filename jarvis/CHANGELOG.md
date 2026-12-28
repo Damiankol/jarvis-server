@@ -1,3 +1,7 @@
+# 1.1.0
+
+Jednorazowe kody QR w panelu Ingress, lista telefonów i cofanie uprawnień. Zgodność z ręcznym tokenem 1.0.
+
 # 1.0.0
 
 Dashboard na komputer i telefon, wspólne opłaty i wydarzenia, API /sync, pytania do Gemini oraz odczyt MCP. Baza z 0.9.2 pozostaje w miejscu.

@@ -1,4 +1,13 @@
-# JARVIS 1.0 • konfiguracja
+# JARVIS 1.1 • konfiguracja
+
+## Parowanie QR • JARVIS Home 1.1
+
+1. Zaktualizuj dodatek w tej samej instalacji i odśwież panel Ingress. Użytkownicy mający dostęp do tego panelu mogą dodawać i odłączać telefony. Ogranicz jego dostęp do zaufanych domowników.
+2. Przygotuj adres HTTPS API zgodnie z sekcją poniżej. Telefon musi docierać do POST /sync dodatku, z zachowaniem Authorization (schemat Pair przy rejestracji, Bearer później). Wyłącz rejestrowanie tego nagłówka i ciał odpowiedzi w proxy. Nie wystawiaj portu 8099 bezpośrednio w internecie. Strona logowania HA pod tym samym adresem nie wystarczy.
+3. W HA wybierz Telefony • QR. Sprawdź podpowiedziany adres, wpisz nazwę telefonu i utwórz kod. Kod ważny 120 sekund, jednorazowy. Nowy kod unieważnia poprzedni. Zamknięcie okna tylko ukrywa kod. Aby go natychmiast wyłączyć, wybierz Unieważnij kod.
+4. Na telefonie wybierz Sparuj telefon • skanuj QR. Zezwól na aparat, zeskanuj kod ze swojego panelu i zweryfikuj adres przed potwierdzeniem. Wybierz Dashboard • synchronizacja. Sprawdź wpis na liście w HA. Dla kolejnego telefonu wygeneruj nowy kod.
+5. Sparowany telefon ma dostęp do wspólnej bazy, MCP, pytań Gemini i funkcji głosowych. Odłącz w HA cofa dostęp przy następnym żądaniu. Usunięcie ustawień na samym telefonie nie cofa klucza po stronie serwera. Usuń nieużywane wpisy, także po ponownym parowaniu. Po odtworzeniu starej kopii HA sprawdź listę urządzeń.
+6. Przy korzystaniu tylko z QR możesz pozostawić phone_token pusty. Jeśli był ustawiony i stare telefony nie korzystają już z niego, wyczyść go w konfiguracji i uruchom dodatek ponownie. Cofnięcie tokenu QR nie blokuje wspólnego tokenu ręcznego.
 
 ## Aktualizacja
 
@@ -13,7 +22,7 @@ Panel działa bez Gemini. Wszystkie osoby z dostępem do niego mają pełny dost
 - Jarvis odczytuje zasób homeassistant://assist/context-snapshot. Widzą go osoby z dostępem do panelu i tokenu telefonu. Zaznaczenie pola przy pytaniu dołącza do Gemini bieżący odczyt, maksymalnie 16 000 znaków, tylko na jedno pytanie.
 - Stan domu i Android Auto korzystają z REST. Ustaw lamp na light.twoja_lampa i temperature na sensor.twoj_czujnik w °C. Pozostaw allow_light wyłączone na czas testów. Włączenie pozwala sterować wskazaną lampą głosem bez dodatkowego potwierdzenia. Rozpoznanie może być błędne. Nie przypisuj urządzeń związanych z bezpieczeństwem. Nagranie do 8 sekund jest przekazywane do Gemini.
 
-## Android 1.0
+## Android 1.0 i 1.1 • połączenie ręczne
 
 1. Ustaw phone_token na losowy sekret (np. wynik openssl rand -hex 32). Minimum 32 znaki ASCII. Zapisz i uruchom ponownie. Ten token umożliwia odczyt i zmianę wszystkich wpisów, odczyt MCP oraz używanie Gemini. Chroń telefon blokadą. W razie utraty zmień token na serwerze.
 2. Dla APK użyj prywatnego reverse proxy HTTPS z poprawnym certyfikatem. Skieruj POST /sync, /voice i /status do portu 8099 dodatku z zachowaniem ścieżki, Authorization i Content-Length. Jeśli działały polecenia w wersji 0.9, wystarczy dołączyć /sync. Użyj osobnego hosta, nie przechwytuj ścieżek HA. Nie publikuj portu 8099 w internecie. Port hosta domyślnie wyłączony. W sieci dodatków użyj nazwy hosta dodatku z HA. Dla zewnętrznego proxy udostępnij port tylko w zaufanej sieci.

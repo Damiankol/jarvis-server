@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
-<header><strong>◈ JARVIS <i>1.0</i></strong><small id="sync">Łączenie…</small><div class="line"><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
+<header><strong>◈ JARVIS <i>1.1</i></strong><small id="sync">Łączenie…</small><div class="line"><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
 <p id="err" role="alert"></p>
 <main><article><i>FINANSE</i><h1 id="total">—</h1><h2>Otwarte opłaty</h2><div id="bills"></div></article>
 <article id="center"><svg viewBox="-110 -110 220 220" fill="none" stroke="#52e9ff"><circle r="103" stroke-width="5" stroke-dasharray="1 4"/><circle r="91" stroke-width="3" stroke-dasharray="60 6 16 8"/><circle r="78" stroke-width="12" stroke-dasharray="32 9"/><circle r="65" stroke-width="2" stroke-dasharray="4 2"/><path d="M-45 -27H45L0 51Z" stroke-width="4"/><path fill="#acffff" d="M-29 -17H29L0 32Z"/></svg><i>DOM</i><h2 id="today"></h2><small id="count"></small><button onclick="queryHome('status')">Sprawdź stan domu</button></article>
@@ -64,4 +64,49 @@ async function queryHome(op){let id=++queryNo;$('output').textContent='Sprawdzam
  catch(e){if(id==queryNo)$('output').textContent=e.message}}
 $('chat').onsubmit=e=>{e.preventDefault();queryHome('ask')}
 refresh();setInterval(()=>{if(!document.hidden&&!saving)refresh()},20000)
-</script></html>
+</script><dialog id="phones"><footer><h2>Telefony</h2><button onclick="document.getElementById('phones').close()">Zamknij</button></footer>
+<form id="generate"><label>Adres HTTPS serwera JARVIS<input id="originField" required type=url placeholder="https://jarvis.example.org" maxlength=219></label>
+<label>Nazwa telefonu<input id="labelField" required maxlength=40 placeholder="Telefon 1"></label>
+<small>Adres musi już obsługiwać POST /sync. Kod daje dostęp do wspólnych danych i funkcji domu. Nie udostępniaj zdjęcia kodu.</small>
+<button class="primary" id="createCode">Utwórz kod QR</button></form>
+<canvas id="qrCode" hidden style="width:min(100%,320px);margin:14px auto;image-rendering:pixelated"></canvas>
+<small id="pairInfo" role=status></small><button id="cancelCode" hidden onclick="devices('cancel')">Unieważnij kod</button>
+<h3>Sparowane urządzenia</h3><div id="deviceList"></div>
+<small>Usunięcie telefonu cofa jego dostęp QR. Wspólny token ręczny działa niezależnie.</small></dialog>
+<script>
+let until=0,monitor=null,previous=0
+function clearCode(){let c=$('qrCode');c.width=1;c.hidden=true;c.style.display='none';until=0}
+function openPhones(){
+ $('phones').showModal();$('originField').value=location.protocol=='https:'?location.origin:''
+ $('pairInfo').textContent='';devices('devices')
+ monitor=setInterval(()=>{if(until){let left=Math.ceil((until-Date.now())/1000);if(left<=0){clearCode();$('pairInfo').textContent='Kod wygasł.'}else $('pairInfo').textContent='Zeskanuj w JARVIS Home • '+left+' s'}if(Date.now()-previous>3000)devices('devices')},1000)
+}
+$('phones').onclose=()=>{clearInterval(monitor);clearCode();$('labelField').value=''}
+let devSeq=0
+async function devices(op,id){
+ const num=++devSeq;previous=Date.now()
+ try{
+ let res=await rpc({op,id,url:$('originField').value,label:$('labelField').value})
+ if(num!=devSeq||!$('phones').open)return
+ if(res.grid){
+ let c=$('qrCode'),size=7;c.width=c.height=(res.grid.length+8)*size
+ let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#000'
+ res.grid.forEach((row,y)=>[...row].forEach((v,x)=>{if(v=='1')ctx.fillRect((x+4)*size,(y+4)*size,size,size)}))
+ c.hidden=false;c.style.display='block';until=Date.now()+res.remaining*1000;$('pairInfo').textContent='Kod ważny przez 120 sekund.';c.scrollIntoView({block:'nearest'})
+ }
+ if(!res.remaining){if(until)$('pairInfo').textContent='Kod nieaktywny. Sprawdź listę urządzeń.';clearCode()}
+ if(op=='cancel')$('pairInfo').textContent='Kod unieważniono.'
+ $('cancelCode').hidden=!res.remaining;$('createCode').textContent=res.remaining?'Zastąp poprzedni kod':'Utwórz kod QR'
+ $('deviceList').replaceChildren()
+ for(let [key,name,ts] of res.devices){
+ let div=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),btn=document.createElement('button')
+ div.className='item';b.textContent=name;sm.textContent=new Date(ts*1000).toLocaleString('pl-PL');b.append(sm);btn.textContent='Odłącz'
+ btn.onclick=()=>{if(confirm('Cofnąć dostęp dla '+name+'?'))devices('revoke',key)}
+ div.append(b,btn);$('deviceList').append(div)}
+ if(!res.devices.length)$('deviceList').textContent='Brak sparowanych telefonów.'
+ }catch(e){$('pairInfo').textContent='Sprawdź adres HTTPS bez ścieżki i połączenie z dodatkiem. '+e.message}
+}
+$('generate').onsubmit=e=>{e.preventDefault();devices('invite')}
+if(!native)$('telButton').hidden=false
+</script>
+</html>

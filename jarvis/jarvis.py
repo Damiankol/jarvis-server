@@ -64,12 +64,12 @@ def action(cmd):
         except Exception:out.append('Temperatura niedostępna.')
     return ' '.join(out)
 
-def app(env,start):
+def app(env,start,paired=False):
     def reply(msg,code='200 OK'):
         start(code,[('Content-Type','application/json; charset=utf-8'),('Cache-Control','no-store')])
         return [json.dumps({'answer':msg},ensure_ascii=False).encode()]
     token=get('PHONE_TOKEN')
-    if len(token)<32 or not hmac.compare_digest(env.get('HTTP_AUTHORIZATION','').encode(),('Bearer '+token).encode()):
+    if not paired and (len(token)<32 or not hmac.compare_digest(env.get('HTTP_AUTHORIZATION','').encode(),('Bearer '+token).encode())):
         return reply('Brak dostępu','401 Unauthorized')
     path=env['PATH_INFO']
     if env['REQUEST_METHOD']!='POST' or path not in ('/status','/voice'):return reply('Błąd','404 Not Found')

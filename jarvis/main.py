@@ -3,20 +3,28 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import integrations,hmac
+import integrations,hmac,pairing
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
 def app(e,start):
  path=e['PATH_INFO']
- if path in ('/voice','/status'):return jarvis.app(e,start)
+
  def send(obj,code='200 OK',web=False):
   start(code,[('Content-Type',('text/html' if web else 'application/json')+'; charset=utf-8'),('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'")])
   return [(obj if web else json.dumps(obj,ensure_ascii=False)).encode()]
  ingress=e.get('REMOTE_ADDR')=='172.30.32.2'
  token=jarvis.get('PHONE_TOKEN')
- phone=path=='/sync' and len(token)>=32 and hmac.compare_digest(e.get('HTTP_AUTHORIZATION','').encode(),('Bearer '+token).encode())
- if not (ingress or phone):return send({'error':'Odmowa dostępu'},'403 Forbidden')
+ header=e.get('HTTP_AUTHORIZATION','')
  db=sqlite3.connect(root/'jarvis.db',timeout=6)
  try:
+  pairing.setup(db)
+  if path=='/sync' and header.startswith('Pair ') and e['REQUEST_METHOD']=='POST':
+   value=pairing.redeem(db,header)
+   if value:return send({'token':value})
+   return send({'error':'Kod nieaktywny'},'403 Forbidden')
+  paired=pairing.authorized(db,header)
+  if path in ('/voice','/status'):return jarvis.app(e,start,paired)
+  phone=path=='/sync' and (paired or (len(token)>=32 and hmac.compare_digest(header.encode(),('Bearer '+token).encode())))
+  if not (ingress or phone):return send({'error':'Odmowa dostępu'},'403 Forbidden')
   with db:
    db.execute('create table if not exists items(id integer primary key autoincrement, title text, day text, cents integer, owner text, done integer default 0)')
    db.execute('create table if not exists config(id integer primary key, secret text)')
@@ -32,6 +40,9 @@ def app(e,start):
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
+  if op in ('invite','cancel','revoke','devices'):
+   if not ingress or phone or f.get('key')!=key:return send({'error':'Tylko panel HA'},'403 Forbidden')
+   return send(pairing.manage(db,f))
   if op in ('ask','mcp','status'):
    try:
     if op=='status':msg=jarvis.action('status')
@@ -56,6 +67,6 @@ def app(e,start):
     db.execute('update items set done=? where id=?',(f['done'],f['id']))
    elif op!='list':raise ValueError()
   db.row_factory=sqlite3.Row
-  return send(dict(items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32))
+  return send(dict(items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
  except (ValueError,TypeError,KeyError,AttributeError,OverflowError):return send({'error':'Niepoprawne dane'},'400 Bad Request')
  finally:db.close()
