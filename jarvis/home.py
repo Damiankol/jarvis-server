@@ -118,7 +118,7 @@ def lookup(cards,query):
     if len(found)>1:return 'Kilka wyników. Doprecyzuj nazwę lub ID. '+', '.join(x['id'] for x in found[:3])
     return found[0]['label']+' • '+found[0]['value']
 
-def run(db,f,opts):
+def run(db,f,opts,scope=1):
     if f['op']=='lampSet':
         if not opts.get('allow_light') or f.get('id')!=opts['lamp'] or f.get('state') not in ('on','off'):raise ValueError()
         global cache
@@ -130,13 +130,13 @@ def run(db,f,opts):
     if f['op']=='layoutSave':
         with db:
             db.execute('begin immediate')
-            return layout.save(db,f)
+            return layout.save(db,f,scope)
     if f['op']=='series':
         layout.valid(f['ids'],f['hours'])
         try:return layout.series(f['ids'],f['hours'])
         except Exception:return dict(error='Nie udało się pobrać historii z HA.')
     with db:
-        board=layout.load(db)
+        board=layout.load(db,scope)
         db.execute('create table if not exists home_roles(id integer primary key, roles text)')
         stored=db.execute('select roles from home_roles where id=1').fetchone()
         roles=json.loads(stored[0]) if stored else {}

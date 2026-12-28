@@ -313,6 +313,41 @@ class Journey(unittest.TestCase):
         expect(p.locator('#familyList')).to_contain_text('Chleb')
         p.tap('#familyList input');expect(p.locator('#familyList input')).to_be_checked()
         self.assertFalse(self.ops('service'))
+    def test_phone_layout(self):
+        for key in 'xy':
+            self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest(key*43),))
+        def api(key,op,**kw):
+            return json.loads(call('/sync',dict(op=op,**kw),'Bearer '+key*43,False)['body'])
+        before=api('x','phoneEdit')
+        t=self.ctx.new_page();t.set_default_timeout(4000)
+        t.on('pageerror',lambda e:self.errors.append(str(e)))
+        t.on('dialog',lambda d:d.accept())
+        def bridge(s):
+            f=json.loads(s)
+            if f['op'] not in ['list','tiles','phoneEdit','phoneSave','phonePreview']:raise ValueError()
+            f.pop('key',None);return api('x',**f)
+        t.expose_function('mockPost',bridge)
+        t.add_init_script('window.JarvisSync={speak:()=>{},post:(i,s)=>mockPost(s).then(d=>window.receive(i,d))}')
+        t.goto(BASE);t.tap('#phoneEdit')
+        t.tap('[aria-label="Przesuń wyżej: Stan domu"]')
+        t.tap('[aria-label="Ukryj: Opłaty"]')
+        expect(t.locator('.dRow').first).to_have_attribute('data-block','house')
+        for width in [320,390]:
+            t.set_viewport_size(dict(width=width,height=844))
+            self.assertLessEqual(t.evaluate("$('designer').scrollWidth-$('designer').clientWidth"),0)
+        t.tap('[aria-label="Temperatury"]');t.tap('#designerSave')
+        expect(t.locator('#designer')).to_be_hidden()
+        t.reload();expect(t.locator('.panel h2')).to_have_text('Temperatury')
+        expect(t.locator('#billsBox')).to_be_hidden()
+        t.tap('[data-page=bills]');expect(t.locator('#bills .item')).to_be_visible()
+        self.assertIn('error',api('x','phoneSave',rev=before['rev'],blocks=[]))
+        self.assertEqual(api('y','phoneEdit')['blocks'],before['blocks'])
+        self.assertEqual(self.sql('select count(*) from home_layout where id=1'),[(0,)])
+        t.tap('[data-page=settings]');t.tap('#layoutEdit')
+        t.tap('[aria-label="Użyj wspólnego układu HA"]')
+        expect(t.locator('#designer')).to_be_hidden()
+        expect(t.locator('#billsBox')).to_be_visible()
+        self.assertEqual(api('x','phoneEdit')['blocks'],before['blocks'])
     def test_native(self):
         """LIFE-01 ISO-03 BOOT-01 | Inject Android bridge adapter with paired token, tap dashboard actions | Only paired data returned and HA admin controls hidden"""
         self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('y'*43),))

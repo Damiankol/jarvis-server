@@ -43,7 +43,7 @@ public class Diagnostics extends Activity {
   card=light?0xfffffdf8:0xff20211e;muted=light?0xff5e706d:0xffa3b3b0;
   ScrollView sc=new ScrollView(this);sc.setFitsSystemWindows(true);sc.setBackgroundColor(light?0xfff8f9f6:0xff101819);
   layout=new LinearLayout(this);layout.setOrientation(1);layout.setPadding(dp(21),dp(26),dp(21),dp(48));sc.addView(layout);
-  label("J A R V I S    /    2.0.0",13,accent);label("Diagnostyka",30,ink);
+  label("J A R V I S    /    2.1.0",13,accent);label("Diagnostyka",30,ink);
   label("Testy uruchamiasz osobno. Raport nie zawiera adresu, tokenu, zdjęć ani wpisów rodziny.",14,muted);
   if(state!=null&&state.containsKey("file"))photo=new File(getCacheDir(),"capture/"+state.getString("file"));
   for(int i=0;i<6;i++){
@@ -66,7 +66,7 @@ public class Diagnostics extends Activity {
    }
   }
   button("Kopiuj raport",()->{
-   String s="JARVIS 2.0.0 • Android "+Build.VERSION.RELEASE+" • "+stamp(System.currentTimeMillis());
+   String s="JARVIS 2.1.0 • Android "+Build.VERSION.RELEASE+" • "+stamp(System.currentTimeMillis());
    for(int i=0;i<6;i++)s+="\n"+names[i]+" • "+notes[i]+(i==2?" • "+background.getText():"");
    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("JARVIS",s));
    Toast.makeText(this,"Raport skopiowany",0).show();

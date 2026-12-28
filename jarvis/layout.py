@@ -14,9 +14,12 @@ lock=threading.Lock()
 def setup(db):
     db.execute('create table if not exists home_layout(id integer primary key,blocks text,rev integer)')
 
-def load(db):
+def load(db,scope=1):
     setup(db)
-    row=db.execute('select blocks,rev from home_layout where id=1').fetchone()
+    row=db.execute('select blocks,rev from home_layout where id=?',(scope,)).fetchone()
+    if scope!=1 and (not row or row[0] is None):
+        shared=load(db)
+        return dict(shared,rev=str(row[1] if row else 0)+'/'+str(shared['rev']),inherited=True)
     blocks,rev=(json.loads(row[0]),row[1]) if row else ([],0)
     have={b['id'] for b in blocks}
     # Okienka dodane w nowszej wersji pojawią się na końcu swojej kolumny.
@@ -48,7 +51,7 @@ def panel(b):
     if len({x['id'] for x in items})!=len(items):raise ValueError()
     return dict(title=words(b['title'],40),template=b['template'],hours=b.get('hours',24),items=items)
 
-def save(db,f):
+def save(db,f,scope=1):
     blocks=f['blocks']
     if not isinstance(blocks,list) or len(blocks)>30:raise ValueError()
     clean,seen=[],set()
@@ -61,9 +64,11 @@ def save(db,f):
             if not re.fullmatch('p[a-z0-9]{4,20}',key):raise ValueError()
             out.update(panel(b))
         clean.append(out)
-    if f['rev']!=load(db)['rev']:return dict(error='Układ zmienił się w innym oknie. Zamknij edycję i otwórz ją ponownie.')
-    db.execute('insert or replace into home_layout values(1,?,?)',(json.dumps(clean,ensure_ascii=False),f['rev']+1))
-    return load(db)
+    if f['rev']!=load(db,scope)['rev']:return dict(error='Układ zmienił się w innym oknie. Zamknij edycję i otwórz ją ponownie.')
+    reset=scope!=1 and f.get('inherit') is True
+    revision=int(str(f['rev']).split('/')[0])+1
+    db.execute('insert or replace into home_layout values(?,?,?)',(scope,None if reset else json.dumps(clean,ensure_ascii=False),revision))
+    return load(db,scope)
 
 def pretty(v,digits):
     text=f'{v:.{3 if digits is None else digits}f}'

@@ -1,3 +1,7 @@
+## 2.1.0
+
+Osobny edytor ekranu Dom dla każdego telefonu QR. Zmiana kolejności, widoczności i własne okienka oraz powrót do wspólnego układu. Aktualizuj także APK.
+
 ## 2.0.0
 
 Forma, przycisk głosowy na Androidzie, preferowany Assist HA, profile dla telefonów QR, notatki i zakupy. Po aktualizacji przypisz telefony w Ustawienia → Domownicy. Dostęp do Assist wymaga osobnego włączenia. Panel HA jest miejscem zarządzania profilami. Ogranicz jego dostęp do osób zaufanych. Zrób kopię zapasową.

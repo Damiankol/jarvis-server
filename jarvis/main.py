@@ -48,6 +48,15 @@ def app(e,start):
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
+  scope=1
+  if paired:
+   device=db.execute('select id from phones where hash=?',(pairing.digest(header[7:]),)).fetchone()
+   if not device:return send(dict(error='Telefon odłączony'),'403 Forbidden')
+   scope=-device[0]
+  personal={'phoneEdit':'layoutEdit','phoneSave':'layoutSave','phonePreview':'panelPreview'}
+  if op in personal:
+   if not paired:return send(dict(error='Sparuj telefon przez QR.'),'403 Forbidden')
+   return send(home.run(db,dict(f,op=personal[op]),opts,scope))
   if op in ('profiles','bindProfile','createProfile','controlProfile'):
    if phone or not ingress:return send(dict(error='Wymagany panel HA'),'403 Forbidden')
    return send(assistant.admin(db,f))
@@ -60,10 +69,10 @@ def app(e,start):
    if not member or not member[2]:return send(dict(error='Brak zgody na sterowanie w profilu.'),'403 Forbidden')
   if op in ("tiles","tilesSave","tilesList","lampSet","layoutEdit","layoutSave","panelPreview","series","entities","entityRead"):
    if op=='series' and not ingress:
-    with db:shown={x['id'] for b in layout.load(db)['blocks'] if b['kind']=='panel' for x in b['items']}
+    with db:shown={x['id'] for b in layout.load(db,scope)['blocks'] if b['kind']=='panel' for x in b['items']}
     if not paired or not isinstance(f.get('ids'),list) or not all(isinstance(i,str) and i in shown for i in f['ids']):return send({"error":"Encja nie jest na ekranie Dom"},"403 Forbidden")
    if not ((ingress and not phone) or (paired and op in ("tiles","lampSet","series","entities","entityRead"))):return send({"error":"Wymagany panel HA lub parowanie QR"},"403 Forbidden")
-   return send(home.run(db,f,opts))
+   return send(home.run(db,f,opts,scope))
   if op in ('scan','photo','forgetPhoto','invoice','match','previewPdf') or f.get('photo'):
    if not (paired or (ingress and not phone)):return send({'error':'Sparuj urządzenie kodem QR.'},'403 Forbidden')
    if op in ('scan','previewPdf'):
@@ -152,7 +161,7 @@ def app(e,start):
     if not device:return send({},'403 Forbidden')
     return send(reminders.poll(db,device[0],summary,waste=(gmina.view(db,opts) or {}).get('pickups',())))
    town=gmina.view(db,opts)
-   board=layout.load(db) if paired or not phone else None
+   board=layout.load(db,scope) if paired or not phone else None
   db.row_factory=sqlite3.Row
   return send(dict(**summary,gmina=town,layout=board,plans=[dict(r) for r in db.execute('select * from plans')],people=sorted({r['owner'] for r in catalog.run(db,{'op':'catalog'})['rows']}),items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done,paid,payer,exists(select 1 from birthdays where item=items.id) as birthday,exists(select 1 from documents where item=items.id) as attached from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
  except (ValueError,TypeError,KeyError,AttributeError,OverflowError):return send({'error':'Niepoprawne dane'},'400 Bad Request')
