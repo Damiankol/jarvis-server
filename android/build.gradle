@@ -3,7 +3,7 @@ android {
  namespace 'pl.dom.jarvis'
  compileSdk 35
  buildToolsVersion '35.0.0'
- defaultConfig { applicationId 'pl.dom.jarvis'; minSdk 26; targetSdk 35; versionCode 21; versionName '1.9.2' }
+ defaultConfig { applicationId 'pl.dom.jarvis'; minSdk 26; targetSdk 35; versionCode 22; versionName '1.10.0' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation('com.journeyapps:zxing-android-embedded:4.3.0') { transitive = false }; implementation 'com.google.zxing:core:3.5.3'; implementation 'androidx.lifecycle:lifecycle-common:2.3.1'; implementation 'androidx.car.app:app:1.7.0'; implementation 'androidx.car.app:app-projected:1.7.0' }

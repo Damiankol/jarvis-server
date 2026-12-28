@@ -1,5 +1,5 @@
 name: JARVIS Server
-version: "1.9.2"
+version: "1.10.0"
 description: Kalendarz i opłaty rodziny, serwer głosowy JARVIS Home
 slug: jarvis
 arch: [amd64, aarch64]
@@ -20,6 +20,7 @@ options:
   lamp: light.podjazd
   temperature: sensor.temperatura_salon
   allow_light: false
+  gmina_rejon: "brak"
 schema:
   mcp_token: password
   mcp_url: str
@@ -29,3 +30,4 @@ schema:
   lamp: str
   temperature: str
   allow_light: bool
+  gmina_rejon: list(brak|1|2|3|4|5|6|7|8|9)

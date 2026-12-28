@@ -3,9 +3,11 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import home,invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
+import gmina,home,invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
-if os.getenv('JARVIS_SCHEDULER')=='1':finance.worker(root/'jarvis.db')
+if os.getenv('JARVIS_SCHEDULER')=='1':
+ finance.worker(root/'jarvis.db')
+ gmina.worker(root/'jarvis.db',opts)
 def app(e,start):
  path=e['PATH_INFO']
 
@@ -82,6 +84,8 @@ def app(e,start):
     if op=='status':msg=jarvis.action('status')
     else:
      ctx=integrations.snapshot(opts) if op=='mcp' or f.get('share') is True else ''
+     if op=='ask' and f.get('share') is True:
+      with db:ctx+='\n'+gmina.context(gmina.view(db,opts),finance.today().isoformat())
      msg=ctx if op=='mcp' else integrations.answer(str(f['text'])[:500],ctx)
    except Exception:
     return send({'error':'Sprawdź połączenie i uprawnienia. Przetestuj MCP osobno oraz sprawdź konfigurację Gemini.'})
@@ -128,8 +132,9 @@ def app(e,start):
    if op=='poll':
     device=db.execute('select id from phones where hash=?',(pairing.digest(header[7:]),)).fetchone()
     if not device:return send({},'403 Forbidden')
-    return send(reminders.poll(db,device[0],summary))
+    return send(reminders.poll(db,device[0],summary,waste=(gmina.view(db,opts) or {}).get('pickups',())))
+   town=gmina.view(db,opts)
   db.row_factory=sqlite3.Row
-  return send(dict(**summary,plans=[dict(r) for r in db.execute('select * from plans')],people=sorted({r['owner'] for r in catalog.run(db,{'op':'catalog'})['rows']}),items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done,paid,payer,exists(select 1 from birthdays where item=items.id) as birthday,exists(select 1 from documents where item=items.id) as attached from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
+  return send(dict(**summary,gmina=town,plans=[dict(r) for r in db.execute('select * from plans')],people=sorted({r['owner'] for r in catalog.run(db,{'op':'catalog'})['rows']}),items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done,paid,payer,exists(select 1 from birthdays where item=items.id) as birthday,exists(select 1 from documents where item=items.id) as attached from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
  except (ValueError,TypeError,KeyError,AttributeError,OverflowError):return send({'error':'Niepoprawne dane'},'400 Bad Request')
  finally:db.close()

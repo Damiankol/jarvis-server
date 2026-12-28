@@ -1,3 +1,7 @@
+## 1.10.0
+
+Terminy odbioru odpadów i ostrzeżenia Gminy Dąbrowa (opolskie) na ekranie Dom i w kalendarzu, przypomnienia o odpadach na telefony. Włącz, wybierając gmina_rejon w konfiguracji dodatku. Przypomnienia działają z obecnym APK, widok gminy w telefonie wymaga APK 1.10.0.
+
 ## 1.9.2
 
 Diagnostyka telefonu w Ustawieniach Androida JARVIS. Osobne sprawdzenie synchronizacji i dostępu do API Home Assistanta, lokalne powiadomienie, aparat, test Gemini i czas ostatniego żądania ekranu Android Auto. Wymaga APK 1.9.2.

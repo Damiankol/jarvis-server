@@ -1,6 +1,6 @@
 import datetime as dt,json,re,calendar,finance
 from zoneinfo import ZoneInfo
-TYPES={'bill':'Płatność','late':'Zaległość','birthday':'Urodziny','event':'Wydarzenie'}
+TYPES={'bill':'Płatność','late':'Zaległość','birthday':'Urodziny','event':'Wydarzenie','waste':'Odpady'}
 
 def setup(db):
     db.execute('create table if not exists birthdays(item integer primary key, original text)')
@@ -32,14 +32,14 @@ def manage(db,f):
         else:db.execute('insert into alerts(kind,clock,days,targets,title) values(?,?,?,?,?)',data)
     return dict(devices=list(devices.items()),rules=[dict(id=i,kind=k,clock=c,days=json.loads(d),targets=json.loads(t),title=n) for i,k,c,d,t,n in db.execute('select * from alerts')])
 
-def poll(db,device,summary,stamp=None):
+def poll(db,device,summary,stamp=None,waste=()):
     now=stamp or dt.datetime.now(ZoneInfo('Europe/Warsaw'))
     today=now.date()
     enabled=[r for r in manage(db,{'op':'rules'})['rules'] if device in r['targets'] and r['clock']<=now.strftime('%H:%M')]
     notices={}
-    def add(title,day,cents,birthday=False):
+    def add(title,day,cents,birthday=False,kind=None):
         delta=(dt.date.fromisoformat(day)-today).days
-        kind=('late' if delta<0 else 'bill') if cents else ('birthday' if birthday else 'event')
+        kind=kind or (('late' if delta<0 else 'bill') if cents else ('birthday' if birthday else 'event'))
         for rule in enabled:
             if kind!=rule['kind'] or (rule['title'] and rule['title'].casefold()!=title.casefold()):continue
             if kind=='late':
@@ -53,6 +53,7 @@ def poll(db,device,summary,stamp=None):
     for title,day,cents,b in db.execute('select title,day,cents,b.item from items i left join birthdays b on i.id=b.item where done=0'):
         add(title,day,cents,b)
     for x in summary['forecast']:add(x['title'],x['day'],x['cents'])
+    for x in waste:add(x['title'],x['day'],0,kind='waste')
     # A 31-day lead can cross the entire month of February.
     end=today+dt.timedelta(days=31)
     m=finance.month(end)
