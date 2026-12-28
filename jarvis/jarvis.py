@@ -35,6 +35,14 @@ def ha(path,body=None):
         raise ValueError()
     return api(base+'/api/'+path,{'Authorization':'Bearer '+get('HA_TOKEN')},body,2)
 
+def diagnostics():
+    # Fixed endpoint, read only. Never return HA data or exception contents.
+    try:
+        ok=ha('').get('message')=='API running.'
+    except Exception:
+        ok=False
+    return {'ha':ok,'geminiConfigured':bool(get('GEMINI_KEY') and get('GEMINI_MODEL'))}
+
 def action(cmd):
     if cmd=='no_key':return 'Ustaw model i klucz Gemini na serwerze.'
     if cmd not in ('status','light','temp','on','off'):return 'Nie rozpoznano. Zapytaj o temperaturę lub światło na podjeździe.'

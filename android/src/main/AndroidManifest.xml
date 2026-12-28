@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<queries><package android:name="com.google.android.projection.gearhead"/><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+<application android:allowBackup="false" android:label="JARVIS Home" android:usesCleartextTraffic="false" android:icon="@drawable/core" android:theme="@android:style/Theme.Material.NoActionBar">
+<provider android:name="androidx.core.content.FileProvider" android:authorities="pl.dom.jarvis.documents" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/doc_paths"/></provider>
+<service android:name=".Alerts" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
+<meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>
+<meta-data android:name="androidx.car.app.minCarApiLevel" android:value="5"/>
+<activity android:name=".Diagnostics" android:exported="false"/>
+<activity android:name=".Main" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+<service android:name=".Drive" android:exported="true"><intent-filter><action android:name="androidx.car.app.CarAppService"/><category android:name="androidx.car.app.category.IOT"/></intent-filter></service>
+</application></manifest>

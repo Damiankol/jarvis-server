@@ -76,6 +76,7 @@ def app(e,start):
   if op in ('invite','cancel','revoke','devices'):
    if not ingress or phone or f.get('key')!=key:return send({'error':'Tylko panel HA'},'403 Forbidden')
    return send(pairing.manage(db,f))
+  if op=='diagnostics':return send(jarvis.diagnostics())
   if op in ('ask','mcp','status'):
    try:
     if op=='status':msg=jarvis.action('status')

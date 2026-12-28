@@ -7,3 +7,7 @@ __pycache__/
 /journeys.jsonl
 /lifecycle.jsonl
 /edges.jsonl
+
+/android/build/
+/android/.gradle/
+/android/local.properties

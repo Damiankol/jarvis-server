@@ -8,6 +8,16 @@ class Tests(unittest.TestCase):
  def call(self,path='/status',token='z'*32):
   b=bytes(8000)
   return json.loads(j.app(dict(HTTP_AUTHORIZATION='Bearer '+token,PATH_INFO=path,REQUEST_METHOD='POST',CONTENT_LENGTH=str(len(b)),**{'wsgi.input':io.BytesIO(b)}),lambda s,h:setattr(self,'code',s))[0])['answer']
+ def test_diagnostics(self):
+  with patch.object(j,'ha',return_value={'message':'API running.','private':42}) as ha:
+   self.assertEqual(j.diagnostics(),dict(ha=True,geminiConfigured=True))
+   ha.assert_called_once_with('')
+ def test_diagnostics_offline(self):
+  with patch.dict(os.environ,{'GEMINI_KEY':''}),patch.object(j,'ha',side_effect=TimeoutError('sensitive')):
+   self.assertEqual(j.diagnostics(),dict(ha=False,geminiConfigured=False))
+ def test_diagnostics_unexpected(self):
+  with patch.object(j,'ha',return_value={'message':'Unauthorized'}):
+   self.assertFalse(j.diagnostics()['ha'])
  def test_denied(self):
   self.call(token='wrong');self.assertIn('401',self.code)
  def test_status(self):

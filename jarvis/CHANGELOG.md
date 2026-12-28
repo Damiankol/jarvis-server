@@ -1,3 +1,7 @@
+## 1.9.2
+
+Diagnostyka telefonu w Ustawieniach Androida JARVIS. Osobne sprawdzenie synchronizacji i dostępu do API Home Assistanta, lokalne powiadomienie, aparat, test Gemini i czas ostatniego żądania ekranu Android Auto. Wymaga APK 1.9.2.
+
 ## 1.9.1
 
 Ochrona przed nadpisaniem wpłaty w dwóch sesjach, zachowanie nowego formularza i fokusu listy, blokada lampy podczas operacji oraz poprawa parowania QR przy wolnym łączu. Aktualizuj także aplikację na wszystkich telefonach.
