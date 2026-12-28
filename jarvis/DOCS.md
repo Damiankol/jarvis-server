@@ -95,3 +95,9 @@ Pasek na dole przełącza pięć widoków. Dom pokazuje do sześciu automatyczni
 W panelu dodatku w HA otwórz **Ustawienia → Encje na ekranie Dom**. Wyszukaj czujniki po nazwie lub identyfikatorze i wybierz do 12. Pusta lista przywraca automat. Ustawienie jest wspólne dla panelu i telefonów sparowanych kodem QR. Dostęp do całej listy obsługiwanych encji i jej konfiguracji ma wyłącznie panel HA.
 
 Serwer odczytuje stany przez API Home Assistanta. Nie wymaga Gemini ani MCP. Stan domu odświeża się co 30 sekund na widocznym ekranie Dom. Godzina pokazuje pobranie danych z HA, nie czas pomiaru czujnika. Ostrzeżenia pojawiają się także dla nieprzypiętych urządzeń, m.in. dla aktywnych czujników dymu, gazu, czadu, wilgoci, otwarcia i baterii do 15%. To informacja na dashboardzie. Funkcja nie wysyła powiadomień alarmowych na telefon.
+
+## Dom 1.9
+
+W panelu HA wybierz **Ustawienia → Encje na ekranie Dom → Temperatura i fotowoltaika**. Przypisz temperaturę wewnętrzną i zewnętrzną (°C lub °F), aktualną moc produkcji PV (W lub kW) oraz produkcję dzienną (Wh lub kWh). Dla ostatniego pola wybierz licznik resetowany codziennie. Ustawienia są wspólne dla sparowanych urządzeń. Bez wyboru pierwsza temperatura korzysta z konfiguracji temperature. Pozostałe wartości wymagają przypisania. Wykres odczytuje dzisiejszą historię czujnika mocy z HA w strefie Europe/Warsaw, z pamięcią podręczną do trzech minut. Wymaga rejestrowania historii i co najmniej dwóch punktów w różnych minutach. Brak odczytu nie oznacza zerowej produkcji.
+
+Kafelek światła ma przycisk tylko dla lampy skonfigurowanej w lamp, gdy allow_light jest włączone. Wybrany motyw pozostaje na danym urządzeniu. Skrót Ctrl+K lub Cmd+K otwiera pole asystenta. Dolny pasek zachowuje wszystkie pięć zakładek.

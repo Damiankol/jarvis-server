@@ -2,21 +2,24 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
-<body data-view="home"><header id="top"><strong><span class="logo">◈</span> JARVIS</strong><small id="sync">Łączenie…</small><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
+<body data-view="home"><header id="top"><strong><svg class="core" width="30" height="30" viewBox="-16 -16 32 32" fill="none" stroke="currentColor"><circle r="14" stroke-dasharray="24 5" /><circle r="10.5" opacity=".45"/><path d="M-6 -4H6L0 6Z" stroke-width="1.5" stroke-linejoin="round"/></svg> JARVIS</strong><small id="sync">Łączenie…</small><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
 <h1 id="tabTitle"></h1><section id="more"><button hidden id="tileEdit" onclick="editTiles()">Encje na ekranie Dom</button>
 <button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button>
-<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><small>JARVIS Home · 1.8</small></section>
+<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><small>JARVIS Home · 1.9</small></section>
 <p id="err" role="alert"></p>
-<div id="sky">
-<canvas id="land"></canvas>
-<svg viewBox="-110 -110 220 220" fill="none" stroke="#b6ffff" aria-hidden="true"><circle r="102" opacity=".6" stroke-dasharray="1 4"/><circle r="95" stroke-width="2" stroke-dasharray="85 7 11 8"/><circle r="85" stroke-width="6" stroke-dasharray="1 4"/><circle r="73" stroke-width="3" stroke-dasharray="48 6 8 18"/><circle r="61" stroke-width="8" stroke-dasharray="29 3" opacity=".6"/><circle r="50" fill="#68faff" fill-opacity=".26"/><path d="M-35 -20H35L0 40Z" stroke-width="3"/><path fill="#f3ffff" d="M-24 -13H24L0 27Z"/></svg>
-<div id="welcome"><div id="today"></div><h2 id="hello">Dzień dobry!</h2><div class="caption">Do zapłaty łącznie</div><h1 id="total">—</h1><div id="count"></div></div></div>
+<div id="overview"><div id="sky"><svg class="art" viewBox="0 0 600 190" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true"><defs><linearGradient id="wave"><stop stop-color="currentColor" stop-opacity="0"/><stop offset=".58" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".12"/></linearGradient><radialGradient id="glow"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
+<circle cx="474" cy="91" r="95" fill="url(#glow)"/><path d="M180 134 C290 140 340 40 440 87.0 S540 130 625 46" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 135 C290 141 340 44 440 88.6 S540 127 625 49" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 136 C290 142 340 48 440 90.2 S540 124 625 52" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 137 C290 143 340 52 440 91.8 S540 121 625 55" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 138 C290 144 340 56 440 93.4 S540 118 625 58" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 139 C290 145 340 60 440 95.0 S540 115 625 61" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 140 C290 146 340 64 440 96.6 S540 112 625 64" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 141 C290 147 340 68 440 98.2 S540 109 625 67" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 142 C290 148 340 72 440 99.8 S540 106 625 70" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 143 C290 149 340 76 440 101.4 S540 103 625 73" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 144 C290 150 340 80 440 103.0 S540 100 625 76" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 145 C290 151 340 84 440 104.6 S540 97 625 79" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 146 C290 152 340 88 440 106.2 S540 94 625 82" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 147 C290 153 340 92 440 107.8 S540 91 625 85" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 148 C290 154 340 96 440 109.4 S540 88 625 88" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 149 C290 155 340 100 440 111.0 S540 85 625 91" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 150 C290 156 340 104 440 112.6 S540 82 625 94" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 151 C290 157 340 108 440 114.2 S540 79 625 97" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 152 C290 158 340 112 440 115.8 S540 76 625 100" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 153 C290 159 340 116 440 117.4 S540 73 625 103" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 154 C290 160 340 120 440 119.0 S540 70 625 106" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 155 C290 161 340 124 440 120.6 S540 67 625 109" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 156 C290 162 340 128 440 122.2 S540 64 625 112" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 157 C290 163 340 132 440 123.80000000000001 S540 61 625 115" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><g stroke="currentColor"><circle cx="474" cy="91" r="70" stroke-width=".6" opacity=".26"/><circle class="orbit" cx="474" cy="91" r="60" stroke-dasharray="1 4" opacity=".68" stroke-width="2"/><circle cx="474" cy="91" r="46" opacity=".4" stroke-width=".6"/><path d="M459 82H489L474 108Z" stroke-linejoin="round" stroke-width="1.2"/><path d="M465 86H483L474 101Z" fill="currentColor" fill-opacity=".26" stroke-width=".45"/><circle cx="474" cy="91" r="2" fill="currentColor"/></g></svg><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div></div>
+<div id="stats">
+<div><small>Temperatura</small><b id="inside">—</b><span id="outside">—</span></div>
+<div><small>Fotowoltaika</small><b id="pv">—</b><span id="daily">—</span></div>
+<div><small>Otwarte opłaty</small><b id="total">—</b><div id="count"></div></div>
+<div><small>Najbliższy termin</small><b id="nextDate">—</b><span id="nextTitle">—</span></div></div>
+<div id="house"><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><div id="alerts"></div><div id="tileGrid"></div><small id="lampInfo" role="status"></small></div>
 <nav id="actions"><button id="scanBtn" onclick="scanStart()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M4 12h16"/></svg></span> Skanuj <em>fakturę</em></button><button onclick="plan()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5 M20 11a8 8 0 1 0-2 7"/></svg></span> Nowy cykl</button><button onclick="go('reports')"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19v-7h3v7z M11 19V5h3v14z M18 19V9h3v10z"/></svg></span> Raporty</button><button onclick="$('question').focus();$('assistant').scrollIntoView()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3Z M19 2v6 M16 5h6"/></svg></span> Asystent</button></nav>
-<div id="house"><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><div id="alerts"></div><div id="tileGrid"></div></div>
-<div class="line" id="billActions"><button onclick="scanStart()">Skanuj fakturę</button><button onclick="plan()">Nowy cykl</button><button onclick="go('reports')">Historia i raporty</button></div>
+</div><div class="line" id="billActions"><button onclick="scanStart()">Skanuj fakturę</button><button onclick="plan()">Nowy cykl</button><button onclick="go('reports')">Historia i raporty</button></div>
 <section id="calPanel"><footer><button aria-label="Poprzedni miesiąc" onclick="moveMonth(-1)">‹</button><h2 id="calName"></h2><button aria-label="Następny miesiąc" onclick="moveMonth(1)">›</button></footer><div id="monthGrid"></div><small><span style="color:#70ecd9">●</span> Opłaty　<span style="color:#c5afff">●</span> Wydarzenia</small><div class="line"><button onclick="calMonth=localDay().slice(0,7);selectedDay='';calendarDraw()">Bieżący miesiąc</button><button onclick="openAdd();$('day').value=selectedDay||localDay()">＋ Dodaj</button></div><div id="calList"></div></section>
-<main><article><h2><span class="badge"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18 M7 15h4"/></svg></span> Opłaty <small id="feesN"></small></h2><div id="bills"></div><button id="allBills" onclick="go('bills')">Wszystkie opłaty →</button></article>
-<article><h2><span class="badge violet"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M9 15h2"/></svg></span> Wydarzenia <small id="eventsN"></small></h2><div id="agenda"></div><button onclick="go('calendar')">Otwórz kalendarz →</button></article></main>
+<div id="side"><div id="production"><div class="line"><span class="overline" id="pvLabel">Produkcja PV</span><small id="peak"></small></div><h2 id="pvTotal">—</h2><div id="plot"></div></div><main><article><h2><span class="badge"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18 M7 15h4"/></svg></span> Opłaty <small id="feesN"></small></h2><div id="bills"></div><button id="allBills" onclick="go('bills')">Wszystkie opłaty →</button></article>
+<article><h2><span class="badge violet"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M9 15h2"/></svg></span> Wydarzenia <small id="eventsN"></small></h2><div id="agenda"></div><button onclick="go('calendar')">Otwórz kalendarz →</button></article></main></div>
 <style>
 #money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin:12px 0}
 #money article{padding:16px;min-width:0}
@@ -47,7 +50,7 @@
 <p>Jedna seria na nazwę. Zapis zastępuje plan o tej nazwie. Istniejące rachunki pozostają bez zmian.</p><p id="planError"></p>
 <div class="line"><button type=button onclick="$('planBox').close()">Anuluj</button><button class="primary">Włącz cykl</button></div></form></dialog>
 <section id="assistant"><footer><h2>✦ Asystent domowy</h2><small id="settings"></small><button onclick="queryHome('status')">Sprawdź stan domu</button></footer>
-<form class="line" id="chat"><input id="question" placeholder="Zapytaj Gemini o dom…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
+<form class="line" id="chat"><svg class="sound" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 11v2 M7 7v10 M12 3v18 M17 8v8 M22 11v2"/></svg><input id="question" placeholder="Zapytaj Jarvisa…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
 <p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
 </section><section id="past"><details id="history"><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
 <dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><div id="matchArea" hidden><label>Powiąż z opłatą<select id="matchChoice"></select></label><p id="matchInfo" role="status"></p></div><div id="docOpts" hidden><label><input id="attach" type=checkbox style="width:auto"> Zapisz dokument przy wpisie w bazie HA</label><small>Dokument będą mogli otworzyć domownicy z dostępem przez panel i sparowane telefony.</small><p id="docHint"></p></div><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
@@ -97,10 +100,13 @@ async function refresh(obj={op:'list'}){
  for(let [id,list] of [['bills',fees],['agenda',ev],['closed',d.items.filter(x=>x.done)]])$(id).replaceChildren(...(list.length?list.map(row):[Object.assign(document.createElement('div'),{className:'empty',textContent:({bills:'Wszystkie opłaty uregulowane',agenda:'Brak zaplanowanych wydarzeń',closed:'Historia jest pusta'})[id]})]))
  $('total').textContent=pln(fees.reduce((s,x)=>s+x.cents,0));$('eventsN').textContent=ev.length
  const now=new Date(),hour=now.getHours()
- $('today').textContent=now.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})
- $('hello').textContent=hour>=18||hour<5?'Dobry wieczór!':'Dzień dobry!'
+ $('today').textContent=now.toLocaleDateString('pl-PL',{weekday:'long'})+' · '+now.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})
+ $('hello').textContent=now.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})
+ const next=open.find(x=>x.day>=localDay())
+ $('nextDate').textContent=next?next.day.slice(5).split('-').reverse().join('.'):'—'
+ $('nextTitle').textContent=next?next.title+' · '+next.owner:'Brak terminów'
  $('feesN').textContent=fees.length
- const late=open.filter(x=>x.day<localDay()).length
+ const late=fees.filter(x=>x.day<localDay()).length
  const pill=(text,cls='')=>Object.assign(document.createElement('span'),{textContent:text,className:cls})
  $('count').replaceChildren(pill('Na dziś · '+open.filter(x=>x.day===localDay()).length),late?pill('Po terminie · '+late,'alert'):pill('Bez zaległości'))
  $('sync').className='ok'
@@ -655,44 +661,7 @@ main{display:flex;flex-direction:column;gap:12px;margin:12px 0}article,section,d
 }
 </style>
 <script>
-function paint(){
- const el=$('land'),w=el.clientWidth,h=el.clientHeight
- if(!w||!h)return
- el.width=w*2;el.height=h*2
- const c=el.getContext('2d');c.scale(2,2)
- let seed=814
- function rand(){seed=seed*16807%2147483647;return seed/2147483647}
- const sky=c.createLinearGradient(0,0,0,h)
- ;['#081934','#153b63','#277d97','#88dfdb','#3386a5','#0d2542'].forEach((v,i)=>sky.addColorStop([0,.27,.54,.73,.75,1][i],v))
- c.fillStyle=sky;c.fillRect(0,0,w,h)
- for(let i=0;i<330;i++){
- c.fillStyle='rgba(212,250,255,'+rand()*.8+')';c.fillRect(rand()*w,rand()*h*.62,1.3,1.3)}
- const glow=c.createRadialGradient(w*.79,h*.42,0,w*.79,h*.42,h*.58)
- glow.addColorStop(0,'#2bf6ed88');glow.addColorStop(1,'#00cccc00');c.fillStyle=glow;c.fillRect(0,0,w,h)
- for(let i=0;i<100;i++){
- c.beginPath();c.moveTo(w*.22,h*.65);c.bezierCurveTo(w*.57,h*(.45-i/600),w*.46,h*(.1-i/500),w*.94,-12)
- c.strokeStyle='rgba(61,245,209,'+(.008+rand()*.017)+')';c.stroke()}
- function ridge(points,color){
- c.beginPath();c.moveTo(0,h)
- for(let i=1;i<points.length;i++){
- const [a,b]=points[i-1],[x,y]=points[i]
- for(let j=0;j<36;j++){let t=j/36;c.lineTo(w*(a+t*(x-a)),h*(b+t*(y-b))+rand()*3)}}
- c.lineTo(w,points.at(-1)[1]*h);c.lineTo(w,h);c.fillStyle=color;c.fill()}
- ridge([[0,.53],[.3,.57],[.43,.34],[.49,.46],[.55,.37],[.61,.56],[.66,.47],[.74,.65],[.87,.52],[.9,.54],[1,.26]],'#316886')
- ridge([[0,.43],[.38,.49],[.46,.63],[.57,.48],[.64,.63],[.68,.6],[.76,.7],[.88,.59],[.98,.39],[1,.45]],'#204968')
- ridge([[0,.5],[.45,.65],[.51,.59],[.6,.68],[.74,.74],[.88,.66],[1,.51]],'#123550')
- c.drawImage(el,0,h*.36*2,w*2,h*.38*2,0,h*.74,w,h*.26)
- const lake=c.createLinearGradient(0,h*.74,0,h);lake.addColorStop(0,'#67cddaee');lake.addColorStop(1,'#113951');c.fillStyle=lake;c.fillRect(0,h*.74,w,h*.26)
- for(let i=0;i<500;i++){let x=rand()*w;c.fillStyle=Math.abs(x-w*.79)<w*.045?'#c3ffff77':'#a2f9ff32';c.fillRect(x,h*(.74+rand()*.26),rand()*19,rand()*1.5)}
- for(let i=0;i<w;i++){
- const t=Math.abs(i/w-.78)*4.5
- const y=h*(1.07-.25*t*t/(1+t*t*.26)),s=(rand()**3*33+5)*Math.min(t,1.3)
- if(y>h+s)continue
- c.fillStyle='#071c30';c.fillRect(i,y,2,h-y)
- if(rand()<.3){for(let j=0;j<4;j++){let d=s*(j+1)*.032;c.beginPath();c.moveTo(i,y-s+j*s*.18);c.lineTo(i-d,y-s*.48+j*s*.18);c.lineTo(i+d,y-s*.48+j*s*.18);c.fill()}}
- }
-}
-new ResizeObserver(paint).observe($('sky'))
+
 </script><style>
 body:not([data-view=reports]) #past,body[data-view=bills] #allBills{display:none}
 #past{margin-top:14px}#history{margin:0}
@@ -755,7 +724,7 @@ body[data-view=reports] #money{grid-template-columns:repeat(auto-fit,minmax(min(
 </style>
 <dialog id="chooser"><footer><h2>Encje na ekranie Dom</h2><button onclick="$('chooser').close()">Zamknij</button></footer>
 <small>Wybierz do 12 encji dla panelu i wszystkich telefonów sparowanych kodem QR. Pusta lista oznacza wybór automatyczny. Ostrzeżenia pojawiają się niezależnie od wyboru.</small>
-<input type=search placeholder="Wyszukaj nazwę lub ID encji" id="searchTiles" oninput="filterTiles()"><div id="choices"></div>
+<details id="roles"><summary>Temperatura i fotowoltaika</summary><div id="roleFields"></div></details><input type=search placeholder="Wyszukaj nazwę lub ID encji" id="searchTiles" oninput="filterTiles()"><div id="choices"></div>
 <p id="selection"></p><footer><button onclick="pinned.clear();filterTiles()">Automatycznie</button><button class="primary" id="saveTiles" onclick="editTiles(true)">Zapisz</button></footer></dialog>
 <nav id="dock" aria-label="Nawigacja główna"></nav>
 <script>
@@ -786,7 +755,7 @@ async function loadTiles(force=false){
  try{
   const d=await rpc({op:'tiles',force})
   if(turn!==tilesTurn)return
-  $('tileTime').textContent='Odczyt '+d.stamp
+  metrics(d);$('tileTime').textContent='Odczyt '+d.stamp
   $('alerts').replaceChildren()
   for(const a of d.alerts.slice(0,3))$('alerts').append(piece('div','!  '+a.label+' · '+a.value))
   if(d.alerts.length>3){
@@ -798,11 +767,11 @@ async function loadTiles(force=false){
   for(const x of d.cards){
    const card=document.createElement('article')
    card.className=x.warning?'warn':x.offline?'offline':''
-   card.append(piece('small',x.kind),piece('b',x.value),piece('small',x.label))
+   card.append(piece('small',x.label),piece('b',x.value),piece('small',x.kind));decorate(card,x)
    $('tileGrid').append(card)
   }
   if(!d.cards.length)$('tileGrid').append(piece('small','Brak obsługiwanych odczytów. Wybierz encje w ustawieniach dodatku.'))
- }catch(e){if(turn===tilesTurn){$('tileTime').textContent='Brak odczytu';$('alerts').replaceChildren();$('tileGrid').replaceChildren(piece('small',e.message))}}
+ }catch(e){if(turn===tilesTurn){metrics(null);$('tileTime').textContent='Brak odczytu';$('alerts').replaceChildren();$('tileGrid').replaceChildren(piece('small',e.message))}}
 }
 function filterTiles(){
  const q=$('searchTiles').value.toLowerCase()
@@ -823,8 +792,8 @@ async function editTiles(save=false){
  if(!save){$('chooser').showModal();$('searchTiles').value='';$('choices').replaceChildren()}
  $('selection').textContent='Łączenie…';$('saveTiles').disabled=true
  try{
-  const d=await rpc({op:save?'tilesSave':'tilesList',pins:[...pinned]})
-  pinned=new Set(d.pins);available=d.choices
+  const d=await rpc({op:save?'tilesSave':'tilesList',pins:[...pinned],roles:save?selectedRoles():undefined})
+  pinned=new Set(d.pins);available=d.choices;populateRoles(d.roles)
   for(const id of pinned)if(!available.some(x=>x.id===id))available.unshift({id,label:id,value:'Brak danych'})
   filterTiles();$('saveTiles').disabled=false
   if(save){$('chooser').close();go('home')}
@@ -852,8 +821,230 @@ function calendarDraw(){
  $('calList').replaceChildren(...(show.length?show.map(row):['Brak wpisów w tym terminie.']))
 }
 if(!native)$('tileEdit').hidden=false
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+  e.preventDefault();go('home');$('question').focus();$('assistant').scrollIntoView()
+ }
+})
+function tone(t){
+ document.documentElement.dataset.tone=t
+ if(native&&native.appearance)native.appearance(t==='linen')
+ for(const b of $('tones').children)b.setAttribute('aria-pressed',String(b.dataset.tone===t))
+ try{localStorage.setItem('jarvis-tone',t)}catch{}
+}
+try{tone(localStorage.getItem('jarvis-tone')==='linen'?'linen':'obsidian')}catch{tone('obsidian')}
+const roleDefs={inside:['Temperatura w domu',['°C','°F']],outside:['Temperatura na zewnątrz',['°C','°F']],pv:['Moc fotowoltaiki',['W','kW']],daily:['Dzisiejsza produkcja PV',['Wh','kWh']]}
+function populateRoles(roles={}){
+ $('roleFields').replaceChildren()
+ for(const [role,[name,units]] of Object.entries(roleDefs)){
+  const label=piece('label',name),select=document.createElement('select')
+  select.id='role_'+role
+  select.add(new Option(role==='inside'?'Czujnik z konfiguracji':'Brak',''))
+  for(const x of available)if(x.id.startsWith('sensor.')&&units.includes(x.unit))select.add(new Option(x.label+' · '+x.id,x.id))
+  if(roles[role]&&!Array.from(select.options).some(o=>o.value===roles[role]))select.add(new Option(roles[role]+' • brak odczytu',roles[role]))
+  select.value=roles[role]||'';label.append(select);$('roleFields').append(label)
+ }
+}
+function selectedRoles(){
+ const roles={}
+ for(const role of Object.keys(roleDefs))if($('role_'+role)?.value)roles[role]=$('role_'+role).value
+ return roles
+}
+function metrics(d){
+ const m=d?.metrics||{},points=d?.history||[]
+ $('inside').textContent=m.inside?.value||'—'
+ $('outside').textContent=m.outside?'Zewn. '+m.outside.value:m.inside?.label||'Brak odczytu'
+ $('pv').textContent=m.pv?.value||'—'
+ $('daily').textContent=m.daily?m.daily.value+' dziś':m.pv?.label||'Brak odczytu'
+ $('pvTotal').textContent=m.daily?.value||m.pv?.value||'—'
+ $('pvLabel').textContent=m.daily?'Produkcja PV · Dziś':'Moc PV · Teraz'
+ $('homeState').className=!d?'':d.alerts.length?'warning':d.cards.some(c=>!c.offline)?'online':''
+ $('homeState').textContent=!d?'Brak połączenia z HA':d.alerts.length?'Ostrzeżenia w domu · '+d.alerts.length:d.cards.some(c=>!c.offline)?'Odczyt z domu · '+d.stamp:'Brak odczytów z domu'
+ $('plot').replaceChildren()
+ $('peak').textContent=m.pv&&m.daily?'Teraz '+m.pv.value:''
+ if(points.length<2){
+  $('plot').append(piece('small',m.pv?'Za mało danych z historii HA.':m.daily?'Wybierz czujnik mocy dla wykresu.':'Wybierz czujniki PV w panelu HA w ustawieniach encji.'))
+  return
+ }
+ const hi=points.reduce((a,b)=>a[1]>b[1]?a:b)
+ const max=hi[1]||1
+ const at=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
+ const coords=points.map(([minute,value])=>[minute/1440*600,116-105*value/max])
+ const path='M'+coords.map(pair=>pair.join(',')).join(' L')
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 600 120');svg.setAttribute('preserveAspectRatio','none')
+ svg.innerHTML='<defs><linearGradient id="sunFade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".28"/><stop offset="100%" stop-color="currentColor" stop-opacity=".01"/></linearGradient></defs><path d="M0 12H600M0 64H600M0 116H600" stroke="currentColor" opacity=".22" stroke-dasharray="3 5"/><path fill="url(#sunFade)" d="'+path+' L'+coords.at(-1)[0]+',116 L'+coords[0][0]+',116Z"/><path stroke="currentColor" stroke-width="1.7" fill="none" vector-effect="non-scaling-stroke" d="'+path+'"/>'
+ $('plot').append(svg,line('00:00','06:00','12:00','18:00','24:00'),piece('small','Szczyt · '+at(hi[0])+' · '+hi[1].toLocaleString('pl-PL')+' kW'))
+}
+function decorate(card,x){
+ const icon=piece('span','');icon.className='reading'
+ const path=x.id.startsWith('light.')?'M9 18H15 M10 21H14 M9 15C9 12 5 12 5 8A7 7 0 0 1 19 8C19 12 15 12 15 15Z':x.kind==='Temperatura'?'M9 14V5A3 3 0 0 1 15 5V14A5 5 0 1 1 9 14 M12 9V18':x.kind==='Wilgotność'?'M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2Z':x.kind==='Moc'||x.kind==='Energia'?'M14 2L5 14H11L10 22L20 9H13Z':'M3 11L12 3L21 11 M5 10V21H19V10'
+ icon.innerHTML='<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>'
+ card.append(icon)
+ if(x.active)card.classList.add('lit')
+ if(x.controllable){
+  card.classList.add('control')
+  const b=action(x.active?'Wyłącz':'Włącz',async()=>{
+   b.disabled=true
+   try{const r=await rpc({op:'lampSet',id:x.id,state:x.active?'off':'on'});$('lampInfo').textContent=r.message;await loadTiles(true)}
+   catch(e){$('lampInfo').textContent=e.message}
+   finally{b.disabled=false}
+  })
+  card.append(b)
+ }
+}
+
 go('home');refresh()
 setInterval(()=>{if(!document.hidden&&view==='home')loadTiles()},30000)
-</script></html>
+</script><style>
+:root{--bg:#101110;--card:#181917;--edge:#ffffff15;--aqua:#e7bc82;--muted:#a19f98;--ink:#f2efe9;--soft:#ffffff07;--hot:#e7bc8210;--active:#d3a46a42;--danger:#ffac94;--sage:#91b99c;--bar:#141513f7;--inverted:#11120f;color-scheme:dark}
+:root[data-tone=linen]{--bg:#f7f5ef;--card:#fffdf8;--edge:#37241120;--aqua:#92591c;--muted:#70695e;--ink:#292821;--soft:#65431006;--hot:#b5761610;--active:#b87c3047;--danger:#ac4425;--sage:#427352;--bar:#fffdf8f7;--inverted:#fff;color-scheme:light}
+body{max-width:1360px;background:radial-gradient(ellipse at 29% 0%,var(--hot),transparent 40%),var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;padding:0 clamp(20px,4vw,60px) calc(110px + env(safe-area-inset-bottom))}
+#top{height:78px;border-bottom:1px solid var(--edge);margin-bottom:26px;padding:0;gap:18px}
+#top strong{color:var(--ink);font-size:13px;font-weight:600;letter-spacing:3px}
+#top .core circle{animation:none}#top .core{width:30px;color:var(--aqua);filter:none}
+#sync{font-size:11px}#sync.ok:before{background:var(--sage)}
+#tones{display:flex;gap:2px;border-radius:22px;border:1px solid var(--edge);padding:3px}
+#tones button{font-size:12px;border:0;border-radius:20px;min-height:32px;padding:6px 12px;color:var(--muted);background:none}
+#tones [aria-pressed=true]{color:var(--ink);background:var(--soft);box-shadow:0 1px 5px #0001}
+button,input,select,#actions button,.item button,#agenda .item button,#monthGrid button,#count span,.dateTile,#agenda .dateTile,#alerts:not(:empty),.empty,main h2 small,#matchArea{background:var(--soft);border-color:var(--edge);color:var(--ink)}
+button{font-weight:500;min-height:40px;padding:10px 14px}
+button.primary,#top .primary,#chat .primary{background:var(--ink);color:var(--inverted);border-radius:24px}
+button:hover,#actions button:hover,.item button:hover,button.primary:hover,#monthGrid .picked{background:var(--hot);color:var(--aqua);border-color:var(--active)}
+#monthGrid .now,#monthGrid small,#monthGrid em,#money h2,#money summary,#history summary,#more #tileEdit,#bookMsg,#fileName,#scanStatus,#matchInfo,.badge,.violet,#actions span,#actions button:last-child span,#sums .line:last-child{color:var(--aqua)}
+#monthGrid em{color:var(--sage)}
+#money i,#agenda .item button:last-child,#money small,#settings{color:var(--muted)}
+#err,.late,#count .alert,#alerts:not(:empty),#tileGrid .warn b,.item .dateTile.overdue,#agenda .dateTile.overdue{color:var(--danger);background:transparent}
+.item,.item b,.item button,#agenda .item button,#money article,article,section,dialog,#records article,#rulesBox fieldset{border-color:var(--edge)}
+dialog,#money article,article,section{background:var(--card);border-radius:17px}
+#sky{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--edge)}
+#sky:after{display:none}
+#sky .art{position:absolute;inset:0;width:100%;height:100%;transform:none;filter:none;color:var(--aqua);z-index:-1}
+#sky circle{animation:none}
+@media(prefers-reduced-motion:no-preference){#sky .orbit{animation:rotate 42s linear infinite;transform-origin:474px 91px}}
+#welcome{padding:30px 0 34px}
+#today,#house h2,.overline,#stats small,main h2,#assistant h2{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+#hello{margin:10px 0 16px;font-weight:400;font-size:clamp(38px,4.4vw,62px);letter-spacing:-.055em;line-height:1.13}
+#homeState{font-size:13px;color:var(--muted);max-width:66%}
+#homeState:before{content:'';display:inline-block;background:var(--muted);border-radius:50%;width:6px;height:6px;margin:0 9px 2px 2px}
+#homeState.online:before{background:var(--sage);box-shadow:0 0 0 4px var(--soft)}
+#homeState.warning:before{background:var(--danger)}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);padding:24px 0;border-bottom:1px solid var(--edge)}
+#stats>div{border-left:1px solid var(--edge);padding:0 14px;min-width:0}
+#stats>div:first-child{padding-left:0;border:0}
+#stats b,#total{display:block;letter-spacing:-.04em;font-size:clamp(18px,1.58vw,23px);line-height:1.35;font-weight:450;margin:6px 0 3px;overflow-wrap:anywhere}
+#stats small{font-size:10px}
+#stats span,#count{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stats #count span{padding:0;background:none;font-weight:400}
+#stats #count .alert{color:var(--danger)}
+#stats #count span:first-child{display:none}
+#house{margin-top:24px}
+#house footer{margin-bottom:14px}
+#house footer small{margin-right:auto}
+#tileGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#tileGrid article{background:var(--soft);border:1px solid var(--edge);padding:16px 18px;position:relative}
+#tileGrid article.lit,#tileGrid article.warn{background:var(--hot);border-color:var(--active)}
+#tileGrid article b{font-size:18px;color:var(--ink);font-weight:450;letter-spacing:-.02em;margin:8px 0 0}
+#tileGrid article.offline b{color:var(--muted)}
+#tileGrid article small{font-size:12px;color:var(--muted);padding-right:26px}
+#tileGrid article small:first-child{color:var(--ink);font-size:14px;padding-right:25px}
+#tileGrid article .reading{position:absolute;right:15px;top:17px;color:var(--muted)}
+#tileGrid .lit .reading,#tileGrid .warn .reading{color:var(--aqua)}
+.reading svg{width:18px;height:18px}
+#tileGrid article button{position:absolute;right:10px;bottom:10px;padding:6px 10px;font-size:12px;color:var(--aqua)}
+#tileGrid .control b{padding-right:64px}
+#actions{margin:20px 0;gap:8px}
+#actions button{font-size:12px;padding:8px 4px}
+#actions span{margin-right:1px}
+#actions svg{width:18px}
+#production{padding:20px 0;border-bottom:1px solid var(--edge)}
+#production h2{font-size:29px;font-weight:400;letter-spacing:-1px;margin:10px 0}
+#production .line{justify-content:space-between}
+#plot svg{width:100%;height:120px;color:var(--aqua);filter:none;display:block}
+#plot .line{font-size:11px;color:var(--muted)}
+#plot:empty{display:none}
+body[data-view=home] #top{grid-area:top}
+body[data-view=home] #err{grid-area:err}
+body[data-view=home] #overview{grid-area:left;min-width:0}
+body[data-view=home] #side{grid-area:right;min-width:0;border-left:1px solid var(--edge);padding-left:34px}
+body[data-view=home] #assistant{grid-area:chat}
+body[data-view=home]{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:'top top' 'err err' 'left right' 'chat chat';column-gap:36px;align-items:start}
+body:not([data-view=home]) #overview,body:not([data-view=home]) #production,body:not([data-view=home],[data-view=bills]) #side{display:none}
+body[data-view=home] main{display:block;margin:0}
+body[data-view=home] main article{border:0;background:none;padding:20px 0;border-radius:0;border-bottom:1px solid var(--edge)}
+main h2{margin-bottom:8px}
+main h2 .badge{display:none}
+body[data-view=home] main article>button{color:var(--muted);background:none;border:none;text-align:left;padding:0;min-height:30px}
+.item{gap:9px;padding:12px 0}
+.item b{font-size:14px;font-weight:450}
+.item small{font-size:12px}
+.dateTile,#agenda .dateTile{background:none;color:var(--aqua);min-width:34px;font-size:16px;font-weight:500}
+#agenda .item button:last-child{padding:0 3px;min-height:24px;font-size:11px}
+#assistant{padding:20px 0;margin-top:8px;background:none;border:0}
+#chat{border:1px solid var(--edge);border-radius:28px;padding:6px 8px 6px 18px;background:var(--card)}
+#chat input{border:0;background:none;padding:6px;font-size:14px}
+#chat button{min-height:38px;border-radius:22px;font-size:12px}
+#chat svg{width:22px;color:var(--aqua);filter:none}
+#dock{background:var(--bar);border-color:var(--edge);box-shadow:0 -8px 27px #0001;backdrop-filter:blur(16px)}
+#dock button{color:var(--muted);font-weight:450}
+#dock button[aria-current=page],#dock button:hover{background:var(--hot);color:var(--aqua)}
+#roles{margin:10px 0}
+#roles summary{color:var(--aqua)}
+#roles select{max-width:100%}
+@media(max-width:1050px){
+body[data-view=home]{display:block}
+body[data-view=home] #side{padding:0;border:none}
+#sky .art{width:100%}
+}
+@media(max-width:720px){
+body{padding:0 18px calc(92px + env(safe-area-inset-bottom))}
+#top{height:68px;gap:6px;margin-bottom:12px}
+#top strong{font-size:11px;gap:5px;letter-spacing:2px}
+#top .core{width:23px}
+#top .line{gap:4px}
+#moreBtn{display:none}
+#top button.primary{font-size:12px;padding:8px 12px;min-height:36px}
+#tones button{font-size:10px;padding:6px 8px;min-height:27px}
+#sky .art{width:132%;left:-24%;top:-6%}
+#welcome{padding:20px 0 22px}
+#hello{font-size:clamp(30px,8.9vw,42px)}
+#today{font-size:10px}
+#homeState{font-size:12px;max-width:73%}
+#stats{grid-template-columns:repeat(2,1fr);row-gap:16px;padding:18px 0}
+#stats>div:nth-child(3){padding:0;border:0}
+#stats b,#total{font-size:20px}
+#tileGrid{gap:10px}
+#tileGrid article{padding:13px}
+#tileGrid article small:first-child{font-size:13px}
+#tileGrid article .reading{top:13px;right:12px}
+#tileGrid .control b{padding:0}
+#tileGrid article button{position:static;width:100%;margin-top:6px}
+#actions button{font-size:11px}
+#actions span{height:20px}
+#chat{border-radius:18px;padding:10px;gap:6px}
+#chat input{flex:1 1 70%}
+#chat button{flex:1}
+}
+@media(max-width:365px){body{padding-inline:12px}#sync{display:none}#top strong{letter-spacing:1px}#tones button{padding:4px 6px}#top button.primary{padding:7px 9px}}
+</style>
+<style>
+@media(max-width:720px){
+ #sync{font-size:0;margin-right:auto}#sync.ok:before{margin:0}
+ #top .line{flex-wrap:nowrap}#top button.primary{white-space:nowrap}
+ #tileGrid article{min-height:90px;padding:12px}
+ #tileGrid article small:last-child{padding:0;font-size:11px}
+ #tileGrid article b{margin-top:5px;font-size:16px}
+ #tileGrid article .reading{top:12px}
+ #tileGrid .reading svg{width:16px;height:16px}
+ #house footer{gap:7px}
+}
+#roles summary,#chooser #selection{font-size:14px}
+#chooser select{width:100%;text-overflow:ellipsis}
+#homeState.warning{color:var(--danger)}
+#stats>div:last-child{padding-right:0}
+#prodHint{font-size:12px}
+#sync:not(.ok){color:var(--danger)}
+@media(max-width:720px){#sync:not(.ok):before{content:'';display:block;width:6px;height:6px;border-radius:100%;background:var(--danger)}}
+</style></html>
 
 

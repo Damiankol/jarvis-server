@@ -41,8 +41,8 @@ def app(e,start):
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
-  if op in ("tiles","tilesSave","tilesList"):
-   if not ((ingress and not phone) or (paired and op=="tiles")):return send({"error":"Wymagany panel HA lub parowanie QR"},"403 Forbidden")
+  if op in ("tiles","tilesSave","tilesList","lampSet"):
+   if not ((ingress and not phone) or (paired and op in ("tiles","lampSet"))):return send({"error":"Wymagany panel HA lub parowanie QR"},"403 Forbidden")
    return send(home.run(db,f,opts))
   if op in ('scan','photo','forgetPhoto','invoice','match','previewPdf') or f.get('photo'):
    if not (paired or (ingress and not phone)):return send({'error':'Sparuj urządzenie kodem QR.'},'403 Forbidden')

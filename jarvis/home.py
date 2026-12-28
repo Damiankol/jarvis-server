@@ -1,5 +1,5 @@
 import json,time,threading,datetime
-import jarvis
+import jarvis,re
 from zoneinfo import ZoneInfo
 lock=threading.Lock()
 cache=None
@@ -17,7 +17,7 @@ def project(e,opts):
     on=state=='on'
     warn=False
     rank=90
-    if domain=='sensor' and (cls in classes or key==opts['temperature'] or unit in ('°C','°F','W','kW','kWh','%','ppm','hPa','lx','µg/m³','m³')):
+    if domain=='sensor' and (cls in classes or key==opts['temperature'] or unit in ('°C','°F','W','kW','Wh','kWh','%','ppm','hPa','lx','µg/m³','m³')):
         kind=classes.get(cls,'Pomiar')
         try:v=float(state)
         except ValueError:off=True;v=0
@@ -45,7 +45,7 @@ def project(e,opts):
     else:return
     if key in (opts['temperature'],opts['lamp']):rank=9
     if off:value='Brak danych';rank=100
-    return dict(id=key,label=str(a.get('friendly_name') or key)[:80],kind=kind,value=value,warning=warn,rank=rank,offline=off)
+    return dict(id=key,unit=unit,active=domain=='light' and on,controllable=domain=='light' and key==opts['lamp'] and opts.get('allow_light') and state in ('on','off'),label=str(a.get('friendly_name') or key)[:80],kind=kind,value=value,warning=warn,rank=rank,offline=off)
 
 def read(opts,force=False):
     global cache
@@ -61,18 +61,33 @@ def read(opts,force=False):
         return cache[1:]
 
 def run(db,f,opts):
+    if f['op']=='lampSet':
+        if not opts.get('allow_light') or f.get('id')!=opts['lamp'] or f.get('state') not in ('on','off'):raise ValueError()
+        global cache
+        try:
+            msg=jarvis.action(f['state'])
+            cache=None
+            return dict(message=msg)
+        except Exception:return dict(error='Nie udało się potwierdzić stanu światła.')
     with db:
+        db.execute('create table if not exists home_roles(id integer primary key, roles text)')
+        stored=db.execute('select roles from home_roles where id=1').fetchone()
+        roles=json.loads(stored[0]) if stored else {}
         db.execute('create table if not exists home_tiles(id integer primary key, selection text)')
         row=db.execute('select selection from home_tiles where id=1').fetchone()
         pins=json.loads(row[0]) if row else []
         if f['op']=='tilesSave':
+            if 'roles' in f:
+                roles=f['roles']
+                if not isinstance(roles,dict) or any(k not in units or not isinstance(v,str) or not re.fullmatch(r'sensor\.[a-z0-9_]{1,240}',v) for k,v in roles.items()):raise ValueError()
+                db.execute('insert or replace into home_roles values(1,?)',(json.dumps(roles),))
             pins=f['pins']
             if not isinstance(pins,list) or len(pins)>12 or any(not isinstance(k,str) or len(k)>255 for k in pins):raise ValueError()
             pins=list(dict.fromkeys(pins))
             db.execute('insert or replace into home_tiles values(1,?)',(json.dumps(pins),))
     try:cards,stamp=read(opts,f.get('force') is True)
     except Exception:return dict(error='Nie udało się odczytać encji HA. Sprawdź połączenie z Home Assistant.')
-    if f['op']!='tiles':return dict(pins=pins,choices=sorted(cards.values(),key=lambda x:x['label'].casefold()))
+    if f['op']!='tiles':return dict(roles=roles,pins=pins,choices=sorted(cards.values(),key=lambda x:x['label'].casefold()))
     picked=[]
     if pins:
         picked=[cards.get(k,dict(id=k,label=k,kind='Encja',value='Brak danych',offline=True)) for k in pins]
@@ -82,4 +97,40 @@ def run(db,f,opts):
             if x['offline'] or x['kind'] in kinds:continue
             picked.append(x);kinds.add(x['kind'])
             if len(picked)==6:break
-    return dict(cards=picked,stamp=stamp,alerts=[x for x in cards.values() if x['warning']])
+    metrics={}
+    for role,allowed in units.items():
+        key=roles.get(role,opts['temperature'] if role=='inside' else '')
+        if key and key in cards and cards[key]['unit'] in allowed:
+            metrics[role]=cards[key]
+    power=metrics.get('pv')
+    history=production(power['id'],power['unit']) if power else []
+    return dict(metrics=metrics,history=history,cards=picked,stamp=stamp,alerts=[x for x in cards.values() if x['warning']])
+
+units={'inside':('°C','°F'),'outside':('°C','°F'),'pv':('W','kW'),'daily':('Wh','kWh')}
+samples={}
+def production(key,unit):
+    if not re.fullmatch(r'sensor\.[a-z0-9_]+',key):return []
+    zone=ZoneInfo('Europe/Warsaw')
+    now=datetime.datetime.now(zone)
+    start=now.replace(hour=0,minute=0,second=0,microsecond=0)
+    ident=(key,unit,start.date())
+    cached=samples.get(ident)
+    if cached and time.monotonic()-cached[0]<180:return cached[1]
+    result={}
+    try:
+        path='history/period/'+start.astimezone(datetime.timezone.utc).isoformat().replace('+00:00','Z')+'?filter_entity_id='+key+'&minimal_response&no_attributes'
+        data=jarvis.ha(path)
+        for group in data:
+            if not group or group[0].get('entity_id')!=key:continue
+            for point in group:
+                try:
+                    moment=datetime.datetime.fromisoformat(point['last_changed'].replace('Z','+00:00')).astimezone(zone)
+                    value=float(point['state'])/(1000 if unit=='W' else 1)
+                    if start<=moment<=now and 0<=value<100000:
+                        result[moment.hour*60+moment.minute]=round(value,3)
+                except (KeyError,ValueError,TypeError):continue
+    except Exception:return []
+    points=sorted(result.items())
+    samples.clear()
+    samples[ident]=(time.monotonic(),points)
+    return points

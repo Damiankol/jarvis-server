@@ -1,3 +1,7 @@
+## 1.9.0
+
+Motywy Obsydian i Świt, odczyty temperatury i fotowoltaiki, historia mocy PV oraz sterowanie skonfigurowanym światłem. Zachowano dolną nawigację.
+
 ## 1.8.0
 
 Dolna nawigacja, kalendarz miesięczny i stan domu z wyborem encji w ustawieniach HA.
