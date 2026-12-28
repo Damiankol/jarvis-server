@@ -5,7 +5,7 @@
 <body data-view="home"><header id="top"><strong><svg class="core" width="30" height="30" viewBox="-16 -16 32 32" fill="none" stroke="currentColor"><circle r="14" stroke-dasharray="24 5" /><circle r="10.5" opacity=".45"/><path d="M-6 -4H6L0 6Z" stroke-width="1.5" stroke-linejoin="round"/></svg> JARVIS</strong><small id="sync">Łączenie…</small><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
 <h1 id="tabTitle"></h1><section id="more"><button hidden id="tileEdit" onclick="editTiles()">Encje na ekranie Dom</button>
 <button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button>
-<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><small>JARVIS Home · 1.9.2</small></section>
+<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><small>JARVIS Home · 1.10.0</small></section>
 <p id="err" role="alert"></p>
 <div id="overview"><div id="sky"><svg class="art" viewBox="0 0 600 190" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true"><defs><linearGradient id="wave"><stop stop-color="currentColor" stop-opacity="0"/><stop offset=".58" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".12"/></linearGradient><radialGradient id="glow"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
 <circle cx="474" cy="91" r="95" fill="url(#glow)"/><path d="M180 134 C290 140 340 40 440 87.0 S540 130 625 46" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 135 C290 141 340 44 440 88.6 S540 127 625 49" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 136 C290 142 340 48 440 90.2 S540 124 625 52" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 137 C290 143 340 52 440 91.8 S540 121 625 55" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 138 C290 144 340 56 440 93.4 S540 118 625 58" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 139 C290 145 340 60 440 95.0 S540 115 625 61" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 140 C290 146 340 64 440 96.6 S540 112 625 64" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 141 C290 147 340 68 440 98.2 S540 109 625 67" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 142 C290 148 340 72 440 99.8 S540 106 625 70" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 143 C290 149 340 76 440 101.4 S540 103 625 73" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 144 C290 150 340 80 440 103.0 S540 100 625 76" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 145 C290 151 340 84 440 104.6 S540 97 625 79" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 146 C290 152 340 88 440 106.2 S540 94 625 82" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 147 C290 153 340 92 440 107.8 S540 91 625 85" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 148 C290 154 340 96 440 109.4 S540 88 625 88" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 149 C290 155 340 100 440 111.0 S540 85 625 91" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 150 C290 156 340 104 440 112.6 S540 82 625 94" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 151 C290 157 340 108 440 114.2 S540 79 625 97" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 152 C290 158 340 112 440 115.8 S540 76 625 100" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 153 C290 159 340 116 440 117.4 S540 73 625 103" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 154 C290 160 340 120 440 119.0 S540 70 625 106" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 155 C290 161 340 124 440 120.6 S540 67 625 109" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 156 C290 162 340 128 440 122.2 S540 64 625 112" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 157 C290 163 340 132 440 123.80000000000001 S540 61 625 115" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><g stroke="currentColor"><circle cx="474" cy="91" r="70" stroke-width=".6" opacity=".26"/><circle class="orbit" cx="474" cy="91" r="60" stroke-dasharray="1 4" opacity=".68" stroke-width="2"/><circle cx="474" cy="91" r="46" opacity=".4" stroke-width=".6"/><path d="M459 82H489L474 108Z" stroke-linejoin="round" stroke-width="1.2"/><path d="M465 86H483L474 101Z" fill="currentColor" fill-opacity=".26" stroke-width=".45"/><circle cx="474" cy="91" r="2" fill="currentColor"/></g></svg><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div></div>
@@ -15,9 +15,10 @@
 <div><small>Otwarte opłaty</small><b id="total">—</b><div id="count"></div></div>
 <div><small>Najbliższy termin</small><b id="nextDate">—</b><span id="nextTitle">—</span></div></div>
 <div id="house"><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><div id="alerts"></div><div id="tileGrid"></div><small id="lampInfo" role="status"></small></div>
+<div id="town" hidden><h2>Gmina</h2><div id="townAlerts" role="status"></div><div id="townNext"></div><small id="townInfo"></small></div>
 <nav id="actions"><button id="scanBtn" onclick="scanStart()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M4 12h16"/></svg></span> Skanuj <em>fakturę</em></button><button onclick="plan()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5 M20 11a8 8 0 1 0-2 7"/></svg></span> Nowy cykl</button><button onclick="go('reports')"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19v-7h3v7z M11 19V5h3v14z M18 19V9h3v10z"/></svg></span> Raporty</button><button onclick="$('question').focus();$('assistant').scrollIntoView()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3Z M19 2v6 M16 5h6"/></svg></span> Asystent</button></nav>
 </div><div class="line" id="billActions"><button onclick="scanStart()">Skanuj fakturę</button><button onclick="plan()">Nowy cykl</button><button onclick="go('reports')">Historia i raporty</button></div>
-<section id="calPanel"><footer><button aria-label="Poprzedni miesiąc" onclick="moveMonth(-1)">‹</button><h2 id="calName"></h2><button aria-label="Następny miesiąc" onclick="moveMonth(1)">›</button></footer><div id="monthGrid"></div><small><span style="color:#70ecd9">●</span> Opłaty　<span style="color:#c5afff">●</span> Wydarzenia</small><div class="line"><button onclick="calMonth=localDay().slice(0,7);selectedDay='';calendarDraw()">Bieżący miesiąc</button><button onclick="openAdd();$('day').value=selectedDay||localDay()">＋ Dodaj</button></div><div id="calList"></div></section>
+<section id="calPanel"><footer><button aria-label="Poprzedni miesiąc" onclick="moveMonth(-1)">‹</button><h2 id="calName"></h2><button aria-label="Następny miesiąc" onclick="moveMonth(1)">›</button></footer><div id="monthGrid"></div><small><span style="color:#70ecd9">●</span> Opłaty　<span style="color:#c5afff">●</span> Wydarzenia<span id="wasteKey" hidden>　<i>◆</i> Odpady</span></small><div class="line"><button onclick="calMonth=localDay().slice(0,7);selectedDay='';calendarDraw()">Bieżący miesiąc</button><button onclick="openAdd();$('day').value=selectedDay||localDay()">＋ Dodaj</button></div><div id="calList"></div></section>
 <div id="side"><div id="production"><div class="line"><span class="overline" id="pvLabel">Produkcja PV</span><small id="peak"></small></div><h2 id="pvTotal">—</h2><div id="plot"></div></div><main><article><h2><span class="badge"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18 M7 15h4"/></svg></span> Opłaty <small id="feesN"></small></h2><div id="bills"></div><button id="allBills" onclick="go('bills')">Wszystkie opłaty →</button></article>
 <article><h2><span class="badge violet"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M9 15h2"/></svg></span> Wydarzenia <small id="eventsN"></small></h2><div id="agenda"></div><button onclick="go('calendar')">Otwórz kalendarz →</button></article></main></div>
 <style>
@@ -51,7 +52,7 @@
 <div class="line"><button type=button onclick="$('planBox').close()">Anuluj</button><button class="primary">Włącz cykl</button></div></form></dialog>
 <section id="assistant"><footer><h2>✦ Asystent domowy</h2><small id="settings"></small><button onclick="queryHome('status')">Sprawdź stan domu</button></footer>
 <form class="line" id="chat"><svg class="sound" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 11v2 M7 7v10 M12 3v18 M17 8v8 M22 11v2"/></svg><input id="question" placeholder="Zapytaj Jarvisa…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
-<p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
+<p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP oraz dane gminy, jeśli wybrano rejon</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
 </section><section id="past"><details id="history"><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
 <dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><div id="matchArea" hidden><label>Powiąż z opłatą<select id="matchChoice"></select></label><p id="matchInfo" role="status"></p></div><div id="docOpts" hidden><label><input id="attach" type=checkbox style="width:auto"> Zapisz dokument przy wpisie w bazie HA</label><small>Dokument będą mogli otworzyć domownicy z dostępem przez panel i sparowane telefony.</small><p id="docHint"></p></div><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
 <script>
@@ -120,7 +121,7 @@ async function refresh(obj={op:'list'}){
  saving=obj.op!='list';let turn=++seq
  try{
  let d=await rpc(obj);if(turn!=seq)return false
- renderMoney(d);if(view==='calendar')calendarDraw();let open=d.items.filter(x=>!x.done),fees=open.filter(x=>x.cents),ev=open.filter(x=>!x.cents)
+ renderMoney(d);renderTown(d.gmina);if(view==='calendar')calendarDraw();let open=d.items.filter(x=>!x.done),fees=open.filter(x=>x.cents),ev=open.filter(x=>!x.cents)
  for(let [id,list] of [['bills',fees],['agenda',ev],['closed',d.items.filter(x=>x.done)]])renderRows(id,list)
  $('total').textContent=pln(fees.reduce((s,x)=>s+x.cents,0));$('eventsN').textContent=ev.length
  const now=new Date(),hour=now.getHours()
@@ -361,7 +362,7 @@ function plan(r={}){
 <div id="ruleRows"></div>
 <form id="ruleForm">
 <h2 id="ruleCaption">Nowa reguła</h2>
-<label>Rodzaj<select id="rk" onchange="defaults()"><option value="bill">Płatności</option><option value="late">Zaległości</option><option value="birthday">Urodziny</option><option value="event">Wydarzenia</option></select></label>
+<label>Rodzaj<select id="rk" onchange="defaults()"><option value="bill">Płatności</option><option value="late">Zaległości</option><option value="birthday">Urodziny</option><option value="event">Wydarzenia</option><option value="waste">Odpady</option></select></label>
 <label>Dokładna nazwa • opcjonalnie<input id="rn" maxlength=90 placeholder="Wszystkie z tej kategorii" list="ruleNames"></label><datalist id="ruleNames"></datalist>
 <label><span id="daysLabel"></span><input id="rd" required></label>
 <label>Od godziny<input type="time" required id="rc" value="09:00"></label>
@@ -371,11 +372,12 @@ function plan(r={}){
 <p id="ruleStatus" role="status"></p></dialog>
 <script>
 let ruleData,editId
-const kinds={bill:'Płatności',late:'Zaległości',birthday:'Urodziny',event:'Wydarzenia'}
+const kinds={bill:'Płatności',late:'Zaległości',birthday:'Urodziny',event:'Wydarzenia',waste:'Odpady'}
 function defaults(){
  const k=$('rk').value
  $('daysLabel').textContent=k==='late'?'Od pierwszego dnia zaległości, co ile dni (1–31)':'Dni przed terminem (0–31). 0 oznacza dzień terminu.'
- $('rd').value={bill:'7, 3, 1, 0',late:'1',birthday:'7, 1, 0',event:'1, 0'}[k]
+ $('rd').value={bill:'7, 3, 1, 0',late:'1',birthday:'7, 1, 0',event:'1, 0',waste:'1'}[k]
+ if(!editId)$('rc').value=k==='waste'?'18:00':'09:00'
 }
 function editRule(r){
  editId=r?.id
@@ -397,7 +399,7 @@ async function showRules(request={op:'rules'}){
  $('ruleStatus').textContent='Łączenie…';$('ruleSave').disabled=true
  try{
   ruleData=await rpc(request)
-  $('ruleNames').replaceChildren(...[...new Set([...(ledger?.items||[]),...(ledger?.plans||[])].map(x=>x.title))].map(x=>new Option(x,x)))
+  $('ruleNames').replaceChildren(...[...new Set([...(ledger?.items||[]),...(ledger?.plans||[]),...(ledger?.gmina?.pickups||[])].map(x=>x.title))].map(x=>new Option(x,x)))
   $('ruleRows').replaceChildren()
   for(const r of ruleData.rules){
    const el=document.createElement('article')
@@ -837,6 +839,21 @@ async function editTiles(save=false){
   if(save){$('chooser').close();go('home')}
  }catch(e){$('selection').textContent=e.message}
 }
+function whenDay(day){
+ const n=Math.round((new Date(day+'T12:00:00')-new Date(localDay()+'T12:00:00'))/864e5)
+ return n===0?'Dziś':n===1?'Jutro':new Date(day+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'short'})
+}
+function renderTown(g){
+ $('town').hidden=$('wasteKey').hidden=!g
+ if(!g)return
+ $('townAlerts').replaceChildren(...g.warnings.map(x=>piece('div','!  '+x.title+' · do '+whenDay(x.end.slice(0,10)).toLowerCase()+' '+x.end.slice(11,16))))
+ const days=new Map()
+ for(const x of g.pickups)days.set(x.day,[...(days.get(x.day)||[]),x.title])
+ $('townNext').replaceChildren(...[...days].slice(0,3).map(([day,names])=>{
+  const el=document.createElement('div');el.append(piece('b',whenDay(day)),piece('span',names.join(', ')));return el
+ }))
+ $('townInfo').textContent=[!g.ready?'Oczekiwanie na harmonogram odpadów.':g.stale?'Harmonogram odpadów może być nieaktualny.':!g.pickups.length?'Brak kolejnych terminów odbioru.':'',g.newsStale?'Brak aktualnych danych o ostrzeżeniach.':''].filter(Boolean).join(' ')
+}
 function moveMonth(n){
  const d=new Date(calMonth+'-01T12:00:00');d.setMonth(d.getMonth()+n)
  calMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedDay='';calendarDraw()
@@ -846,6 +863,7 @@ function calendarDraw(){
  const d=new Date(calMonth+'-01T12:00:00'),grid=$('monthGrid')
  $('calName').textContent=d.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})
  const list=ledger.items.filter(x=>x.day.startsWith(calMonth)).sort((a,b)=>a.day.localeCompare(b.day))
+ const waste=(ledger.gmina?.pickups||[]).filter(x=>x.day.startsWith(calMonth))
  grid.replaceChildren(...['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(x=>piece('span',x)))
  for(let i=0;i<(d.getDay()+6)%7;i++)grid.append(piece('span',''))
  for(let i=1;i<=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();i++){
@@ -853,10 +871,14 @@ function calendarDraw(){
   const b=action(String(i),()=>{selectedDay=selectedDay===day?'':day;calendarDraw()})
   const marks=piece('small',items.some(x=>x.cents)?'●':' ')
   if(items.some(x=>!x.cents))marks.append(piece('em',' ●'))
+  if(waste.some(x=>x.day===day))marks.append(piece('i',' ◆'))
   b.append(marks);b.classList.toggle('picked',selectedDay===day);b.classList.toggle('now',day===localDay());grid.append(b)
  }
  const show=list.filter(x=>!selectedDay||x.day===selectedDay)
- $('calList').replaceChildren(...(show.length?show.map(row):['Brak wpisów w tym terminie.']))
+ const bins=waste.filter(x=>!selectedDay||x.day===selectedDay).map(x=>{
+  const el=piece('div','◆ '+x.title);el.className='wasteRow';el.append(piece('small',whenDay(x.day)+' · Odbiór odpadów'));return el
+ })
+ $('calList').replaceChildren(...(show.length||bins.length?[...bins,...show.map(row)]:['Brak wpisów w tym terminie.']))
 }
 if(!native)$('tileEdit').hidden=false
 document.addEventListener('keydown',e=>{
@@ -1090,3 +1112,18 @@ body{padding:0 18px calc(92px + env(safe-area-inset-bottom))}
 #sync:not(.ok){color:var(--danger)}
 @media(max-width:720px){#sync:not(.ok):before{content:'';display:block;width:6px;height:6px;border-radius:100%;background:var(--danger)}}
 </style></html>
+<style>
+#town{margin-top:24px;padding-bottom:4px}
+#town[hidden],#wasteKey[hidden]{display:none}
+#town h2{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;margin:0 0 8px}
+#townNext>div{display:flex;gap:14px;padding:9px 0;border-bottom:1px solid var(--edge)}
+#townNext b{flex:0 0 104px;font-weight:500;color:var(--aqua)}
+#townNext span{min-width:0;overflow-wrap:anywhere}
+#townNext>div:not(:first-child){color:var(--muted)}
+#townNext>div:not(:first-child) b{color:inherit;font-weight:400}
+#townAlerts{color:var(--danger);overflow-wrap:anywhere}
+#townInfo:not(:empty){display:block;margin-top:8px;color:var(--muted)}
+#monthGrid i,#wasteKey i{font-style:normal;color:var(--ink)}
+.wasteRow{padding:12px 0;border-bottom:1px solid var(--edge)}
+.wasteRow small{display:block;color:var(--muted)}
+</style>

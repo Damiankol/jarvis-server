@@ -101,3 +101,13 @@ Serwer odczytuje stany przez API Home Assistanta. Nie wymaga Gemini ani MCP. Sta
 W panelu HA wybierz **Ustawienia → Encje na ekranie Dom → Temperatura i fotowoltaika**. Przypisz temperaturę wewnętrzną i zewnętrzną (°C lub °F), aktualną moc produkcji PV (W lub kW) oraz produkcję dzienną (Wh lub kWh). Dla ostatniego pola wybierz licznik resetowany codziennie. Ustawienia są wspólne dla sparowanych urządzeń. Bez wyboru pierwsza temperatura korzysta z konfiguracji temperature. Pozostałe wartości wymagają przypisania. Wykres odczytuje dzisiejszą historię czujnika mocy z HA w strefie Europe/Warsaw, z pamięcią podręczną do trzech minut. Wymaga rejestrowania historii i co najmniej dwóch punktów w różnych minutach. Brak odczytu nie oznacza zerowej produkcji.
 
 Kafelek światła ma przycisk tylko dla lampy skonfigurowanej w lamp, gdy allow_light jest włączone. Wybrany motyw pozostaje na danym urządzeniu. Skrót Ctrl+K lub Cmd+K otwiera pole asystenta. Dolny pasek zachowuje wszystkie pięć zakładek.
+
+## Gmina Dąbrowa 1.10
+
+Funkcja dotyczy Gminy Dąbrowa w województwie opolskim. W konfiguracji dodatku ustaw **gmina_rejon** na numer swojego rejonu odbioru odpadów (1–9) i uruchom dodatek ponownie. Numer znajdziesz na https://gminadabrowa.pl/6875/harmonogram-odbioru.html. Wartość brak wyłącza funkcję i połączenia ze stroną gminy.
+
+Serwer pobiera harmonogram co 6 godzin, a ostrzeżenia co 30 minut. Nie wysyła danych domu. Strona gminy podaje dla każdej frakcji najbliższy i następny termin, dlatego kalendarz nie pokazuje całego roku. Przy braku połączenia widoczne są ostatnie pobrane terminy, a po 48 godzinach informacja, że mogą być nieaktualne. Zmiana strony gminy może przerwać odczyt.
+
+Aby dostać powiadomienie, w **Przypomnienia** dodaj regułę **Odpady**, np. 1 dzień przed, od godziny 18:00. Nazwa frakcji opcjonalnie zawęża regułę. Ostrzeżenia gminy są tylko informacją na ekranie Dom i nie wysyłają powiadomień. Nie zastępują Alertu RCB ani numeru 112.
+
+Zaznaczenie pola udostępniania przy pytaniu do Gemini dołącza także terminy odpadów, numer rejonu i ostrzeżenia.

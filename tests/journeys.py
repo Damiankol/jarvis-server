@@ -299,5 +299,35 @@ class Journey(unittest.TestCase):
         self.assertFalse(self.ops('service'));t.tap('#tileGrid button')
         expect(t.locator('#tileGrid button')).to_have_text('Wyłącz')
         self.assertEqual(len(self.ops('service')),1)
+    def seed_town(self):
+        now=datetime.datetime.fromisoformat(STAMP+'T10:00:00+01:00')
+        real=main.gmina.view
+        for p in [patch.dict(main.opts,gmina_rejon='1'),patch.object(main.gmina,'view',lambda db,opts:real(db,opts,now))]:
+            p.start();self.addCleanup(p.stop)
+        call('/sync',dict(op='list',key=self.sql('select secret from config')[0][0]))
+        ok=now.timestamp()
+        self.sql('insert into gmina values(?,?,?,?)',('waste1',json.dumps([dict(day='2026-12-29',title='Papier'),dict(day='2026-12-29',title='Szkło'),dict(day='2027-01-04',title='Metale i Tworzywa Sztuczne')]),ok,ok))
+        self.sql('insert into gmina values(?,?,?,?)',('news',json.dumps([dict(title='Mgła <img src=x>',url='u',start=STAMP+'T08:00:00',end=STAMP+'T20:00:00')]),ok,ok))
+    def test_town(self):
+        """DATA-01 LAYOUT-01 | Show waste dates and an active warning, open calendar at phone widths | Correct dates, text escaped, no ledger rows"""
+        t=self.t;expect(t.locator('#town')).to_be_hidden()
+        self.seed_town();t.reload()
+        expect(t.locator('#townNext')).to_contain_text('JutroPapier, Szkło')
+        expect(t.locator('#townAlerts')).to_contain_text('Mgła <img src=x> · do dziś 20:00')
+        for w in [390,320]:
+            t.set_viewport_size(dict(width=w,height=810));self.assertLessEqual(t.evaluate('document.documentElement.scrollWidth'),w)
+        self.tab('calendar');expect(t.locator('#town')).to_be_hidden()
+        expect(t.locator('#calList')).to_contain_text('Papier')
+        t.tap('[aria-label="Następny miesiąc"]');t.locator('#monthGrid button').nth(3).tap()
+        expect(t.locator('#calList')).to_contain_text('Metale i Tworzywa Sztuczne')
+        self.assertEqual(self.sql('select count(*) from items'),[(1,)])
+    def test_town_rule(self):
+        """FORM-07 | Save waste rule for a phone | Evening default and stored kind"""
+        self.sql("insert into phones(label,created,hash) values('A',1,'h')")
+        t=self.t;self.tab('settings');t.tap('#rulesBtn');t.wait_for_selector('#recipients input')
+        t.select_option('#rk','waste');expect(t.locator('#rc')).to_have_value('18:00');expect(t.locator('#rd')).to_have_value('1')
+        t.locator('#recipients input').check();t.tap('#ruleSave')
+        expect(t.locator('#ruleRows')).to_contain_text('Odpady')
+        self.assertEqual(self.sql('select kind,clock,days from alerts'),[('waste','18:00','[1]')])
 
 if __name__=='__main__':unittest.main(verbosity=2)
