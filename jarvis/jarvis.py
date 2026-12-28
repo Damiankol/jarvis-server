@@ -29,11 +29,11 @@ def intent(pcm):
           'generationConfig':{'temperature':0}},16)
     return r['candidates'][0]['content']['parts'][-1]['text'].strip().lower()
 
-def ha(path,body=None):
+def ha(path,body=None,timeout=2):
     base=get('HA_URL').rstrip('/')
     if not base.startswith('https://') and not (base.startswith('http://') and get('ALLOW_LAN_HTTP')=='yes'):
         raise ValueError()
-    return api(base+'/api/'+path,{'Authorization':'Bearer '+get('HA_TOKEN')},body,2)
+    return api(base+'/api/'+path,{'Authorization':'Bearer '+get('HA_TOKEN')},body,timeout)
 
 def diagnostics():
     # Fixed endpoint, read only. Never return HA data or exception contents.

@@ -1,11 +1,33 @@
 import json,time,threading,datetime
-import jarvis,re
+import jarvis,layout,re
 from zoneinfo import ZoneInfo
 lock=threading.Lock()
 cache=None
 classes={'temperature':'Temperatura','humidity':'Wilgotność','power':'Moc','energy':'Energia','battery':'Bateria','carbon_dioxide':'CO₂','pm25':'PM2.5','pressure':'Ciśnienie','illuminance':'Światło','aqi':'Jakość powietrza','water':'Woda','gas':'Gaz','monetary':'Koszt'}
 binary={'smoke':'Dym','gas':'Gaz','carbon_monoxide':'Czad','moisture':'Zalanie','door':'Drzwi','window':'Okno','garage_door':'Garaż','opening':'Otwarcie','battery':'Bateria','problem':'Problem','motion':'Ruch','occupancy':'Obecność'}
 weather={'sunny':'Słonecznie','cloudy':'Pochmurno','partlycloudy':'Częściowe zachmurzenie','rainy':'Deszcz','pouring':'Ulewa','snowy':'Śnieg','clear-night':'Pogodna noc','fog':'Mgła','windy':'Wiatr','lightning':'Burza','lightning-rainy':'Burza z deszczem'}
+plain={'on':'Włączone','off':'Wyłączone','home':'W domu','not_home':'Poza domem','locked':'Zamknięty','unlocked':'Otwarty','playing':'Odtwarza','paused':'Pauza','idle':'Bezczynny','cleaning':'Sprząta','docked':'W stacji','above_horizon':'Nad horyzontem','below_horizon':'Pod horyzontem','active':'Aktywny'}
+domains={'sensor':'Czujnik','binary_sensor':'Czujnik','switch':'Przełącznik','input_boolean':'Przełącznik','input_number':'Liczba','number':'Liczba','counter':'Licznik','input_select':'Wybór','select':'Wybór','person':'Osoba','device_tracker':'Lokalizacja','fan':'Wentylator','lock':'Zamek','vacuum':'Odkurzacz','media_player':'Multimedia','humidifier':'Nawilżacz','water_heater':'Podgrzewacz','sun':'Słońce','timer':'Minutnik'}
+def finite(v):
+    try:v=float(v)
+    except (ValueError,TypeError):return None
+    return v if v==v and abs(v)<1e15 else None
+
+def generic(e):
+    # Encje spoza automatycznego doboru. Widoczne tylko po świadomym dodaniu do okienka.
+    key=e['entity_id'];domain=key.split('.')[0]
+    if domain not in domains:return
+    a=e.get('attributes') or {}
+    state=str(e.get('state','unknown'));unit=str(a.get('unit_of_measurement') or '')[:10]
+    off=state in ('unavailable','unknown','None','')
+    num=None if off else finite(state) if domain in ('sensor','input_number','number','counter') else None
+    value=plain.get(state,state[:60])
+    if num is not None:value=layout.pretty(num,None)+(' '+unit if unit else '')
+    elif a.get('device_class')=='timestamp':
+        try:value=datetime.datetime.fromisoformat(state.replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Warsaw')).strftime('%d.%m, %H:%M')
+        except ValueError:pass
+    return dict(id=key,unit=unit,active=False,controllable=False,label=str(a.get('friendly_name') or key)[:80],kind=domains[domain],value='Brak danych' if off else value,warning=False,rank=200,offline=off,num=num,numeric=num is not None,extra=True)
+
 def project(e,opts):
     key=e['entity_id']
     domain=key.split('.')[0]
@@ -21,7 +43,7 @@ def project(e,opts):
         kind=classes.get(cls,'Pomiar')
         try:v=float(state)
         except ValueError:off=True;v=0
-        value=f'{v:g}'.replace('.',',')+(' '+unit if unit else '')
+        value=layout.pretty(v,None)+(' '+unit if unit else '')
         warn=cls=='battery' and v<=15 and not off
         rank={'temperature':12,'humidity':14,'power':15,'energy':19,'carbon_dioxide':20}.get(cls,50)
     elif domain=='binary_sensor' and cls in binary:
@@ -45,7 +67,10 @@ def project(e,opts):
     else:return
     if key in (opts['temperature'],opts['lamp']):rank=9
     if off:value='Brak danych';rank=100
-    return dict(id=key,unit=unit,active=domain=='light' and on,controllable=domain=='light' and key==opts['lamp'] and opts.get('allow_light') and state in ('on','off'),label=str(a.get('friendly_name') or key)[:80],kind=kind,value=value,warning=warn,rank=rank,offline=off)
+    numeric=domain in ('sensor','climate')
+    num=None if off else finite(state) if domain=='sensor' else finite(a.get('current_temperature')) if domain=='climate' else finite(a.get('temperature')) if domain=='weather' else None
+    if domain in ('climate','weather'):unit=str(a.get('temperature_unit') or '°C')[:4]
+    return dict(id=key,unit=unit,active=domain=='light' and on,controllable=domain=='light' and key==opts['lamp'] and opts.get('allow_light') and state in ('on','off'),label=str(a.get('friendly_name') or key)[:80],kind=kind,value=value,warning=warn,rank=rank,offline=off,num=num,numeric=numeric,extra=False)
 
 def read(opts,force=False):
     global cache
@@ -54,7 +79,7 @@ def read(opts,force=False):
             states=jarvis.ha('states')
             cards={}
             for e in states:
-                try:x=project(e,opts)
+                try:x=project(e,opts) or generic(e)
                 except (KeyError,ValueError,TypeError,AttributeError):continue
                 if x:cards[x['id']]=x
             cache=(time.monotonic(),cards,datetime.datetime.now(ZoneInfo('Europe/Warsaw')).strftime('%H:%M:%S'))
@@ -69,7 +94,16 @@ def run(db,f,opts):
             cache=None
             return dict(message=msg)
         except Exception:return dict(error='Nie udało się potwierdzić stanu światła.')
+    if f['op']=='layoutSave':
+        with db:
+            db.execute('begin immediate')
+            return layout.save(db,f)
+    if f['op']=='series':
+        layout.valid(f['ids'],f['hours'])
+        try:return layout.series(f['ids'],f['hours'])
+        except Exception:return dict(error='Nie udało się pobrać historii z HA.')
     with db:
+        board=layout.load(db)
         db.execute('create table if not exists home_roles(id integer primary key, roles text)')
         stored=db.execute('select roles from home_roles where id=1').fetchone()
         roles=json.loads(stored[0]) if stored else {}
@@ -87,14 +121,17 @@ def run(db,f,opts):
             db.execute('insert or replace into home_tiles values(1,?)',(json.dumps(pins),))
     try:cards,stamp=read(opts,f.get('force') is True)
     except Exception:return dict(error='Nie udało się odczytać encji HA. Sprawdź połączenie z Home Assistant.')
-    if f['op']!='tiles':return dict(roles=roles,pins=pins,choices=sorted(cards.values(),key=lambda x:x['label'].casefold()))
+    if f['op']=='panelPreview':return dict(items=layout.resolve(layout.panel(f['block']),cards))
+    if f['op']!='tiles':
+        choices=[x for x in cards.values() if f['op']=='layoutEdit' or not x['extra']]
+        return dict(board if f['op']=='layoutEdit' else {},roles=roles,pins=pins,choices=sorted(choices,key=lambda x:x['label'].casefold()))
     picked=[]
     if pins:
         picked=[cards.get(k,dict(id=k,label=k,kind='Encja',value='Brak danych',offline=True)) for k in pins]
     else:
         kinds=set()
         for x in sorted(cards.values(),key=lambda x:x['rank']):
-            if x['offline'] or x['kind'] in kinds:continue
+            if x['extra'] or x['offline'] or x['kind'] in kinds:continue
             picked.append(x);kinds.add(x['kind'])
             if len(picked)==6:break
     metrics={}
@@ -104,7 +141,7 @@ def run(db,f,opts):
             metrics[role]=cards[key]
     power=metrics.get('pv')
     history=production(power['id'],power['unit']) if power else []
-    return dict(configured=sorted(k for k,v in roles.items() if v),metrics=metrics,history=history,cards=picked,stamp=stamp,alerts=[x for x in cards.values() if x['warning']])
+    return dict(panels=layout.panels(board['blocks'],cards),configured=sorted(k for k,v in roles.items() if v),metrics=metrics,history=history,cards=picked,stamp=stamp,alerts=[x for x in cards.values() if x['warning']])
 
 units={'inside':('°C','°F'),'outside':('°C','°F'),'pv':('W','kW'),'daily':('Wh','kWh')}
 samples={}

@@ -81,7 +81,7 @@ class Journey(unittest.TestCase):
         if req.url==BASE and req.method=='GET':return route.fulfill(**call())
         if req.url==BASE+'sync' and req.method=='POST':
             f=json.loads(req.post_data);op=f.get('op')
-            if op in 'list tiles tilesList tilesSave add set plan pause match invoice lampSet birthday devices cancel invite revoke rules rule dropRule catalog import preview poll'.split():
+            if op in 'list tiles tilesList tilesSave add set plan pause match invoice lampSet birthday devices cancel invite revoke rules rule dropRule catalog import preview poll layoutEdit layoutSave panelPreview series'.split():
                 self.trace.append([op,{k:v for k,v in f.items() if k not in ('key','photo','csv')}])
                 if self.fault==op:
                     self.trace.append(['fail',op]);self.fault='';return route.fulfill(status=503,json={'error':'offline'})
@@ -341,5 +341,42 @@ class Journey(unittest.TestCase):
         t.keyboard.press('Escape');expect(t.locator('#share')).to_be_hidden()
         for w in [1280,1051,1050,320]:
             t.set_viewport_size(dict(width=w,height=810));self.assertLessEqual(t.evaluate('document.documentElement.scrollWidth'),w)
+    def test_designer(self):
+        """LAYOUT-01 FORM-07 DATA-01 RACE-02 | Build a panel from a preset, tune it, reorder, save, reload and check a phone | Same layout everywhere, thresholds shown, admin hidden on phone"""
+        t=self.t;t.tap('#customize');t.tap('.dPresets button:has-text("Temperatury")')
+        expect(t.locator('#dPreview')).to_contain_text('21 °C')
+        t.fill('#dTitle','Salon <b>');t.tap('[data-template=gauge]');t.tap('.dItem summary')
+        t.fill('[data-field=label]','Kanapa');t.fill('[data-field=high]','20');t.select_option('[data-field=digits]','1')
+        t.fill('#dSearch','lampa');t.tap('.dResults button')
+        t.wait_for_timeout(50);t.clock.fast_forward(400)
+        expect(t.locator('#dPreview .dial')).to_have_count(2);expect(t.locator('#dPreview')).to_contain_text('21,0 °C');expect(t.locator('#dPreview')).to_contain_text('Powyżej 20')
+        t.tap('#designerBack');t.tap('[aria-label="Ukryj: Stan domu"]');t.tap('[aria-label="Przenieś do drugiej kolumny: Opłaty"]')
+        for w in [390,320]:
+            t.set_viewport_size(dict(width=w,height=810));self.assertLessEqual(t.evaluate("$('designer').scrollWidth-$('designer').clientWidth"),0)
+        t.tap('#designerSave');expect(t.locator('#designer')).to_be_hidden()
+        def check(p):
+            expect(p.locator('.panel h2')).to_have_text('Salon <b>');expect(p.locator('.panel .dial')).to_have_count(2)
+            expect(p.locator('#house')).to_be_hidden();expect(p.locator('#overview #billsBox')).to_be_visible()
+        check(t);t.reload();check(t)
+        self.tab('bills');expect(t.locator('#bills .item')).to_be_visible();expect(t.locator('#eventsBox')).to_be_hidden();self.tab('home');check(t)
+        self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('y'*43),))
+        phone=lambda op,**k:call('/sync',dict(op=op,**k),'Bearer '+'y'*43,False)
+        for op in ['layoutEdit','layoutSave','panelPreview']:self.assertEqual(phone(op)['status'],403)
+        self.assertEqual(phone('series',ids=['sensor.other'],hours=24)['status'],403)
+        self.assertEqual(len(json.loads(phone('list')['body'])['layout']['blocks']),7)
+        t.tap('#customize');t.tap('[aria-label="Pokaż: Stan domu"]');t.keyboard.press('Escape')
+        expect(t.locator('#designer')).to_be_visible();expect(t.locator('#designerMsg')).to_contain_text('niezapisane')
+        t.tap('#designer .dHead button:last-child');expect(t.locator('#designer')).to_be_hidden();check(t)
+        t.tap('#customize');t.wait_for_selector('.dRow');self.sql('update home_layout set rev=9')
+        t.tap('#designerSave');expect(t.locator('#designerMsg')).to_contain_text('innym oknie')
+    def test_chart_panel(self):
+        """DATA-01 STATE-04 | Show history chart, then lose HA history | Range described, failure readable"""
+        t=self.t;now=datetime.datetime.now(datetime.timezone.utc);old=jarvis.ha
+        points=[dict(entity_id='sensor.t',state=str(20+i%5),last_changed=(now-datetime.timedelta(hours=20-i)).isoformat()) for i in range(20)]
+        def ha(path,body=None,timeout=2):return [points] if path.startswith('history/') else old(path,body)
+        p=patch.object(jarvis,'ha',ha);p.start();self.addCleanup(p.stop);main.layout.samples.clear()
+        blocks=[dict(id='pabcde',kind='panel',column='left',hidden=False,title='Trend',template='chart',hours=24,items=[dict(id='sensor.t')])]
+        self.assertNotIn('error',json.loads(call('/sync',dict(op='layoutSave',rev=0,blocks=blocks,key=self.sql('select secret from config')[0][0]))['body']))
+        t.reload();expect(t.locator('.graph .trace')).to_have_count(1);expect(t.locator('.graph')).to_contain_text('Min. 20 °C, maks. 24 °C')
 
 if __name__=='__main__':unittest.main(verbosity=2)

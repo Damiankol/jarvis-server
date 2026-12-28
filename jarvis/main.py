@@ -3,7 +3,7 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import gmina,home,invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
+import gmina,home,layout,invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
 if os.getenv('JARVIS_SCHEDULER')=='1':
  finance.worker(root/'jarvis.db')
@@ -43,8 +43,11 @@ def app(e,start):
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
-  if op in ("tiles","tilesSave","tilesList","lampSet"):
-   if not ((ingress and not phone) or (paired and op in ("tiles","lampSet"))):return send({"error":"Wymagany panel HA lub parowanie QR"},"403 Forbidden")
+  if op in ("tiles","tilesSave","tilesList","lampSet","layoutEdit","layoutSave","panelPreview","series"):
+   if op=='series' and not ingress:
+    with db:shown={x['id'] for b in layout.load(db)['blocks'] if b['kind']=='panel' for x in b['items']}
+    if not paired or not isinstance(f.get('ids'),list) or not all(isinstance(i,str) and i in shown for i in f['ids']):return send({"error":"Encja nie jest na ekranie Dom"},"403 Forbidden")
+   if not ((ingress and not phone) or (paired and op in ("tiles","lampSet","series"))):return send({"error":"Wymagany panel HA lub parowanie QR"},"403 Forbidden")
    return send(home.run(db,f,opts))
   if op in ('scan','photo','forgetPhoto','invoice','match','previewPdf') or f.get('photo'):
    if not (paired or (ingress and not phone)):return send({'error':'Sparuj urządzenie kodem QR.'},'403 Forbidden')
@@ -134,7 +137,8 @@ def app(e,start):
     if not device:return send({},'403 Forbidden')
     return send(reminders.poll(db,device[0],summary,waste=(gmina.view(db,opts) or {}).get('pickups',())))
    town=gmina.view(db,opts)
+   board=layout.load(db) if paired or not phone else None
   db.row_factory=sqlite3.Row
-  return send(dict(**summary,gmina=town,plans=[dict(r) for r in db.execute('select * from plans')],people=sorted({r['owner'] for r in catalog.run(db,{'op':'catalog'})['rows']}),items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done,paid,payer,exists(select 1 from birthdays where item=items.id) as birthday,exists(select 1 from documents where item=items.id) as attached from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
+  return send(dict(**summary,gmina=town,layout=board,plans=[dict(r) for r in db.execute('select * from plans')],people=sorted({r['owner'] for r in catalog.run(db,{'op':'catalog'})['rows']}),items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done,paid,payer,exists(select 1 from birthdays where item=items.id) as birthday,exists(select 1 from documents where item=items.id) as attached from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
  except (ValueError,TypeError,KeyError,AttributeError,OverflowError):return send({'error':'Niepoprawne dane'},'400 Bad Request')
  finally:db.close()

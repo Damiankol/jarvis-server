@@ -1,3 +1,7 @@
+## 1.12.0
+
+Edytor ekranu Dom. Własne okienka z sześciu szablonów (lista, duże wartości, pomieszczenie, wskaźnik, paski, wykres historii), gotowe zestawy czujników, kolejność i kolumny, ukrywanie wbudowanych sekcji, własne nazwy, progi ostrzeżeń i skale. Duże liczby nie są już skracane do zapisu wykładniczego. Układ w telefonie wymaga APK 1.12.0.
+
 ## 1.11.0
 
 Prostszy wygląd całego panelu: odczyty domu jako lista, mniej ramek i kolorów, menu u góry na komputerze i asystent przypięty na dole ekranu Dom. Zmiana motywu jest teraz w Ustawieniach. Skanowanie faktur i Nowy cykl znajdziesz w Opłatach. Pola temperatury i fotowoltaiki bez przypisanego czujnika są ukryte. Telefon zobaczy nowy wygląd po instalacji APK 1.11.0.
