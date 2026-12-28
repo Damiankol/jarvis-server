@@ -69,3 +69,13 @@ Prognoza sumuje planowane kwoty i niezapłacone wpisy na kolejny miesiąc. Kwoty
 5. Przy dodawaniu wydarzenia zaznacz **Urodziny co roku**. Można też oznaczyć istniejące otwarte wydarzenie. Po upływie daty termin przesuwa się na kolejny rok. Dla 29 lutego w roku zwykłym obowiązuje 28 lutego.
 
 Reguły działają według czasu polskiego. Android planuje sprawdzenie /sync co około 15 minut przy dostępie do sieci. System może opóźniać sprawdzanie. Po całym dniu offline przypomnienia za miniony dzień nie są odtwarzane. Otwarcie powiadomienia prowadzi do dashboardu. Test ręczny sprawdza aktualne przypomnienia, także gdy lista jest pusta. Wybór odbiorców dotyczy powiadomień. Sparowane urządzenia nadal mają dostęp do wspólnego kalendarza.
+
+## Skanowanie dokumentów 1.5
+
+Zaktualizuj dodatek i APK. Użyj panelu HA albo telefonu sparowanego kodem QR. Do analizy potrzebny jest gemini_key i model dostępny na Twoim koncie Gemini obsługujący obrazy oraz odpowiedzi JSON. Analiza korzysta z istniejącego /sync i może zużywać płatny limit Gemini.
+
+1. Wybierz **Skanuj dokument** w HA lub **Skanuj fakturę lub pismo** na telefonie. Zrób zdjęcie albo wskaż plik JPG lub PNG do 30 MB. Przygotuj jedną stronę na raz i zasłoń zbędne dane.
+2. Sprawdź podgląd. **Wyślij do Gemini i odczytaj** przekazuje całe przeskalowane zdjęcie przez serwer do Google. Analiza nie zapisuje zdjęcia w bazie i nie uruchamia sterowania domem. **Wpisz ręcznie** pozwala pominąć Google.
+3. Dla każdej propozycji osobno sprawdź nazwę, datę, kwotę PLN i osobę odpowiedzialną. Odczyt może być błędny. Brakujący termin trzeba uzupełnić. Wydarzenia w kalendarzu są całodniowe. Uwagę z godziną w razie potrzeby przepisz do nazwy.
+4. Opcjonalnie zaznacz **Zapisz zdjęcie przy wpisie w bazie HA**. Dopiero **Zapisz** dodaje daną pozycję. Jeśli ten sam obraz zapiszesz przy dwóch wpisach, każdy będzie miał własną kopię.
+5. Przy wpisie wybierz **Zdjęcie**, aby wyświetlić lub usunąć załącznik. Usunięcie zachowuje wpis. Wcześniejsze kopie zapasowe mogą zawierać zdjęcie. Dostęp do zdjęć mają użytkownicy panelu HA oraz wszystkie telefony sparowane przez QR. Wybór odbiorców przypomnień nie ogranicza dostępu do dokumentów.

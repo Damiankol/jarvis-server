@@ -1,3 +1,7 @@
+## 1.5.0
+
+Skanowanie dokumentów, propozycje Gemini i opcjonalne załączniki w bazie HA. Poprawiono też wyświetlanie listy sparowanych telefonów.
+
 ## 1.4.0
 
 Przypomnienia na sparowane telefony, wybór dni i godzin, coroczne urodziny. Wymaga aplikacji Android 1.4 i włączenia powiadomień na każdym urządzeniu.

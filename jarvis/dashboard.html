@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
-<header><strong>◈ JARVIS <i>1.4</i></strong><small id="sync">Łączenie…</small><div class="line"><button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
+<header><strong>◈ JARVIS <i>1.5</i></strong><small id="sync">Łączenie…</small><div class="line"><button id="scanBtn" onclick="scanStart()">▣ Skanuj dokument</button><button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
 <p id="err" role="alert"></p>
 <style>
 #money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin:12px 0}
@@ -40,7 +40,7 @@
 <form class="line" id="chat"><input id="question" placeholder="Zapytaj Gemini o dom…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
 <p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
 <details><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
-<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
+<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><div id="docOpts" hidden><label><input id="attach" type=checkbox style="width:auto"> Zapisz zdjęcie przy wpisie w bazie HA</label><small>Zdjęcie będą mogli otworzyć domownicy z dostępem przez panel i sparowane telefony.</small><p id="docHint"></p></div><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
 <script>
 const $=id=>document.getElementById(id),pln=c=>(c/100).toLocaleString('pl-PL',{style:'currency',currency:'PLN'}),native=window.JarvisSync
 async function toggleScreen(){
@@ -64,6 +64,7 @@ function row(x){
  btn.textContent=x.done?'Przywróć':x.cents?'Opłacono':'Wykonano'
  btn.onclick=async()=>{if(x.cents&&!x.done)return payment(x);btn.disabled=true;await refresh({op:'set',id:x.id,done:1-x.done});btn.disabled=false}
  if(x.done&&x.cents){sm.textContent+=' · '+(x.payer||'Brak płatnika')+' '+(x.paid||'');let edit=document.createElement('button');edit.textContent='Koryguj';edit.onclick=()=>payment(x);b.append(edit)}b.append(sm);div.append(b,btn)
+ if(x.attached)b.append(action("Zdjęcie",()=>viewPhoto(x)))
  if(!x.cents&&!x.done){
   if(x.birthday){b.prepend('🎂 ');btn.textContent='Na kolejny rok'}
   div.append(action(x.birthday?'Zmień na wydarzenie':'Oznacz jako urodziny',()=>refresh({op:'birthday',id:x.id,active:!x.birthday})))
@@ -87,9 +88,12 @@ async function refresh(obj={op:'list'}){
  }catch(e){if(turn==seq){$('err').textContent='Brak potwierdzenia. '+e.message;$('sync').textContent='Dane mogą być nieaktualne'}return false}
  finally{if(turn==seq)saving=false}
 }
-function openAdd(){$('birthday').parentElement.hidden=false;$('amount').disabled=false;$('amount').required=false;$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
+function openAdd(){$('docOpts').hidden=true;$('entry').querySelector('h2').textContent='Nowy wpis';$('birthday').parentElement.hidden=false;$('amount').disabled=false;$('amount').required=false;$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
 $('entry').onsubmit=async e=>{e.preventDefault();$('submitBtn').disabled=true
- if(await refresh({op:'add',uid,birthday:$('birthday').checked,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value}))$('modal').close()
+ if(await refresh({op:'add',uid,photo:!$('docOpts').hidden&&$('attach').checked?scanData:undefined,birthday:$('birthday').checked,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value})){
+ if(!$('docOpts').hidden){if(chosen){chosen.disabled=true;chosen.textContent='Zapisano'}$('scanStatus').textContent='Wpis zapisany. Możesz wybrać następną propozycję lub zamknąć skaner.'}
+ $('modal').close()
+ }
  else $('saveErr').textContent='Sprawdź połączenie i pola formularza.'
  $('submitBtn').disabled=false}
 let queryNo=0
@@ -134,7 +138,7 @@ async function devices(op,id){
  $('deviceList').replaceChildren()
  for(let [key,name,ts] of res.devices){
  let div=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),btn=document.createElement('button')
- div.className='item';b.textContent=name;sm.textContent=new Date(ts*1000).toLocaleString('pl-PL');if(x.done&&x.cents){sm.textContent+=' · '+(x.payer||'Brak płatnika')+' '+(x.paid||'');let edit=document.createElement('button');edit.textContent='Koryguj';edit.onclick=()=>payment(x);b.append(edit)}b.append(sm);btn.textContent='Odłącz'
+ div.className='item';b.textContent=name;sm.textContent=new Date(ts*1000).toLocaleString('pl-PL');b.append(sm);btn.textContent='Odłącz'
  btn.onclick=()=>{if(confirm('Cofnąć dostęp dla '+name+'?'))devices('revoke',key)}
  div.append(b,btn);$('deviceList').append(div)}
  if(!res.devices.length)$('deviceList').textContent='Brak sparowanych telefonów.'
@@ -349,4 +353,111 @@ $('ruleForm').onsubmit=e=>{
  showRules({op:'rule',id:editId,kind,clock:$('rc').value,days,targets,title:$('rn').value})
 }
 if(!native)$('rulesBtn').hidden=false
+</script>
+<style>
+#scanner,#viewer{width:min(96%,720px);max-height:94dvh;overflow:auto}
+#scanner img,#viewer img{width:100%;display:block;object-fit:contain;background:#03101e;border-radius:12px}
+#scanner img{max-height:34dvh}
+#scanner [hidden],#docOpts[hidden]{display:none}
+#scanner article{padding:14px;margin:10px 0;overflow-wrap:anywhere}
+#scanner .line{margin:12px 0}
+#scanStatus{color:#86efff}
+#scanner small{line-height:1.55}
+#viewer{overflow:auto}
+#viewer img{transform-origin:top left}
+</style>
+<dialog id="scanner">
+<div class="line"><h2>Skanuj dokument</h2><button onclick="$('scanner').close()">Zamknij</button></div>
+<small>Faktura, pismo lub komunikat ze szkoły. Zasłoń zbędne dane osobowe i numery kont. Wybierz jedno wyraźne zdjęcie.</small>
+<div class="line"><button onclick="$('cameraFile').click()">Zrób zdjęcie</button><button onclick="$('galleryFile').click()">Wybierz zdjęcie</button></div>
+<input hidden id="cameraFile" type=file accept="image/*" capture="environment"><input hidden id="galleryFile" type=file accept="image/*">
+<div id="scanTools" hidden>
+<img id="previewDoc" alt="Podgląd dokumentu">
+<p>Po wybraniu analizy serwer JARVIS wyśle całe zdjęcie do Google Gemini. Zapis wpisu wymaga osobnego potwierdzenia.</p>
+<div class="line"><button class="primary" id="extract">Wyślij do Gemini i odczytaj</button><button onclick="draftDoc({},null)">Wpisz ręcznie</button></div>
+</div>
+<p role="status" id="scanStatus"></p><div id="proposals"></div>
+</dialog>
+<dialog id="viewer"><div class="line"><h2 id="viewTitle">Zdjęcie</h2><button onclick="$('viewer').close()">Zamknij</button></div>
+<div class="line"><button onclick="$('viewImage').style.width=$('viewImage').style.width==='190%'?'100%':'190%'">Powiększ / dopasuj</button><button id="forget">Usuń zdjęcie</button></div><p id="viewError"></p><img id="viewImage" alt="Załącznik"></dialog>
+<script>
+let scanData='',scanSeq=0,chosen=null
+function clearScan(){
+ scanSeq++;scanData='';chosen=null
+ $('previewDoc').removeAttribute('src');$('scanTools').hidden=true
+ $('scanStatus').textContent='';$('proposals').replaceChildren();$('extract').disabled=false
+}
+function scanStart(){clearScan();$('scanner').showModal()}
+$('scanner').onclose=clearScan
+for(const input of [$('cameraFile'),$('galleryFile')])input.onchange=async()=>{
+ const file=input.files[0];input.value=''
+ if(!file)return
+ clearScan();const turn=scanSeq
+ $('scanStatus').textContent='Przygotowuję zdjęcie…'
+ const url=URL.createObjectURL(file)
+ try{
+  if(file.size>30000000||!/^image\/(jpeg|png|webp|heic|heif|jpg)$/i.test(file.type))throw Error()
+  const img=new Image();img.src=url;await img.decode()
+  if(turn!==scanSeq)return
+  const factor=Math.min(1,2100/Math.max(img.naturalWidth,img.naturalHeight))
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.round(img.naturalWidth*factor);canvas.height=Math.round(img.naturalHeight*factor)
+  if(Math.min(canvas.width,canvas.height)<32)throw Error()
+  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height)
+  let uri=''
+  for(const quality of [.91,.81,.68,.52,.36]){
+   uri=canvas.toDataURL('image/jpeg',quality)
+   if(uri.length<1790000)break
+  }
+  if(uri.length>=1790000||!uri.startsWith('data:image/jpeg;base64,'))throw Error()
+  scanData=uri.split(',')[1];$('previewDoc').src=uri;$('scanTools').hidden=false
+  $('scanStatus').textContent='Sprawdź, czy tekst jest czytelny.'
+ }catch(e){if(turn===scanSeq)$('scanStatus').textContent='Nie można otworzyć obrazu. Wybierz JPG lub PNG do 30 MB.'}
+ finally{URL.revokeObjectURL(url);if(native&&input.id==='cameraFile')native.releasePhoto()}
+}
+$('extract').onclick=async()=>{
+ const turn=++scanSeq
+ $('extract').disabled=true;$('proposals').replaceChildren();$('scanStatus').textContent='Gemini odczytuje dokument…'
+ try{
+  const d=await rpc({op:'scan',photo:scanData})
+  if(turn!==scanSeq)return
+  $('scanStatus').textContent=d.suggestions.length?'Sprawdź kwotę i datę na zdjęciu. Każdy wpis zatwierdzasz osobno.':'Brak pewnych propozycji. Spróbuj innego ujęcia lub wpisz dane ręcznie.'
+  for(const r of d.suggestions){
+   const el=document.createElement('article'),title=document.createElement('b'),note=document.createElement('p')
+   title.textContent=(r.kind==='bill'?'Opłata':'Wydarzenie')+' • '+(r.title||'Uzupełnij nazwę')
+   note.textContent=r.note
+   const btn=action('Sprawdź i dodaj',()=>draftDoc(r,btn))
+   el.append(title,line(r.day||'Brak daty',r.kind==='bill'?(r.cents?pln(r.cents):'Brak kwoty'):''),note,btn)
+   $('proposals').append(el)
+  }
+  $('scanStatus').scrollIntoView({block:'nearest'})
+ }catch(e){if(turn===scanSeq)$('scanStatus').textContent=e.message}
+ finally{if(turn===scanSeq)$('extract').disabled=false}
+}
+function draftDoc(r,btn){
+ chosen=btn;openAdd();$('docOpts').hidden=false
+ $('entry').querySelector('h2').textContent='Potwierdź wpis'
+ $('titleText').value=r.title||'';$('day').value=r.day||''
+ $('amount').value=r.cents?(r.cents/100).toFixed(2):''
+ $('docHint').textContent='Wpisz kwotę dla opłaty. Puste pole utworzy wydarzenie. '+(r.note||'')
+ if(r.kind==='bill'){
+  $('amount').required=true;$('birthday').parentElement.hidden=true
+  $('docHint').textContent='Potwierdź kwotę w PLN i termin płatności. '+(r.note||'')
+ }
+}
+$('viewer').onclose=()=>$('viewImage').removeAttribute('src')
+async function viewPhoto(x){
+ $('viewer').showModal();$('viewImage').style.width='100%';$('viewTitle').textContent=x.title
+ $('viewError').textContent='Wczytywanie…';$('forget').disabled=true
+ const turn=++scanSeq
+ try{
+  const d=await rpc({op:'photo',id:x.id})
+  if(!$('viewer').open||turn!==scanSeq)return
+  $('viewImage').src='data:image/jpeg;base64,'+d.photo;$('viewError').textContent='';$('forget').disabled=false
+  $('forget').onclick=async()=>{
+   if(!confirm('Usunąć zdjęcie z bazy i zachować wpis?'))return
+   try{await rpc({op:'forgetPhoto',id:x.id});$('viewer').close();refresh()}catch(e){$('viewError').textContent=e.message}
+  }
+ }catch(e){$('viewError').textContent=e.message}
+}
 </script></html>
