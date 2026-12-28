@@ -1,0 +1,27 @@
+name: JARVIS Server
+version: "0.9.2"
+description: Kalendarz i opłaty rodziny, serwer głosowy JARVIS Home
+slug: jarvis
+arch: [amd64, aarch64]
+startup: application
+boot: auto
+homeassistant_api: true
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:home-assistant
+ports:
+  8099/tcp: null
+options:
+  phone_token: ""
+  gemini_key: ""
+  model: gemini-3.6-flash
+  lamp: light.podjazd
+  temperature: sensor.temperatura_salon
+  allow_light: false
+schema:
+  phone_token: password
+  gemini_key: password
+  model: str
+  lamp: str
+  temperature: str
+  allow_light: bool

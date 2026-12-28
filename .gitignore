@@ -1,0 +1,6 @@
+.*env*
+*.db*
+options.json
+__pycache__/
+*.apk
+*.aab
