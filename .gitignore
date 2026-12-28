@@ -6,3 +6,4 @@ __pycache__/
 *.aab
 /journeys.jsonl
 /lifecycle.jsonl
+/edges.jsonl

@@ -8,6 +8,7 @@ python -m playwright install --with-deps chromium
 python -m unittest discover -s jarvis -v
 python tests/journeys.py
 LEDGER=lifecycle.jsonl python tests/probes.py
+LEDGER=edges.jsonl python tests/edges.py
 ```
 
 For a quick critical pass run

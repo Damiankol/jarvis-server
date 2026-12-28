@@ -1,4 +1,5 @@
 """Offline regression fixture. Only the application and its temporary SQLite DB are real."""
+from contextlib import closing
 import os,sys,io,json,tempfile,sqlite3,unittest,datetime,hashlib,random
 from pathlib import Path
 from unittest.mock import patch
@@ -36,7 +37,7 @@ class Journey(unittest.TestCase):
     def tearDownClass(cls):
         cls.browser.close();cls.pw.stop()
     def sql(self,q,args=()):
-        with sqlite3.connect(main.root/'jarvis.db') as db:return db.execute(q,args).fetchall()
+        with closing(sqlite3.connect(main.root/'jarvis.db')) as db, db:return db.execute(q,args).fetchall()
     def setUp(self):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)
         main.root=Path(tmp.name)
