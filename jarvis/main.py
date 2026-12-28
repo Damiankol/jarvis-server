@@ -3,7 +3,7 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
+import home,invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
 if os.getenv('JARVIS_SCHEDULER')=='1':finance.worker(root/'jarvis.db')
 def app(e,start):
@@ -41,6 +41,9 @@ def app(e,start):
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
+  if op in ("tiles","tilesSave","tilesList"):
+   if not ((ingress and not phone) or (paired and op=="tiles")):return send({"error":"Wymagany panel HA lub parowanie QR"},"403 Forbidden")
+   return send(home.run(db,f,opts))
   if op in ('scan','photo','forgetPhoto','invoice','match','previewPdf') or f.get('photo'):
    if not (paired or (ingress and not phone)):return send({'error':'Sparuj urządzenie kodem QR.'},'403 Forbidden')
    if op in ('scan','previewPdf'):

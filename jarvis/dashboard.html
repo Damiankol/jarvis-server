@@ -2,18 +2,21 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
-<header id="top"><strong><span class="logo">◈</span> JARVIS</strong><small id="sync">Łączenie…</small><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="$('more').showModal()" aria-label="Menu" id="moreBtn">☰</button></div></header>
-<dialog id="more"><footer><h2>Menu domu</h2><button onclick="$('more').close()">Zamknij</button></footer>
-<button hidden id="rulesBtn" onclick="$('more').close();showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="$('more').close();showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="$('more').close();openPhones()">Telefony • QR</button><button id="full" onclick="$('more').close();toggleScreen()">Pełny ekran</button><button onclick="$('more').close();refresh()">Odśwież</button>
-<button onclick="$('more').close();$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><small>JARVIS Home · 1.7</small></dialog>
+<body data-view="home"><header id="top"><strong><span class="logo">◈</span> JARVIS</strong><small id="sync">Łączenie…</small><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
+<h1 id="tabTitle"></h1><section id="more"><button hidden id="tileEdit" onclick="editTiles()">Encje na ekranie Dom</button>
+<button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button>
+<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><small>JARVIS Home · 1.8</small></section>
 <p id="err" role="alert"></p>
 <div id="sky">
 <canvas id="land"></canvas>
 <svg viewBox="-110 -110 220 220" fill="none" stroke="#b6ffff" aria-hidden="true"><circle r="102" opacity=".6" stroke-dasharray="1 4"/><circle r="95" stroke-width="2" stroke-dasharray="85 7 11 8"/><circle r="85" stroke-width="6" stroke-dasharray="1 4"/><circle r="73" stroke-width="3" stroke-dasharray="48 6 8 18"/><circle r="61" stroke-width="8" stroke-dasharray="29 3" opacity=".6"/><circle r="50" fill="#68faff" fill-opacity=".26"/><path d="M-35 -20H35L0 40Z" stroke-width="3"/><path fill="#f3ffff" d="M-24 -13H24L0 27Z"/></svg>
 <div id="welcome"><div id="today"></div><h2 id="hello">Dzień dobry!</h2><div class="caption">Do zapłaty łącznie</div><h1 id="total">—</h1><div id="count"></div></div></div>
-<nav id="actions"><button id="scanBtn" onclick="scanStart()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M4 12h16"/></svg></span> Skanuj <em>fakturę</em></button><button onclick="plan()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5 M20 11a8 8 0 1 0-2 7"/></svg></span> Nowy cykl</button><button onclick="$('money').scrollIntoView()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19v-7h3v7z M11 19V5h3v14z M18 19V9h3v10z"/></svg></span> Raporty</button><button onclick="$('question').focus();$('assistant').scrollIntoView()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3Z M19 2v6 M16 5h6"/></svg></span> Asystent</button></nav>
-<main><article><h2><span class="badge"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18 M7 15h4"/></svg></span> Opłaty <small id="feesN"></small></h2><div id="bills"></div></article>
-<article><h2><span class="badge violet"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M9 15h2"/></svg></span> Wydarzenia <small id="eventsN"></small></h2><div id="agenda"></div></article></main>
+<nav id="actions"><button id="scanBtn" onclick="scanStart()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M4 12h16"/></svg></span> Skanuj <em>fakturę</em></button><button onclick="plan()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5 M20 11a8 8 0 1 0-2 7"/></svg></span> Nowy cykl</button><button onclick="go('reports')"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19v-7h3v7z M11 19V5h3v14z M18 19V9h3v10z"/></svg></span> Raporty</button><button onclick="$('question').focus();$('assistant').scrollIntoView()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3Z M19 2v6 M16 5h6"/></svg></span> Asystent</button></nav>
+<div id="house"><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><div id="alerts"></div><div id="tileGrid"></div></div>
+<div class="line" id="billActions"><button onclick="scanStart()">Skanuj fakturę</button><button onclick="plan()">Nowy cykl</button><button onclick="go('reports')">Historia i raporty</button></div>
+<section id="calPanel"><footer><button aria-label="Poprzedni miesiąc" onclick="moveMonth(-1)">‹</button><h2 id="calName"></h2><button aria-label="Następny miesiąc" onclick="moveMonth(1)">›</button></footer><div id="monthGrid"></div><small><span style="color:#70ecd9">●</span> Opłaty　<span style="color:#c5afff">●</span> Wydarzenia</small><div class="line"><button onclick="calMonth=localDay().slice(0,7);selectedDay='';calendarDraw()">Bieżący miesiąc</button><button onclick="openAdd();$('day').value=selectedDay||localDay()">＋ Dodaj</button></div><div id="calList"></div></section>
+<main><article><h2><span class="badge"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18 M7 15h4"/></svg></span> Opłaty <small id="feesN"></small></h2><div id="bills"></div><button id="allBills" onclick="go('bills')">Wszystkie opłaty →</button></article>
+<article><h2><span class="badge violet"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M9 15h2"/></svg></span> Wydarzenia <small id="eventsN"></small></h2><div id="agenda"></div><button onclick="go('calendar')">Otwórz kalendarz →</button></article></main>
 <style>
 #money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin:12px 0}
 #money article{padding:16px;min-width:0}
@@ -46,7 +49,7 @@
 <section id="assistant"><footer><h2>✦ Asystent domowy</h2><small id="settings"></small><button onclick="queryHome('status')">Sprawdź stan domu</button></footer>
 <form class="line" id="chat"><input id="question" placeholder="Zapytaj Gemini o dom…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
 <p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
-<details id="history"><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
+</section><section id="past"><details id="history"><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
 <dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><div id="matchArea" hidden><label>Powiąż z opłatą<select id="matchChoice"></select></label><p id="matchInfo" role="status"></p></div><div id="docOpts" hidden><label><input id="attach" type=checkbox style="width:auto"> Zapisz dokument przy wpisie w bazie HA</label><small>Dokument będą mogli otworzyć domownicy z dostępem przez panel i sparowane telefony.</small><p id="docHint"></p></div><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
 <script>
 const $=id=>document.getElementById(id),pln=c=>(c/100).toLocaleString('pl-PL',{style:'currency',currency:'PLN'}),native=window.JarvisSync
@@ -90,7 +93,7 @@ async function refresh(obj={op:'list'}){
  saving=obj.op!='list';let turn=++seq
  try{
  let d=await rpc(obj);if(turn!=seq)return false
- renderMoney(d);let open=d.items.filter(x=>!x.done),fees=open.filter(x=>x.cents),ev=open.filter(x=>!x.cents)
+ renderMoney(d);if(view==='calendar')calendarDraw();let open=d.items.filter(x=>!x.done),fees=open.filter(x=>x.cents),ev=open.filter(x=>!x.cents)
  for(let [id,list] of [['bills',fees],['agenda',ev],['closed',d.items.filter(x=>x.done)]])$(id).replaceChildren(...(list.length?list.map(row):[Object.assign(document.createElement('div'),{className:'empty',textContent:({bills:'Wszystkie opłaty uregulowane',agenda:'Brak zaplanowanych wydarzeń',closed:'Historia jest pusta'})[id]})]))
  $('total').textContent=pln(fees.reduce((s,x)=>s+x.cents,0));$('eventsN').textContent=ev.length
  const now=new Date(),hour=now.getHours()
@@ -298,7 +301,6 @@ function plan(r={}){
  }
  $('planBox').showModal()
 }
-refresh()
 </script>
 <style>
 #rulesBox{width:min(94%,640px);max-height:92dvh;overflow:auto}
@@ -691,5 +693,167 @@ function paint(){
  }
 }
 new ResizeObserver(paint).observe($('sky'))
+</script><style>
+body:not([data-view=reports]) #past,body[data-view=bills] #allBills{display:none}
+#past{margin-top:14px}#history{margin:0}
+main article>button{margin-top:10px;width:100%}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+#dock{position:fixed;bottom:0;left:0;right:0;z-index:20;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:780px;padding:8px 8px calc(9px + env(safe-area-inset-bottom));background:#0e1c2efa;border:1px solid #293d54;border-bottom:none;box-shadow:0 -10px 24px #040e1966;border-radius:22px 22px 0 0}
+#dock button{color:#9eafc6;border:none;background:transparent;padding:8px 0;display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:550}
+#dock button[aria-current=page]{background:#143741;color:#74f1e2}
+#dock button:hover{color:white}
+#dock svg{width:22px;height:22px}
+#more,#house,#calPanel,#tabTitle,#billActions{display:none}
+body:not([data-view=home]) :is(#sky,#actions,#assistant),body:not([data-view=home],[data-view=bills]) main,body:not([data-view=reports]) #money{display:none}
+body[data-view=home] #house,body[data-view=settings] #more,body[data-view=calendar] #calPanel,body:not([data-view=home]) #tabTitle{display:block}
+body[data-view=bills] main{display:block}
+body[data-view=bills] main article:last-child,body[data-view=settings] #moreBtn{display:none}
+body[data-view=bills] #billActions{display:flex}
+body[data-view=bills] #bills{max-height:none}
+body[data-view=home] :is(#bills,#agenda)>.item:nth-child(n+4){display:none}
+#tabTitle{font-size:26px;margin:6px 0 16px}
+#more{max-width:680px;margin:auto}
+#more small{margin:12px 0}
+#more #tileEdit{color:#80efe5}
+#house{margin-bottom:14px}
+#house footer,#calPanel footer,#chooser footer{margin:0 0 10px}
+#house h2,#calPanel h2,#chooser h2{margin:0}
+#house footer button{font-size:13px;min-height:36px;padding:7px 12px}
+#tileGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+#tileGrid article{padding:14px;border-radius:16px;background:linear-gradient(130deg,#142c40,#101f31);overflow-wrap:anywhere}
+#tileGrid b{display:block;font-size:20px;letter-spacing:-.4px;margin:4px 0;color:#83ebdd}
+#tileGrid .warn b,#alerts{color:#ffb69e}
+#tileGrid .offline b{color:#9facbf}
+#alerts:not(:empty){border-radius:14px;background:#3e2932;margin:8px 0;padding:10px 14px;font-size:14px}
+#tileGrid article small:last-child{font-size:12px}
+#chooser{width:min(94%,600px)}
+#choices{max-height:44dvh;overflow:auto}
+#choices label{padding:8px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+#choices input{width:auto;margin:0 10px 0 0}
+#monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:6px;margin:16px 0}
+#monthGrid button{border:1px solid transparent;padding:8px 0;background:#192a40;min-height:48px}
+#monthGrid .picked{background:#215962;border-color:#70ecd9}
+#monthGrid .now{color:#69f2e7}
+#monthGrid small{line-height:8px;font-size:11px;color:#70ecd9}
+#monthGrid em{font-style:normal;color:#c5afff}
+#calList{margin-top:12px}
+#tabTitle,#billActions,#calPanel{max-width:960px;margin-left:auto;margin-right:auto}
+#history{margin:15px 0}
+body[data-view=reports] #money{grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))}
+@media(max-width:740px){
+#dock{border-radius:16px 16px 0 0;padding-left:2px;padding-right:2px}
+#dock button{font-size:clamp(10px,2.85vw,12px)}
+#tileGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#tileGrid article{padding:11px}
+#tileGrid b{font-size:18px}
+#monthGrid{gap:3px}
+#monthGrid button{border-radius:9px}
+#house h2{font-size:17px}
+#house footer{gap:4px}
+#house footer small{font-size:11px}
+}
+</style>
+<dialog id="chooser"><footer><h2>Encje na ekranie Dom</h2><button onclick="$('chooser').close()">Zamknij</button></footer>
+<small>Wybierz do 12 encji dla panelu i wszystkich telefonów sparowanych kodem QR. Pusta lista oznacza wybór automatyczny. Ostrzeżenia pojawiają się niezależnie od wyboru.</small>
+<input type=search placeholder="Wyszukaj nazwę lub ID encji" id="searchTiles" oninput="filterTiles()"><div id="choices"></div>
+<p id="selection"></p><footer><button onclick="pinned.clear();filterTiles()">Automatycznie</button><button class="primary" id="saveTiles" onclick="editTiles(true)">Zapisz</button></footer></dialog>
+<nav id="dock" aria-label="Nawigacja główna"></nav>
+<script>
+const tabs=[
+ ['home','Dom','M3 10L12 3L21 10V21H15V14H9V21H3Z'],
+ ['bills','Opłaty','M3 6H21V19H3Z M3 10H21 M7 15H11'],
+ ['calendar','Kalendarz','M4 5H20V21H4Z M8 3V7 M16 3V7 M4 10H20 M9 15H11'],
+ ['reports','Raporty','M4 20V12H7V20Z M11 20V4H14V20Z M18 20V9H21V20Z'],
+ ['settings','Ustawienia','M3 6H9 M13 6H21 M3 12H14 M18 12H21 M3 18H6 M10 18H21 M9 4H13V8H9Z M14 10H18V14H14Z M6 16H10V20H6Z']]
+let view='home',pinned=new Set(),available=[],tilesTurn=0
+let calMonth=localDay().slice(0,7),selectedDay=''
+function go(v){
+ view=v;document.body.dataset.view=v
+ $('tabTitle').textContent=tabs.find(x=>x[0]===v)[1]
+ for(const b of $('dock').children)b.setAttribute('aria-current',b.dataset.page===v?'page':'false')
+ if(v==='home')loadTiles()
+ if(v==='calendar')calendarDraw()
+ window.scrollTo(0,0)
+}
+for(const [id,title,path] of tabs){
+ const b=action('',()=>go(id));b.dataset.page=id
+ b.innerHTML='<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+ b.append(title);$('dock').append(b)
+}
+function piece(tag,str){const el=document.createElement(tag);el.textContent=str;return el}
+async function loadTiles(force=false){
+ const turn=++tilesTurn
+ try{
+  const d=await rpc({op:'tiles',force})
+  if(turn!==tilesTurn)return
+  $('tileTime').textContent='Odczyt '+d.stamp
+  $('alerts').replaceChildren()
+  for(const a of d.alerts.slice(0,3))$('alerts').append(piece('div','!  '+a.label+' · '+a.value))
+  if(d.alerts.length>3){
+   const more=document.createElement('details');more.append(piece('summary','Pozostałe ostrzeżenia · '+(d.alerts.length-3)))
+   for(const a of d.alerts.slice(3))more.append(piece('div',a.label+' · '+a.value))
+   $('alerts').append(more)
+  }
+  $('tileGrid').replaceChildren()
+  for(const x of d.cards){
+   const card=document.createElement('article')
+   card.className=x.warning?'warn':x.offline?'offline':''
+   card.append(piece('small',x.kind),piece('b',x.value),piece('small',x.label))
+   $('tileGrid').append(card)
+  }
+  if(!d.cards.length)$('tileGrid').append(piece('small','Brak obsługiwanych odczytów. Wybierz encje w ustawieniach dodatku.'))
+ }catch(e){if(turn===tilesTurn){$('tileTime').textContent='Brak odczytu';$('alerts').replaceChildren();$('tileGrid').replaceChildren(piece('small',e.message))}}
+}
+function filterTiles(){
+ const q=$('searchTiles').value.toLowerCase()
+ $('choices').replaceChildren()
+ $('selection').textContent=pinned.size?'Wybrano '+pinned.size+' / 12':'Automatyczny wybór'
+ for(const x of available.filter(x=>(x.label+' '+x.id+' '+x.kind).toLowerCase().includes(q))){
+  const l=document.createElement('label'),c=document.createElement('input')
+  c.type='checkbox';c.checked=pinned.has(x.id)
+  c.onchange=()=>{
+   if(c.checked&&pinned.size>=12){c.checked=false;$('selection').textContent='Limit 12 encji. Odznacz jedną z nich.';return}
+   if(c.checked)pinned.add(x.id);else pinned.delete(x.id)
+   $('selection').textContent=pinned.size?'Wybrano '+pinned.size+' / 12':'Automatyczny wybór'
+  }
+  l.append(c,x.label+' · '+x.value,piece('small',x.id));$('choices').append(l)
+ }
+}
+async function editTiles(save=false){
+ if(!save){$('chooser').showModal();$('searchTiles').value='';$('choices').replaceChildren()}
+ $('selection').textContent='Łączenie…';$('saveTiles').disabled=true
+ try{
+  const d=await rpc({op:save?'tilesSave':'tilesList',pins:[...pinned]})
+  pinned=new Set(d.pins);available=d.choices
+  for(const id of pinned)if(!available.some(x=>x.id===id))available.unshift({id,label:id,value:'Brak danych'})
+  filterTiles();$('saveTiles').disabled=false
+  if(save){$('chooser').close();go('home')}
+ }catch(e){$('selection').textContent=e.message}
+}
+function moveMonth(n){
+ const d=new Date(calMonth+'-01T12:00:00');d.setMonth(d.getMonth()+n)
+ calMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedDay='';calendarDraw()
+}
+function calendarDraw(){
+ if(!ledger)return
+ const d=new Date(calMonth+'-01T12:00:00'),grid=$('monthGrid')
+ $('calName').textContent=d.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})
+ const list=ledger.items.filter(x=>x.day.startsWith(calMonth)).sort((a,b)=>a.day.localeCompare(b.day))
+ grid.replaceChildren(...['Pn','Wt','Śr','Cz','Pt','So','Nd'].map(x=>piece('span',x)))
+ for(let i=0;i<(d.getDay()+6)%7;i++)grid.append(piece('span',''))
+ for(let i=1;i<=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();i++){
+  const day=calMonth+'-'+String(i).padStart(2,'0'),items=list.filter(x=>x.day===day)
+  const b=action(String(i),()=>{selectedDay=selectedDay===day?'':day;calendarDraw()})
+  const marks=piece('small',items.some(x=>x.cents)?'●':' ')
+  if(items.some(x=>!x.cents))marks.append(piece('em',' ●'))
+  b.append(marks);b.classList.toggle('picked',selectedDay===day);b.classList.toggle('now',day===localDay());grid.append(b)
+ }
+ const show=list.filter(x=>!selectedDay||x.day===selectedDay)
+ $('calList').replaceChildren(...(show.length?show.map(row):['Brak wpisów w tym terminie.']))
+}
+if(!native)$('tileEdit').hidden=false
+go('home');refresh()
+setInterval(()=>{if(!document.hidden&&view==='home')loadTiles()},30000)
 </script></html>
+
 

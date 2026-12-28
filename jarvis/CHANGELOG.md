@@ -1,3 +1,7 @@
+## 1.8.0
+
+Dolna nawigacja, kalendarz miesięczny i stan domu z wyborem encji w ustawieniach HA.
+
 ## 1.7.0
 
 Nowy dashboard z podsumowaniem, terminami, skrótami i menu. Usprawnienia widoku telefonu.

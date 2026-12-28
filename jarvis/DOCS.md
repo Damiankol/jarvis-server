@@ -87,3 +87,11 @@ W panelu HA lub aplikacji sparowanej przez QR wybierz **Wybierz PDF**. Obsługiw
 Po wybraniu propozycji opłaty sprawdź termin płatności. Dla zdjęć i PDF JARVIS szuka aktywnych harmonogramów w miesiącu tego terminu. Porównuje nazwę, sprzedawcę lub wystawcę z katalogu, kwotę i termin. Przy wyraźnej zgodności wybiera cykl, przy niepewnej poprosi o decyzję. Możesz wskazać inny cykl albo osobną opłatę. Powiązanie zachowuje nazwę i osobę z istniejącego rachunku. Aktualizacja dotyczy jednego miesiąca. Kwota bazowa cyklu pozostaje bez zmian.
 
 Przy zapisie JARVIS sprawdza oznaczenia pliku i propozycji oraz skrót numeru faktury ze sprzedawcą, jeśli są dostępne. Skróty zostają w bazie również po usunięciu załącznika. Mechanizm nie rozpozna każdej kopii, np. ponownego zdjęcia bez numeru faktury. Sprawdź propozycję szczególnie przy przesunięciu terminu na sąsiedni miesiąc. Dla cyklu przypadającego w przyszłości powstanie jeden wpis, który serwer uwzględni przy generowaniu rachunków. Opłacone wpisy oraz wcześniejsze załączniki są chronione przed nadpisaniem.
+
+## Dom i nawigacja 1.8
+
+Pasek na dole przełącza pięć widoków. Dom pokazuje do sześciu automatycznie dobranych odczytów, najbliższe otwarte wpisy oraz skróty. Opłaty zawierają pełną listę otwartych rachunków. Kalendarz filtruje wpisy według terminu. W Raportach znajdziesz historię, prognozę i harmonogramy.
+
+W panelu dodatku w HA otwórz **Ustawienia → Encje na ekranie Dom**. Wyszukaj czujniki po nazwie lub identyfikatorze i wybierz do 12. Pusta lista przywraca automat. Ustawienie jest wspólne dla panelu i telefonów sparowanych kodem QR. Dostęp do całej listy obsługiwanych encji i jej konfiguracji ma wyłącznie panel HA.
+
+Serwer odczytuje stany przez API Home Assistanta. Nie wymaga Gemini ani MCP. Stan domu odświeża się co 30 sekund na widocznym ekranie Dom. Godzina pokazuje pobranie danych z HA, nie czas pomiaru czujnika. Ostrzeżenia pojawiają się także dla nieprzypiętych urządzeń, m.in. dla aktywnych czujników dymu, gazu, czadu, wilgoci, otwarcia i baterii do 15%. To informacja na dashboardzie. Funkcja nie wysyła powiadomień alarmowych na telefon.
