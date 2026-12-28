@@ -3,7 +3,7 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import documents,reminders,finance,integrations,hmac,pairing,catalog
+import invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
 if os.getenv('JARVIS_SCHEDULER')=='1':finance.worker(root/'jarvis.db')
 def app(e,start):
@@ -36,14 +36,18 @@ def app(e,start):
    return send(dashboard.replace('__CSRF__',key),web=True)
   if e['REQUEST_METHOD']!='POST' or path!='/sync':return send({},'404 Not Found')
   n=int(e.get('CONTENT_LENGTH') or 0)
-  if not 0<n<(1850000 if ingress or paired else 8192):raise ValueError()
+  if not 0<n<(6800000 if ingress or paired else 8192):raise ValueError()
   f=json.loads(e['wsgi.input'].read(n))
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
-  if op in ('scan','photo','forgetPhoto') or f.get('photo'):
+  if op in ('scan','photo','forgetPhoto','invoice','match','previewPdf') or f.get('photo'):
    if not (paired or (ingress and not phone)):return send({'error':'Sparuj urządzenie kodem QR.'},'403 Forbidden')
-   if op=='scan':return send(documents.analyze(f['photo']))
+   if op in ('scan','previewPdf'):
+    try:
+     if op=='previewPdf':return send(documents.pdf_page(documents.clean(f['photo']),int(f.get('page',0))))
+     return send(documents.analyze(f['photo']))
+    except ValueError as ex:return send(dict(error=str(ex)))
    if op in ('photo','forgetPhoto'):
     with db:
      documents.setup(db)
@@ -51,6 +55,7 @@ def app(e,start):
       db.execute('delete from documents where item=?',(int(f['id']),))
       return send({'removed':True})
      row=db.execute('select photo from documents where item=?',(int(f['id']),)).fetchone()
+     if row and row[0].startswith(b'%PDF-'):return send(documents.pdf_page(row[0],int(f.get('page',0))))
      return send({'photo':documents.encode(row[0])} if row else {'error':'Brak załącznika.'})
   elif n>=(131072 if ingress and not phone else 8192):raise ValueError()
   if op in ('rule','rules','dropRule'):
@@ -82,7 +87,11 @@ def app(e,start):
    reminders.setup(db)
    documents.setup(db)
    now=finance.today()
-   if op=='add':
+   if op=='match':return send(dict(choices=invoices.matches(db,f)))
+   if op=='invoice':
+    error=invoices.save(db,f)
+    if error:return send(dict(error=error))
+   elif op=='add':
     uid=f['uid']
     if not isinstance(uid,str) or not 8<=len(uid)<=64:raise ValueError()
     day=datetime.date.fromisoformat(f['day']).isoformat()

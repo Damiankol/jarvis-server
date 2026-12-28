@@ -79,3 +79,11 @@ Zaktualizuj dodatek i APK. Użyj panelu HA albo telefonu sparowanego kodem QR. D
 3. Dla każdej propozycji osobno sprawdź nazwę, datę, kwotę PLN i osobę odpowiedzialną. Odczyt może być błędny. Brakujący termin trzeba uzupełnić. Wydarzenia w kalendarzu są całodniowe. Uwagę z godziną w razie potrzeby przepisz do nazwy.
 4. Opcjonalnie zaznacz **Zapisz zdjęcie przy wpisie w bazie HA**. Dopiero **Zapisz** dodaje daną pozycję. Jeśli ten sam obraz zapiszesz przy dwóch wpisach, każdy będzie miał własną kopię.
 5. Przy wpisie wybierz **Zdjęcie**, aby wyświetlić lub usunąć załącznik. Usunięcie zachowuje wpis. Wcześniejsze kopie zapasowe mogą zawierać zdjęcie. Dostęp do zdjęć mają użytkownicy panelu HA oraz wszystkie telefony sparowane przez QR. Wybór odbiorców przypomnień nie ogranicza dostępu do dokumentów.
+
+## Faktury 1.6
+
+W panelu HA lub aplikacji sparowanej przez QR wybierz **Wybierz PDF**. Obsługiwany jest jeden PDF bez hasła do 5 MB i 20 stron. Serwer domowy tworzy podgląd, a po wyborze analizy wysyła wszystkie strony do Gemini. Potrzebny jest model z obsługą PDF i JSON. Przed wysłaniem sprawdź, czy dokument nie zawiera zbędnych danych. Zaznaczenie opcji załącznika zapisze oryginalny PDF w bazie. Dostęp mają wszyscy użytkownicy panelu i sparowane telefony.
+
+Po wybraniu propozycji opłaty sprawdź termin płatności. Dla zdjęć i PDF JARVIS szuka aktywnych harmonogramów w miesiącu tego terminu. Porównuje nazwę, sprzedawcę lub wystawcę z katalogu, kwotę i termin. Przy wyraźnej zgodności wybiera cykl, przy niepewnej poprosi o decyzję. Możesz wskazać inny cykl albo osobną opłatę. Powiązanie zachowuje nazwę i osobę z istniejącego rachunku. Aktualizacja dotyczy jednego miesiąca. Kwota bazowa cyklu pozostaje bez zmian.
+
+Przy zapisie JARVIS sprawdza oznaczenia pliku i propozycji oraz skrót numeru faktury ze sprzedawcą, jeśli są dostępne. Skróty zostają w bazie również po usunięciu załącznika. Mechanizm nie rozpozna każdej kopii, np. ponownego zdjęcia bez numeru faktury. Sprawdź propozycję szczególnie przy przesunięciu terminu na sąsiedni miesiąc. Dla cyklu przypadającego w przyszłości powstanie jeden wpis, który serwer uwzględni przy generowaniu rachunków. Opłacone wpisy oraz wcześniejsze załączniki są chronione przed nadpisaniem.

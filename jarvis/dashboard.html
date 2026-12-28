@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
-<header><strong>◈ JARVIS <i>1.5</i></strong><small id="sync">Łączenie…</small><div class="line"><button id="scanBtn" onclick="scanStart()">▣ Skanuj dokument</button><button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
+<header><strong>◈ JARVIS <i>1.6</i></strong><small id="sync">Łączenie…</small><div class="line"><button id="scanBtn" onclick="scanStart()">▣ Skanuj dokument lub PDF</button><button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
 <p id="err" role="alert"></p>
 <style>
 #money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin:12px 0}
@@ -40,7 +40,7 @@
 <form class="line" id="chat"><input id="question" placeholder="Zapytaj Gemini o dom…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
 <p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
 <details><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
-<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><div id="docOpts" hidden><label><input id="attach" type=checkbox style="width:auto"> Zapisz zdjęcie przy wpisie w bazie HA</label><small>Zdjęcie będą mogli otworzyć domownicy z dostępem przez panel i sparowane telefony.</small><p id="docHint"></p></div><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
+<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><div id="matchArea" hidden><label>Powiąż z opłatą<select id="matchChoice"></select></label><p id="matchInfo" role="status"></p></div><div id="docOpts" hidden><label><input id="attach" type=checkbox style="width:auto"> Zapisz dokument przy wpisie w bazie HA</label><small>Dokument będą mogli otworzyć domownicy z dostępem przez panel i sparowane telefony.</small><p id="docHint"></p></div><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
 <script>
 const $=id=>document.getElementById(id),pln=c=>(c/100).toLocaleString('pl-PL',{style:'currency',currency:'PLN'}),native=window.JarvisSync
 async function toggleScreen(){
@@ -64,7 +64,7 @@ function row(x){
  btn.textContent=x.done?'Przywróć':x.cents?'Opłacono':'Wykonano'
  btn.onclick=async()=>{if(x.cents&&!x.done)return payment(x);btn.disabled=true;await refresh({op:'set',id:x.id,done:1-x.done});btn.disabled=false}
  if(x.done&&x.cents){sm.textContent+=' · '+(x.payer||'Brak płatnika')+' '+(x.paid||'');let edit=document.createElement('button');edit.textContent='Koryguj';edit.onclick=()=>payment(x);b.append(edit)}b.append(sm);div.append(b,btn)
- if(x.attached)b.append(action("Zdjęcie",()=>viewPhoto(x)))
+ if(x.attached)b.append(action("Załącznik",()=>viewPhoto(x)))
  if(!x.cents&&!x.done){
   if(x.birthday){b.prepend('🎂 ');btn.textContent='Na kolejny rok'}
   div.append(action(x.birthday?'Zmień na wydarzenie':'Oznacz jako urodziny',()=>refresh({op:'birthday',id:x.id,active:!x.birthday})))
@@ -88,13 +88,16 @@ async function refresh(obj={op:'list'}){
  }catch(e){if(turn==seq){$('err').textContent='Brak potwierdzenia. '+e.message;$('sync').textContent='Dane mogą być nieaktualne'}return false}
  finally{if(turn==seq)saving=false}
 }
-function openAdd(){$('docOpts').hidden=true;$('entry').querySelector('h2').textContent='Nowy wpis';$('birthday').parentElement.hidden=false;$('amount').disabled=false;$('amount').required=false;$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
+function openAdd(){matchTurn++;$('titleText').dataset.wasMatched='';draft={};options=[];$('matchArea').hidden=true;$('titleText').readOnly=false;$('owner').disabled=false;$('submitBtn').textContent='Zapisz';$('submitBtn').disabled=false;$('docOpts').hidden=true;$('entry').querySelector('h2').textContent='Nowy wpis';$('birthday').parentElement.hidden=false;$('amount').disabled=false;$('amount').required=false;$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
 $('entry').onsubmit=async e=>{e.preventDefault();$('submitBtn').disabled=true
- if(await refresh({op:'add',uid,photo:!$('docOpts').hidden&&$('attach').checked?scanData:undefined,birthday:$('birthday').checked,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value})){
+ if(!$('matchArea').hidden&&$('matchChoice').value==='-2'){ $('submitBtn').disabled=true;return }
+ const invoice=!$('docOpts').hidden&&Number($('amount').value)>0
+ const target=invoice&&!$('matchArea').hidden?options[Number($('matchChoice').value)]:null
+ if(await refresh({op:invoice?'invoice':'add',target,number:draft.number,seller:draft.seller,fingerprint:draft.fingerprint,uid,photo:!$('docOpts').hidden&&$('attach').checked?scanData:undefined,birthday:$('birthday').checked,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value})){
  if(!$('docOpts').hidden){if(chosen){chosen.disabled=true;chosen.textContent='Zapisano'}$('scanStatus').textContent='Wpis zapisany. Możesz wybrać następną propozycję lub zamknąć skaner.'}
  $('modal').close()
  }
- else $('saveErr').textContent='Sprawdź połączenie i pola formularza.'
+ else $('saveErr').textContent=$('err').textContent||'Sprawdź połączenie i pola formularza.'
  $('submitBtn').disabled=false}
 let queryNo=0
 async function queryHome(op){let id=++queryNo;$('output').textContent='Sprawdzam…';let share=op=='ask'&&$('share').checked;if(op=='ask')$('share').checked=false
@@ -367,22 +370,24 @@ if(!native)$('rulesBtn').hidden=false
 #viewer img{transform-origin:top left}
 </style>
 <dialog id="scanner">
-<div class="line"><h2>Skanuj dokument</h2><button onclick="$('scanner').close()">Zamknij</button></div>
-<small>Faktura, pismo lub komunikat ze szkoły. Zasłoń zbędne dane osobowe i numery kont. Wybierz jedno wyraźne zdjęcie.</small>
+<div class="line"><h2>Skanuj dokument lub PDF</h2><button onclick="$('scanner').close()">Zamknij</button></div>
+<small>Faktura, pismo lub komunikat ze szkoły. Zasłoń zbędne dane osobowe i numery kont. Wybierz zdjęcie lub PDF bez hasła do 5 MB i 20 stron. Dla podglądu PDF trafi do domowego serwera JARVIS.</small>
 <div class="line"><button onclick="$('cameraFile').click()">Zrób zdjęcie</button><button onclick="$('galleryFile').click()">Wybierz zdjęcie</button></div>
+<button onclick="$('pdfFile').click()">Wybierz PDF</button><input hidden id="pdfFile" type=file accept="application/pdf">
 <input hidden id="cameraFile" type=file accept="image/*" capture="environment"><input hidden id="galleryFile" type=file accept="image/*">
 <div id="scanTools" hidden>
-<img id="previewDoc" alt="Podgląd dokumentu">
-<p>Po wybraniu analizy serwer JARVIS wyśle całe zdjęcie do Google Gemini. Zapis wpisu wymaga osobnego potwierdzenia.</p>
+<p id="fileName"></p><div id="previewPages"></div><img id="previewDoc" alt="Podgląd dokumentu">
+<p>Po wybraniu analizy serwer JARVIS wyśle cały dokument do Google Gemini. Zapis wpisu wymaga osobnego potwierdzenia.</p>
 <div class="line"><button class="primary" id="extract">Wyślij do Gemini i odczytaj</button><button onclick="draftDoc({},null)">Wpisz ręcznie</button></div>
 </div>
 <p role="status" id="scanStatus"></p><div id="proposals"></div>
 </dialog>
 <dialog id="viewer"><div class="line"><h2 id="viewTitle">Zdjęcie</h2><button onclick="$('viewer').close()">Zamknij</button></div>
-<div class="line"><button onclick="$('viewImage').style.width=$('viewImage').style.width==='190%'?'100%':'190%'">Powiększ / dopasuj</button><button id="forget">Usuń zdjęcie</button></div><p id="viewError"></p><img id="viewImage" alt="Załącznik"></dialog>
+<div class="line"><button onclick="$('viewImage').style.width=$('viewImage').style.width==='190%'?'100%':'190%'">Powiększ / dopasuj</button><button id="forget">Usuń załącznik</button></div><div id="viewPages"></div><p id="viewError"></p><img id="viewImage" alt="Załącznik"></dialog>
 <script>
 let scanData='',scanSeq=0,chosen=null
 function clearScan(){
+ $('fileName').textContent='';$('previewPages').replaceChildren()
  scanSeq++;scanData='';chosen=null
  $('previewDoc').removeAttribute('src');$('scanTools').hidden=true
  $('scanStatus').textContent='';$('proposals').replaceChildren();$('extract').disabled=false
@@ -426,6 +431,7 @@ $('extract').onclick=async()=>{
    const el=document.createElement('article'),title=document.createElement('b'),note=document.createElement('p')
    title.textContent=(r.kind==='bill'?'Opłata':'Wydarzenie')+' • '+(r.title||'Uzupełnij nazwę')
    note.textContent=r.note
+   if(r.seller||r.number)note.textContent=[r.seller,r.number,r.note].filter(Boolean).join(' · ')
    const btn=action('Sprawdź i dodaj',()=>draftDoc(r,btn))
    el.append(title,line(r.day||'Brak daty',r.kind==='bill'?(r.cents?pln(r.cents):'Brak kwoty'):''),note,btn)
    $('proposals').append(el)
@@ -435,10 +441,11 @@ $('extract').onclick=async()=>{
  finally{if(turn===scanSeq)$('extract').disabled=false}
 }
 function draftDoc(r,btn){
- chosen=btn;openAdd();$('docOpts').hidden=false
+ chosen=btn;openAdd();draft=r;$('docOpts').hidden=false
  $('entry').querySelector('h2').textContent='Potwierdź wpis'
  $('titleText').value=r.title||'';$('day').value=r.day||''
  $('amount').value=r.cents?(r.cents/100).toFixed(2):''
+ if(r.kind==='bill')findMatches()
  $('docHint').textContent='Wpisz kwotę dla opłaty. Puste pole utworzy wydarzenie. '+(r.note||'')
  if(r.kind==='bill'){
   $('amount').required=true;$('birthday').parentElement.hidden=true
@@ -446,18 +453,98 @@ function draftDoc(r,btn){
  }
 }
 $('viewer').onclose=()=>$('viewImage').removeAttribute('src')
-async function viewPhoto(x){
- $('viewer').showModal();$('viewImage').style.width='100%';$('viewTitle').textContent=x.title
+async function viewPhoto(x,page=0){
+ if(!$('viewer').open)$('viewer').showModal();$('viewPages').replaceChildren();$('viewImage').style.width='100%';$('viewTitle').textContent=x.title
  $('viewError').textContent='Wczytywanie…';$('forget').disabled=true
  const turn=++scanSeq
  try{
-  const d=await rpc({op:'photo',id:x.id})
+  const d=await rpc({op:'photo',id:x.id,page})
   if(!$('viewer').open||turn!==scanSeq)return
+  pages('viewPages',page,d.pages,i=>viewPhoto(x,i))
   $('viewImage').src='data:image/jpeg;base64,'+d.photo;$('viewError').textContent='';$('forget').disabled=false
   $('forget').onclick=async()=>{
-   if(!confirm('Usunąć zdjęcie z bazy i zachować wpis?'))return
+   if(!confirm('Usunąć załącznik z bazy i zachować wpis?'))return
    try{await rpc({op:'forgetPhoto',id:x.id});$('viewer').close();refresh()}catch(e){$('viewError').textContent=e.message}
   }
  }catch(e){$('viewError').textContent=e.message}
 }
+</script>
+<style>
+#matchArea{padding:10px;border:1px solid #2a7687;border-radius:12px;background:#082336}
+#matchChoice{max-width:100%;font-size:14px}
+#matchInfo,#fileName{overflow-wrap:anywhere;color:#89edff}
+#matchArea[hidden]{display:none}
+</style>
+<script>
+let draft={},options=[],matchTurn=0
+function pages(id,index,count,load){
+ const box=$(id);box.replaceChildren()
+ if(!count)return
+ const prev=action('Wstecz',()=>load(index-1)),next=action('Dalej',()=>load(index+1))
+ prev.disabled=index===0;next.disabled=index>=count-1
+ box.append(line(prev,'PDF • '+(index+1)+' / '+count,next))
+}
+$('pdfFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ clearScan();const turn=scanSeq
+ if(file.size>5000000||!file.size){$('scanStatus').textContent='Wybierz PDF do 5 MB.';return}
+ $('fileName').textContent=file.name;$('scanStatus').textContent='Przygotowuję podgląd na serwerze domowym…'
+ const reader=new FileReader()
+ reader.onerror=()=>{if(turn===scanSeq)$('scanStatus').textContent='Nie można otworzyć PDF.'}
+ reader.onload=()=>{if(turn===scanSeq){scanData=reader.result.split(',')[1];previewPage(0)}}
+ reader.readAsDataURL(file)
+}
+async function previewPage(page){
+ const turn=++scanSeq
+ $('previewPages').replaceChildren();$('extract').disabled=true
+ try{
+  const d=await rpc({op:'previewPdf',photo:scanData,page})
+  if(turn!==scanSeq)return
+  $('previewDoc').src='data:image/jpeg;base64,'+d.photo
+  pages('previewPages',page,d.pages,previewPage)
+  $('scanTools').hidden=false;$('scanStatus').textContent='Gemini otrzyma wszystkie strony po wybraniu analizy.'
+ }catch(e){if(turn===scanSeq)$('scanStatus').textContent=e.message}
+ finally{if(turn===scanSeq)$('extract').disabled=false}
+}
+function selectMatch(){
+ const x=options[Number($('matchChoice').value)]
+ $('titleText').readOnly=!!x;$('owner').disabled=!!x
+ if(x){
+  if(!Array.from($('owner').options).some(o=>o.value===x.owner))$('owner').add(new Option(x.owner,x.owner))
+  if($('titleText').dataset.wasMatched!=='yes')draft.title=$('titleText').value
+  $('titleText').dataset.wasMatched='yes';$('owner').value=x.owner;$('titleText').value=x.title
+  $('matchInfo').textContent=(x.done?'Już opłacono. ':x.id?'Aktualizacja istniejącej opłaty. ':'Rozliczenie przyszłego cyklu. ')+x.title+' · '+x.day+' · '+pln(x.cents)+' · '+x.owner+(x.reason?' • zgodność: '+x.reason:'')
+ }else{
+  if(draft.title&&$('titleText').dataset.wasMatched==='yes')$('titleText').value=draft.title
+  $('titleText').dataset.wasMatched=''
+  $('matchInfo').textContent=options.length?'Wybierz właściwy cykl lub potwierdź osobny wpis.':'Brak aktywnych cykli w tym miesiącu.'
+ }
+ $('submitBtn').textContent=x?.id?'Aktualizuj opłatę':x?'Zapisz w cyklu':'Zapisz osobno'
+ $('submitBtn').disabled=!!x?.done||$('matchChoice').value==='-2'
+}
+$('matchChoice').onchange=selectMatch
+async function findMatches(){
+ const turn=++matchTurn
+ const day=$('day').value
+ const area=$('matchArea'),sel=$('matchChoice')
+ area.hidden=false;sel.replaceChildren();options=[];$('submitBtn').disabled=true
+ $('matchInfo').textContent=day?'Szukam pasujących cykli…':'Uzupełnij termin, aby dopasować opłatę.'
+ if(!day)return
+ try{
+  const data=await rpc({op:'match',day,title:draft.title||$('titleText').value,seller:draft.seller||'',cents:Math.round(Number($('amount').value)*100)})
+  if(turn!==matchTurn)return
+  options=data.choices
+  if(options.length)sel.add(new Option('Wybierz sposób zapisu','-2'))
+  options.forEach((x,i)=>sel.add(new Option(x.title+' · '+pln(x.cents)+(x.done?' • zapłacono':''),String(i))))
+  sel.add(new Option('Osobna opłata','-1'))
+  if(options[0]?.score>=6&&options[0].score-(options[1]?.score||0)>=3)sel.value='0'
+  selectMatch()
+ }catch(e){if(turn===matchTurn)$('matchInfo').textContent=e.message}
+}
+for(const id of ['day','amount','titleText'])$(id).addEventListener('change',()=>{
+ if($('docOpts').hidden)return
+ if(draft.kind==='bill'||Number($('amount').value)>0)findMatches()
+ else{matchTurn++;$('matchArea').hidden=true;$('submitBtn').disabled=false;$('owner').disabled=false;$('titleText').readOnly=false}
+})
 </script></html>

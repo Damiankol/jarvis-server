@@ -1,3 +1,7 @@
+## 1.6.0
+
+Faktury PDF z wielostronicowym podglądem, dopasowanie opłat do cykli oraz kontrola powtórzeń.
+
 ## 1.5.0
 
 Skanowanie dokumentów, propozycje Gemini i opcjonalne załączniki w bazie HA. Poprawiono też wyświetlanie listy sparowanych telefonów.
