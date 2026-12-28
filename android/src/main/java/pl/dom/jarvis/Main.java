@@ -10,11 +10,11 @@ import android.text.InputType;
 import android.net.Uri;
 public class Main extends Activity {
  LinearLayout box;TextView status;EditText endpoint,token;Voice v;WebView web;ValueCallback<Uri[]> choose;
- boolean dawn(){return getSharedPreferences("ui",0).getBoolean("dawn",false);}
- int ink(){return dawn()?0xff292821:0xfff2efe9;}
- int muted(){return dawn()?0xff70695e:0xffaaa8a1;}
- int accent(){return dawn()?0xff92591c:0xffe7bc82;}
- int surface(){return dawn()?0xfff7f5ef:0xff101110;}
+ boolean dawn(){return getSharedPreferences("ui",0).getBoolean("dawn",true);}
+ int ink(){return dawn()?0xff172a2a:0xfff3f6f3;}
+ int muted(){return dawn()?0xff5e706d:0xffa3b3b0;}
+ int accent(){return dawn()?0xff176c60:0xff9fddce;}
+ int surface(){return dawn()?0xfff8f9f6:0xff101819;}
  int dp(int x){return (int)(getResources().getDisplayMetrics().density*x);}
  TextView text(String s,int size,int color){
   TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setPadding(0,dp(9),0,dp(8));box.addView(t);return t;
@@ -22,18 +22,21 @@ public class Main extends Activity {
  void button(String s,Runnable action){
   Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextColor(ink());
   android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
-  bg.setColor(dawn()?0xfffffdf8:0xff1a1b19);bg.setStroke(1,dawn()?0xffded8cb:0xff34342e);bg.setCornerRadius(dp(15));
+  bg.setColor(dawn()?0xffffffff:0xff182324);bg.setStroke(1,dawn()?0xffded8cb:0xff34342e);bg.setCornerRadius(dp(15));
   b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x33e7bc82),bg,null));b.setOnClickListener(x->action.run());
   LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(52));lp.topMargin=dp(8);box.addView(b,lp);
  }
  protected void onCreate(Bundle b){
   super.onCreate(b);java.io.File[] old=new java.io.File(getCacheDir(),"capture").listFiles();if(old!=null)for(java.io.File f:old)if(f.lastModified()<System.currentTimeMillis()-3600000L)f.delete();getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-  v=new Voice(this,(m,busy)->status.setText(m));panel();if(!Voice.url(this).isEmpty())family(true);
+  v=new Voice(this,(m,busy)->{
+   status.setText(m);listening=busy;
+   if(web!=null)web.evaluateJavascript("window.voiceResult&&window.voiceResult("+org.json.JSONObject.quote(m)+","+busy+")",null);
+  });panel();if(!Voice.url(this).isEmpty())family(true);
  }
  void panel(){
   ScrollView sc=new ScrollView(this);sc.setFitsSystemWindows(true);sc.setBackgroundColor(surface());
   box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(20),dp(28),dp(20),dp(48));sc.addView(box);
-  text("J A R V I S    /    1.13.0",24,accent());
+  text("J A R V I S    /    2.0.0",24,accent());
   status=text(Voice.url(this).isEmpty()?"Tryb lokalny • skonfiguruj serwer":"Zapisano adres • sprawdź połączenie",17,ink());
   button("Diagnostyka telefonu",()->startActivity(new Intent(this,Diagnostics.class)));
   button("Sparuj telefon • skanuj QR",()->Pairing.scan(this));
@@ -48,7 +51,7 @@ public class Main extends Activity {
   button("Stan domu / test głosu",()->v.run("status"));
   button("Mów do domu",()->{if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0)requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},10);else v.run("voice");});
   button("Zatrzymaj odsłuch",()->{v.cancel();status.setText("Odsłuch zatrzymany. Sprawdź stan wysłanego polecenia.");});
-  text("Jedno polecenie • do 8 s. Dźwięk trafia na serwer i do Gemini. Przykład: „Jaka jest temperatura?”.",14,muted());
+  text("Jedno polecenie • do 8 s. Dźwięk trafia do rozpoznawania mowy w HA. Przykład: „Jaka jest temperatura?”.",14,muted());
   button("Panel rodzinny • dane lokalne",()->family(false));
   text("Serwer domowy",20,ink());
   endpoint=new EditText(this);endpoint.setTextColor(ink());endpoint.setHintTextColor(muted());endpoint.setHint("https://jarvis.…ts.net");endpoint.setSingleLine();endpoint.setText(Voice.url(this));box.addView(endpoint);
@@ -75,8 +78,16 @@ public class Main extends Activity {
  }
  public void onRequestPermissionsResult(int code,String[] perms,int[] results){
   super.onRequestPermissionsResult(code,perms,results);
+  if(code==201&&web!=null){if(results.length>0&&results[0]==0)mic();else web.evaluateJavascript("voiceResult('Brak zgody na mikrofon.',false)",null);return;}
   if(code==150){if(results.length>0&&results[0]==0)takePhoto();else picked(null);return;}
   if(code==14){if(results.length>0&&results[0]==0)enableAlerts();else notificationSettings();}
+ }
+ boolean listening;
+ void mic(){
+  if(web==null)return;
+  if(listening){v.cancel();listening=false;web.evaluateJavascript("voiceResult('Przerwano. Sprawdź stan wysłanego polecenia.',false)",null);return;}
+  if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0){requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},201);return;}
+  v.run("voice");
  }
  boolean scanOnLoad;
  Uri cameraUri;
@@ -121,6 +132,7 @@ public class Main extends Activity {
   if(sync){
    WebView view=web;
    view.addJavascriptInterface(new Object(){
+    @JavascriptInterface public void speak(){runOnUiThread(()->{if(web==view)mic();});}
     @JavascriptInterface public void appearance(boolean light){runOnUiThread(()->{
      if(web==view){getSharedPreferences("ui",0).edit().putBoolean("dawn",light).apply();view.setBackgroundColor(surface());}
     });}
@@ -149,6 +161,6 @@ public class Main extends Activity {
    return;
   }if(request==Pairing.SCAN){if(result==RESULT_OK&&i!=null)Pairing.result(this,i);else status.setText("Skanowanie przerwane. Sprawdź zgodę na aparat.");return;}if(choose!=null){choose.onReceiveValue(result==RESULT_OK&&i!=null&&i.getData()!=null&&"content".equals(i.getData().getScheme())?new Uri[]{i.getData()}:null);choose=null;}}
  public void onBackPressed(){if(web!=null){picked(null);clearPhoto();scanOnLoad=false;panel();web.destroy();web=null;}else super.onBackPressed();}
- protected void onStop(){super.onStop();v.cancel();}
+ protected void onStop(){super.onStop();v.cancel();if(listening&&web!=null)web.evaluateJavascript("voiceResult('Przerwano odsłuch.',false)",null);listening=false;}
  protected void onDestroy(){picked(null);clearPhoto();v.close();if(web!=null)web.destroy();super.onDestroy();}
 }

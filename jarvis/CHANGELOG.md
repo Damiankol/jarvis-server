@@ -1,3 +1,7 @@
+## 2.0.0
+
+Forma, przycisk głosowy na Androidzie, preferowany Assist HA, profile dla telefonów QR, notatki i zakupy. Po aktualizacji przypisz telefony w Ustawienia → Domownicy. Dostęp do Assist wymaga osobnego włączenia. Panel HA jest miejscem zarządzania profilami. Ogranicz jego dostęp do osób zaufanych. Zrób kopię zapasową.
+
 ## 1.13.0
 
 Katalog wszystkich domen HA, filtry, odczyt na żądanie, opcjonalny styl Luna. Przed aktualizacją sprawdź listę sparowanych urządzeń. Każdy telefon sparowany kodem QR uzyska odczyt stanów, w tym obecności i lokalizacji. Ukryto zawartość input_text, text i wartości w trybie password. Zakres sterowania bez zmian.

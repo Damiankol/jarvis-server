@@ -3,17 +3,17 @@
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}.feed{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){.feed{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){.feed{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
 <body data-view="home"><header id="top"><strong>JARVIS</strong><small id="sync">Łączenie…</small><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
-<h1 id="tabTitle"></h1><section id="more"><button onclick="openDirectory()">Wszystkie encje HA</button><button id="switchStyle" onclick="setStyle(!document.body.classList.contains('luna'))">Styl</button><button hidden id="layoutEdit" onclick="designer.open()">Układ ekranu Dom</button><button hidden id="tileEdit" onclick="editTiles()">Encje w Stanie domu i fotowoltaice</button>
+<h1 id="tabTitle"></h1><section id="more"><button id="openFamily" onclick="familyOpen()">Domownicy</button><button onclick="openDirectory()">Wszystkie encje HA</button><button id="switchStyle" onclick="nextStyle()">Styl</button><button hidden id="layoutEdit" onclick="designer.open()">Układ ekranu Dom</button><button hidden id="tileEdit" onclick="editTiles()">Encje w Stanie domu i fotowoltaice</button>
 <button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button>
-<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><div id="toneRow"><span>Motyw</span><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div></div><small>JARVIS Home · 1.13.0</small></section>
+<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><div id="toneRow"><span>Motyw</span><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div></div><small>JARVIS Home · 2.0.0</small></section>
 <p id="err" role="alert"></p>
-<div id="overview"><div id="sky"><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div><button hidden id="customize" onclick="designer.open()">Dostosuj</button></div>
-<div id="stats">
+<div id="overview"><div id="sky"><svg id="orb" aria-hidden="true" viewBox="-56 -56 112 112" fill="none" stroke="currentColor"><circle r="49" opacity=".22" stroke-dasharray="1 3.05" stroke-width="4"/><circle r="41" opacity=".3"/><circle r="41" stroke-width="2" stroke-linecap="round" stroke-dasharray="50 12 4 25 86 82"/><circle r="32" opacity=".35"/><circle r="25" stroke-dasharray="67 12" stroke-width="1.3"/><circle r="16" stroke="none" fill="currentColor" opacity=".11"/><circle r="7" stroke-width="2"/><circle r="3" fill="currentColor"/><circle cx="-24" cy="-33" r="3" fill="currentColor"/></svg><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div><button hidden id="customize" onclick="designer.open()">Dostosuj</button></div>
+<div id="personalBar" hidden><button onclick="voiceTap()" id="talkBtn">Mów</button><button onclick="familyOpen('note')">Pamięć</button><button onclick="familyOpen('shop')">Zakupy</button></div><div hidden id="replyBox" role="status"></div><div id="stats">
 <div id="tempStat"><small>Temperatura</small><b id="inside">—</b><span id="outside">—</span></div>
 <div id="pvStat"><small>Fotowoltaika</small><b id="pv">—</b><span id="daily">—</span></div>
 <div><small>Otwarte opłaty</small><b id="total">—</b><div id="count"></div></div>
 <div><small>Najbliższy termin</small><b id="nextDate">—</b><span id="nextTitle">—</span></div></div>
-<div id="house"><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><button id="allEntities" onclick="openDirectory()">Wszystkie encje HA ↗</button><div id="alerts"></div><div id="tileGrid"></div><small id="lampInfo" role="status"></small></div>
+<div id="house"><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><button id="allEntities" onclick="openDirectory()">Wszystkie encje ↗</button><div id="alerts"></div><div id="tileGrid"></div><small id="lampInfo" role="status"></small></div>
 <div id="town" hidden><h2>Gmina</h2><div id="townAlerts" role="status"></div><div id="townNext"></div><small id="townInfo"></small></div>
 
 </div><div class="line" id="billActions"><button onclick="scanStart()">Skanuj fakturę</button><button onclick="plan()">Nowy cykl</button><button onclick="go('reports')">Historia i raporty</button></div>
@@ -158,7 +158,7 @@ let queryNo=0
 async function queryHome(op){let id=++queryNo;$('output').textContent='Sprawdzam…';let share=op=='ask'&&$('share').checked;if(op=='ask')$('share').checked=false
  try{let m=op=='ask'&&$('question').value.trim().match(/^(?:encja|odczytaj encję)\s+(.+)$/i);let d=await rpc(m?{op:'entityRead',query:m[1],force:true}:{op,text:op=='ask'?$('question').value:'',share});if(id==queryNo)$('output').textContent=d.answer}
  catch(e){if(id==queryNo)$('output').textContent=e.message}}
-$('chat').onsubmit=e=>{e.preventDefault();queryHome('ask')}
+$('chat').onsubmit=e=>{e.preventDefault();if(native&&native.speak&&!$('share').checked){sendTalk();return}queryHome('ask')}
 setInterval(()=>{if(!document.hidden&&!saving)refresh()},20000)
 </script><dialog id="phones"><footer><h2>Telefony</h2><button onclick="document.getElementById('phones').close()">Zamknij</button></footer>
 <form id="generate"><label>Adres HTTPS serwera JARVIS<input id="originField" required type=url placeholder="https://jarvis.example.org" maxlength=219></label>
@@ -923,19 +923,21 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();go('home');$('question').focus();$('assistant').scrollIntoView()
  }
 })
-function setStyle(on){
- document.body.classList.toggle('luna',on)
- $('switchStyle').textContent=on?'Styl • Luna  /  wybierz Klasyczny':'Styl • Klasyczny  /  wybierz Luna'
- try{localStorage.setItem('jarvis-style',on?'luna':'classic')}catch{}
+function setStyle(mode){
+ document.body.classList.toggle('luna',mode==='luna')
+ document.body.classList.toggle('silk',mode==='silk')
+ $('switchStyle').textContent='Styl • '+({luna:'Luna',classic:'Klasyczny',silk:'Forma'})[mode]+'  ›'
+ try{localStorage.setItem('jarvis-style-2',mode)}catch{}
 }
-try{setStyle(localStorage.getItem('jarvis-style')==='luna')}catch{setStyle(false)}
+function nextStyle(){setStyle(document.body.classList.contains('silk')?'luna':document.body.classList.contains('luna')?'classic':'silk')}
+try{setStyle(localStorage.getItem('jarvis-style-2')||'silk')}catch{setStyle('silk')}
 function tone(t){
  document.documentElement.dataset.tone=t
  if(native&&native.appearance)native.appearance(t==='linen')
  for(const b of $('tones').children)b.setAttribute('aria-pressed',String(b.dataset.tone===t))
  try{localStorage.setItem('jarvis-tone',t)}catch{}
 }
-try{tone(localStorage.getItem('jarvis-tone')==='linen'?'linen':'obsidian')}catch{tone('obsidian')}
+try{tone(localStorage.getItem('jarvis-tone')==='obsidian'?'obsidian':'linen')}catch{tone('obsidian')}
 const roleDefs={inside:['Temperatura w domu',['°C','°F']],outside:['Temperatura na zewnątrz',['°C','°F']],pv:['Moc fotowoltaiki',['W','kW']],daily:['Dzisiejsza produkcja PV',['Wh','kWh']]}
 function populateRoles(roles={}){
  $('roleFields').replaceChildren()
@@ -1655,3 +1657,175 @@ body.luna{--bg:#0e151d;--ink:#f3f5f5;--card:#18232e;--soft:#18232e;--bar:#101923
 .luna #side{padding-top:0}
 .luna #house[hidden],.luna #stats[hidden]{display:none}
 </style>
+<style>
+#orb{display:none}
+body.silk{--bg:#101819;--card:#182324;--ink:#f3f6f3;--muted:#a3b3b0;--soft:#1a2627;--edge:#ffffff17;--aqua:#9fddce;--hot:#85d4be12;--inverted:#132622;--bar:#101819fa;--active:#6baca0;background:var(--bg);letter-spacing:-.012em}
+[data-tone=linen] body.silk{--bg:#f8f9f6;--card:#fff;--ink:#172a2a;--muted:#5e706d;--soft:#edf2ed;--edge:#193a331c;--aqua:#176c60;--hot:#d9ebe5;--inverted:#fff;--bar:#f8f9f6fa;--active:#4a9885;--danger:#a24732}
+.silk #top{height:68px;border-bottom:1px solid var(--edge)}
+.silk #top strong{font-size:12px;letter-spacing:.24em;font-weight:700}
+.silk #top .primary{background:var(--ink);color:var(--bg);border-radius:24px;padding:0 16px;min-height:40px;font-size:13px;font-weight:500}
+.silk #sky{position:relative;display:flex;align-items:center;margin:0;padding:0}
+.silk #orb{display:block;width:clamp(72px,23vw,106px);color:var(--aqua);flex:none;order:2}
+.silk #sky #welcome{flex:1;min-width:0;padding:28px 0}
+.silk #customize{position:static;order:3;align-self:start;margin-top:8px}
+.silk #today{font-size:14px;color:var(--muted)}
+.silk #hello{font-weight:400;font-size:clamp(27px,9vw,42px);letter-spacing:-.055em;line-height:1.12;margin:7px 0 11px}
+.silk #homeState{font-size:12px;color:var(--muted)}
+.silk #stats{display:grid;grid-template-columns:1fr 1fr;border:0;border-radius:22px;background:var(--soft);gap:18px 12px;padding:20px;margin-bottom:28px}
+.silk #stats>div{min-width:0;overflow-wrap:anywhere}
+.silk #stats>div:nth-child(3){order:-2}
+.silk #stats>div:last-child{order:-1}
+.silk #stats b{font-size:clamp(19px,5.8vw,27px);font-weight:500;letter-spacing:-.045em;margin:6px 0 5px}
+.silk #stats small,.silk #stats span,.silk #stats #count{font-size:12px;line-height:1.35;color:var(--muted)}
+.silk #stats:has(#pvStat[hidden]) #tempStat,.silk #stats:has(#tempStat[hidden]) #pvStat{grid-column:span 2;display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--edge);padding-top:14px}
+.silk #stats :is(#tempStat,#pvStat) b{font-size:17px;margin:0 0 0 auto}
+.silk #stats:has(#pvStat[hidden]) #tempStat span,.silk #stats:has(#tempStat[hidden]) #pvStat span{order:-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:38%}
+.silk #stats:has(#pvStat[hidden]) #tempStat small{order:-2}
+.silk #house{display:flex;flex-direction:column}
+.silk #house footer{flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.silk #house h2,.silk .feed h2,.silk #town h2,.silk .panel h2{color:var(--ink);font-weight:600;letter-spacing:-.03em;font-size:18px}
+.silk #house #tileTime{font-size:11px}
+.silk #house footer button{font-size:12px;margin-left:auto}
+.silk #house #allEntities{order:6;align-self:start;margin-top:6px;font-size:13px}
+.silk #tileGrid article{min-height:55px;gap:10px}
+.silk #tileGrid article b{max-width:45%;overflow-wrap:anywhere}
+.silk #tileGrid article .reading{display:inline-flex;position:static;order:-1;flex:none;color:var(--aqua);padding:0}
+.silk #overview>#house,.silk #overview>#town{margin:0 0 16px}
+.silk #side{margin-top:0!important}
+.silk #dock{background:var(--bar);padding-top:9px}
+.silk #dock button[aria-current=page]{font-weight:600;color:var(--aqua)}
+.silk #dock button[aria-current=page] svg{background:var(--hot);border-radius:12px;padding:3px 11px;width:44px;height:26px}
+.silk #chat{border-radius:26px;background:var(--soft);border:0}
+.silk #chat button.primary{border-radius:24px}
+@media(max-width:720px){body.silk{padding-inline:clamp(16px,5.5vw,28px)}.silk #sky:has(#customize:not([hidden])) #orb{display:none}.silk #sky #customize{align-self:center}.silk #side{border:0;padding-top:0}}
+</style>
+<style>
+.silk #sky #orb{position:static;transform:none;filter:none;opacity:.85;width:clamp(72px,21vw,94px)}
+.silk #tileTime{display:none}
+.silk #house footer{justify-content:space-between}
+.silk #tileGrid article b{font-size:14px}
+.silk #stats #total{font-weight:600}
+.silk #house #allEntities{min-height:44px}
+.silk #stats #outside{font-size:12px}
+.silk #dock button:not([aria-current=page]) svg{height:26px;padding:3px 0}
+.silk #house #tileGrid article small:first-child{color:var(--ink)}
+</style>
+<style>
+#personalBar{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+#personalBar button,#familyTabs button{border-radius:24px;min-height:44px;background:var(--soft);border:none;flex:1;padding:8px 10px}
+#personalBar #talkBtn,#familyTabs .chosen{background:var(--aqua);color:var(--inverted)}
+#replyBox{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding:12px;border-left:2px solid var(--aqua)}
+#familyDialog{width:min(94vw,560px);max-height:88dvh;overflow:auto}
+#familyDialog footer,#familyTabs,#familyForm,.entryLine{display:flex;align-items:center;gap:8px;margin:10px 0}
+#familyDialog footer{justify-content:space-between}
+#familyDialog h2{margin:0}
+#familyDialog button{min-height:42px}
+#familyDialog textarea{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--edge);border-radius:12px;padding:12px}
+#familyList article{border-top:1px solid var(--edge);padding:12px 0;overflow-wrap:anywhere}
+#familyList .entryLine span{flex:1;white-space:pre-wrap}
+#familyList input{width:24px;height:24px;accent-color:var(--aqua)}
+#familyList small{display:block;color:var(--muted)}
+#familyDialog #familyTabs{flex-wrap:wrap}
+#familyMsg{font-size:14px;color:var(--muted)}
+body.hearing #sky #orb{animation:hear 2.4s linear infinite}
+@keyframes hear{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){body.hearing #sky #orb{animation:none}}
+</style>
+<dialog id="familyDialog">
+<footer><h2 id="familyTitle">Domownicy</h2><button onclick="$('familyDialog').close()">Zamknij</button></footer>
+<div id="familyTabs"></div>
+<p id="familyMsg" role="status"></p>
+<form id="familyForm"><textarea required rows="2" id="familyInput" maxlength="1000"></textarea><button class="primary" id="familySave">Dodaj</button></form>
+<div id="familyList"></div>
+</dialog>
+<script>
+let familyMode='note',familySerial=0,familyBusy=false,familyPending=false
+const familyNames={note:'Prywatne',shared:'Rodzina',shop:'Zakupy'}
+if(native&&native.speak){
+ $('personalBar').hidden=false;$('openFamily').textContent='Pamięć i zakupy'
+ const orb=$('orb');orb.removeAttribute('aria-hidden');orb.setAttribute('role','button');orb.setAttribute('aria-label','Mów do JARVISA');orb.tabIndex=0;orb.onclick=voiceTap
+ orb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();voiceTap()}}
+ $('question').placeholder='Polecenie dla Ai…'
+}else if(native)$('openFamily').hidden=true
+function voiceTap(){native.speak()}
+function voiceResult(msg,busy){
+ $('replyBox').hidden=false;$('replyBox').textContent=msg
+ $('talkBtn').textContent=busy?'Przerwij':'Mów'
+ document.body.classList.toggle('hearing',busy)
+ if(!busy&&$('familyDialog').open)familyLoad()
+}
+async function sendTalk(){
+ if(familyPending)return
+ familyPending=true
+ const text=$('question').value
+ $('output').textContent='Sprawdzam…'
+ try{const r=await rpc({op:'talk',text});$('output').textContent=r.answer;if($('question').value===text)$('question').value=''}
+ catch(e){$('output').textContent=e.message}
+ finally{familyPending=false}
+}
+function familyButton(label,action){
+ const b=piece('button',label);b.type='button';b.onclick=action;return b
+}
+function familyOpen(mode='note'){
+ if(familyBusy)return
+ const dialog=$('familyDialog')
+ if(dialog.open&&$('familyInput').value&&!confirm('Odrzucić niezapisany tekst?'))return
+ if(!dialog.open)dialog.showModal()
+ familyMode=mode;$('familyInput').value='';$('familyMsg').textContent='Łączenie…'
+ $('familyInput').placeholder=!native?'Imię domownika':mode==='shop'?'Dodaj produkt':mode==='note'?'Tylko dla mnie':'Dla wszystkich domowników'
+ $('familyInput').maxLength=native?1000:40
+ $('familyTabs').replaceChildren();$('familyList').replaceChildren()
+ if(native)for(const [k,v] of Object.entries(familyNames)){
+  const b=familyButton(v,()=>familyOpen(k));if(k===mode)b.className='chosen';$('familyTabs').append(b)
+ }
+ familyLoad()
+}
+async function familyLoad(payload){
+ if(familyBusy)return
+ const turn=++familySerial,box=$('familyList'),field=$('familyInput')
+ if(payload){familyBusy=true;$('familySave').disabled=true;field.disabled=true}
+ try{
+  const d=await rpc(payload||{op:native?'memory':'profiles'})
+  if(turn!==familySerial||!$('familyDialog').open)return
+  if(payload&&['remember','createProfile'].includes(payload.op))field.value=''
+  const nodes=[]
+  if(!native){
+   $('familyMsg').textContent='Dodaj profil i przypisz telefon. Osoba z tym telefonem będzie mieć dostęp do prywatnych notatek właściciela. Assist może sterować urządzeniami udostępnionymi w HA.'
+   for(const [id,name,control] of d.profiles){
+    const row=piece('article',''),line=piece('div','');line.className='entryLine'
+    line.append(piece('span',name),familyButton(control?'Ai • włączony':'Ai • wyłączony',()=>{if(control||confirm('Zezwolić na sterowanie domem przez Ai dla '+name+'?'))familyLoad({op:'controlProfile',profile:id,allow:!control})}))
+    row.append(line);nodes.push(row)
+   }
+   for(const [phone,label,owner] of d.phones){
+    const row=piece('article',label+' · #'+phone),select=document.createElement('select')
+    select.add(new Option('Bez profilu','0'))
+    for(const [id,name] of d.profiles)select.add(new Option(name,id))
+    select.value=String(owner||0)
+    select.onchange=()=>{if(confirm('Przypisać '+label+' do profilu '+select.selectedOptions[0].text+'?'))familyLoad({op:'bindProfile',phone,profile:+select.value});else select.value=String(owner||0)}
+    row.append(select);nodes.push(row)
+   }
+  }else{
+   $('familyTitle').textContent=d.name
+   $('familyMsg').textContent=familyMode==='shop'?'Wspólna lista • „Dodaj do zakupów mleko i chleb”':familyMode==='note'?'Tylko Twój profil • „Znajdź w notatkach filtry”':'Dla całej rodziny • „Zapamiętaj dla rodziny…”'
+   for(const [id,kind,body,done,name,mine,created] of d.rows){
+    if(kind!==familyMode)continue
+    const row=piece('article',''),line=piece('div',''),label=piece('span',body);line.className='entryLine'
+    if(kind==='shop'){
+     const c=document.createElement('input');c.type='checkbox';c.checked=!!done;c.setAttribute('aria-label',body)
+     c.onchange=()=>{const value=c.checked;c.checked=!!done;familyLoad({op:'checkShop',id,done:value})}
+     if(done)label.style.textDecoration='line-through';line.append(c)
+    }
+    line.append(label)
+    if(mine)line.append(familyButton('Usuń',()=>{if(confirm('Usunąć ten wpis?'))familyLoad({op:'forget',id})}))
+    row.append(line,piece('small',name+' · '+new Date(created*1000).toLocaleDateString('pl-PL')));nodes.push(row)
+   }
+  }
+  if(!nodes.length)nodes.push(piece('small','Brak wpisów'))
+  box.replaceChildren(...nodes)
+ }catch(e){if(turn===familySerial){box.replaceChildren();$('familyMsg').textContent=e.message}}
+ finally{if(payload){familyBusy=false;field.disabled=false;$('familySave').disabled=false}}
+}
+$('familyForm').onsubmit=e=>{e.preventDefault();const body=$('familyInput').value.trim();if(body)familyLoad(native?{op:'remember',kind:familyMode,body}:{op:'createProfile',name:body})}
+$('familyDialog').onclose=()=>{++familySerial;$('familyList').replaceChildren();$('familyInput').value=''}
+setInterval(()=>{if(native&&!document.hidden&&$('familyDialog').open&&!familyBusy)familyLoad()},10000)
+</script>

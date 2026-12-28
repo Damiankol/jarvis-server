@@ -3,7 +3,7 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import gmina,home,layout,invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
+import assistant,gmina,home,layout,invoices,documents,reminders,finance,integrations,hmac,pairing,catalog
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
 if os.getenv('JARVIS_SCHEDULER')=='1':
  finance.worker(root/'jarvis.db')
@@ -25,6 +25,11 @@ def app(e,start):
    if value:return send({'token':value})
    return send({'error':'Kod nieaktywny'},'403 Forbidden')
   paired=pairing.authorized(db,header)
+  if path=='/voice' and paired and e['REQUEST_METHOD']=='POST':
+   n=int(e.get('CONTENT_LENGTH') or 0)
+   if not 2400<=n<=256000 or n%2:return send(dict(answer='Nieprawidłowe nagranie.'),'400 Bad Request')
+   result=assistant.execute(db,header,{'op':'talk'},e['wsgi.input'].read(n))
+   return send(dict(answer=result.get('answer') or result.get('error')))
   if path in ('/voice','/status'):return jarvis.app(e,start,paired)
   phone=path=='/sync' and (paired or (len(token)>=32 and hmac.compare_digest(header.encode(),('Bearer '+token).encode())))
   if not (ingress or phone):return send({'error':'Odmowa dostępu'},'403 Forbidden')
@@ -43,6 +48,16 @@ def app(e,start):
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
+  if op in ('profiles','bindProfile','createProfile','controlProfile'):
+   if phone or not ingress:return send(dict(error='Wymagany panel HA'),'403 Forbidden')
+   return send(assistant.admin(db,f))
+  if op in ('memory','remember','forget','checkShop','talk'):
+   if not paired:return send(dict(error='Sparuj telefon kodem QR.'),'403 Forbidden')
+   return send(assistant.execute(db,header,f))
+  if op=='lampSet' and paired:
+   assistant.setup(db)
+   member=assistant.identity(db,header)
+   if not member or not member[2]:return send(dict(error='Brak zgody na sterowanie w profilu.'),'403 Forbidden')
   if op in ("tiles","tilesSave","tilesList","lampSet","layoutEdit","layoutSave","panelPreview","series","entities","entityRead"):
    if op=='series' and not ingress:
     with db:shown={x['id'] for b in layout.load(db)['blocks'] if b['kind']=='panel' for x in b['items']}

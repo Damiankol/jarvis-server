@@ -81,7 +81,7 @@ class Journey(unittest.TestCase):
         if req.url==BASE and req.method=='GET':return route.fulfill(**call())
         if req.url==BASE+'sync' and req.method=='POST':
             f=json.loads(req.post_data);op=f.get('op')
-            if op in 'list entities entityRead tiles tilesList tilesSave add set plan pause match invoice lampSet birthday devices cancel invite revoke rules rule dropRule catalog import preview poll layoutEdit layoutSave panelPreview series'.split():
+            if op in 'profiles bindProfile createProfile controlProfile list entities entityRead tiles tilesList tilesSave add set plan pause match invoice lampSet birthday devices cancel invite revoke rules rule dropRule catalog import preview poll layoutEdit layoutSave panelPreview series'.split():
                 self.trace.append([op,{k:v for k,v in f.items() if k not in ('key','photo','csv')}])
                 if self.fault==op:
                     self.trace.append(['fail',op]);self.fault='';return route.fulfill(status=503,json={'error':'offline'})
@@ -284,6 +284,35 @@ class Journey(unittest.TestCase):
         expect(t.locator('#sums')).to_contain_text('125,75')
         t.tap('#closed .item > button');expect(t.locator('#sums')).not_to_contain_text('Alpha')
         self.assertEqual(self.sql('select done,paid,payer from items'),[(0,None,None)])
+    def test_family(self):
+        self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('y'*43),))
+        t=self.t;self.tab('settings');t.tap('#openFamily')
+        t.fill('#familyInput','Ada');t.tap('#familySave')
+        expect(t.locator('#familyList')).to_contain_text('Ada')
+        t.on('dialog',lambda dialog:dialog.accept())
+        t.select_option('#familyList select',label='Ada')
+        expect(t.locator('#familyList select')).to_have_value('1')
+        p=self.ctx.new_page();p.set_default_timeout(4000)
+        p.on('pageerror',lambda e:self.errors.append(str(e)))
+        phone='Bearer '+'y'*43
+        self.assertEqual(call('/sync',dict(op='profiles'),phone,False)['status'],403)
+        self.assertEqual(call('/sync',dict(op='bindProfile',phone=1,profile=1),phone,False)['status'],403)
+        def bridge(s):
+            f=json.loads(s)
+            if f['op'] not in ['list','tiles','memory','remember','checkShop']:raise ValueError()
+            return json.loads(call('/sync',f,phone,False)['body'])
+        p.expose_function('mockPost',bridge)
+        p.add_init_script("window.JarvisSync={speak:()=>window.voiceResult('Test',false),post:(i,s)=>mockPost(s).then(d=>window.receive(i,d))}")
+        p.goto(BASE);p.tap('#orb');expect(p.locator('#replyBox')).to_have_text('Test')
+        p.tap('#personalBar button:text-is("Pamięć")')
+        expect(p.locator('#familyTitle')).to_have_text('Ada')
+        p.fill('#familyInput','Filtr do pompy');p.tap('#familySave')
+        expect(p.locator('#familyList')).to_contain_text('Filtr do pompy')
+        p.tap('#familyTabs button:text-is("Zakupy")')
+        p.fill('#familyInput','Chleb');p.tap('#familySave')
+        expect(p.locator('#familyList')).to_contain_text('Chleb')
+        p.tap('#familyList input');expect(p.locator('#familyList input')).to_be_checked()
+        self.assertFalse(self.ops('service'))
     def test_native(self):
         """LIFE-01 ISO-03 BOOT-01 | Inject Android bridge adapter with paired token, tap dashboard actions | Only paired data returned and HA admin controls hidden"""
         self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('y'*43),))

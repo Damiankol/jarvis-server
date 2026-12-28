@@ -1,0 +1,60 @@
+import sqlite3,unittest,json
+from unittest.mock import patch,MagicMock
+import assistant as a,pairing
+
+class Family(unittest.TestCase):
+ def setUp(self):
+  self.db=sqlite3.connect(':memory:');self.addCleanup(self.db.close);pairing.setup(self.db)
+  self.h=['Bearer '+x*43 for x in 'xy']
+  for i,name in enumerate(['A','B'],1):
+   self.db.execute('insert into phones(label,created,hash) values(?,1,?)',(name,pairing.digest(self.h[i-1][7:])))
+   a.admin(self.db,dict(op='createProfile',name=name))
+   a.admin(self.db,dict(op='bindProfile',phone=i,profile=i))
+ def say(self,s,i=0):return a.execute(self.db,self.h[i],dict(op='talk',text=s))['answer']
+ def test_isolation(self):
+  self.say('Zapamiętaj: klucz w szafie')
+  self.assertNotIn('klucz',self.say('moje notatki',1))
+  self.assertIn('klucz',self.say('Znajdź w notatkach klucz'))
+  a.execute(self.db,self.h[1],dict(op='forget',id=1))
+  self.assertIn('klucz',self.say('moje notatki'))
+  self.say('Zapamiętaj dla rodziny: wyjazd o szóstej')
+  self.assertIn('wyjazd',self.say('moje notatki',1))
+ def test_revoked(self):
+  self.db.execute('delete from phones')
+  self.assertIn('error',a.execute(self.db,self.h[0],dict(op='memory')))
+ def test_shopping(self):
+  self.say('Dodaj do zakupów mleko i chleb.')
+  self.say('Dopisz do zakupów mleko',1)
+  self.assertEqual(self.say('Lista zakupów').count('mleko'),1)
+  self.say('Kupiłam mleko.',1)
+  self.assertEqual(self.say('Co mamy kupić?'),'chleb')
+ def test_permission(self):
+  with patch.object(a,'pipeline',return_value='OK') as p:
+   self.say('włącz lampę');p.assert_not_called()
+   a.admin(self.db,dict(op='controlProfile',profile=1,allow=True))
+   self.say('Zapamiętaj: włącz lampę');p.assert_not_called()
+   self.assertEqual(self.say('włącz lampę'),'OK');p.assert_called_once_with('intent','włącz lampę')
+ def test_voice(self):
+  with patch.object(a,'pipeline',return_value='Zapisz: rachunek') as p:
+   a.execute(self.db,self.h[0],dict(op='talk'),b'abc')
+   self.assertIn('rachunek',self.say('moje notatki'))
+   p.assert_called_once_with('stt',b'abc')
+ def test_frames(self):
+  sock=MagicMock()
+  sock.recv.side_effect=map(json.dumps,[dict(type='auth_required'),dict(type='auth_ok'),dict(event=dict(type='run-start',data=dict(runner_data=dict(stt_binary_handler_id=4)))),dict(event=dict(type='stt-end',data=dict(stt_output=dict(text='test'))))])
+  with patch.dict(a.os.environ,SUPERVISOR_TOKEN='test'),patch.object(a.websocket,'create_connection',return_value=sock):
+   self.assertEqual(a.pipeline('stt',b'pcm'),'test')
+   self.assertEqual([x.args[0] for x in sock.send_binary.call_args_list],[b'\x04pcm',b'\x04'])
+
+ def test_ha_intent(self):
+  sock=MagicMock()
+  sock.recv.side_effect=map(json.dumps,[dict(type='auth_required'),dict(type='auth_ok'),dict(event=dict(type='intent-end',data=dict(intent_output={'response':{'speech':{'plain':{'speech':'Odpowiedź'}}}})))])
+  with patch.dict(a.os.environ,SUPERVISOR_TOKEN='test'),patch.object(a.websocket,'create_connection',return_value=sock):
+   self.assertEqual(a.pipeline('intent','test'),'Odpowiedź')
+   self.assertEqual(json.loads(sock.send.call_args.args[0]),dict(id=1,type='assist_pipeline/run',start_stage='intent',end_stage='intent',input=dict(text='test')))
+ def test_timeout_once(self):
+  a.admin(self.db,dict(op='controlProfile',profile=1,allow=True))
+  with patch.object(a,'pipeline',side_effect=TimeoutError) as p:
+   self.assertIn('Brak potwierdzenia',self.say('Włącz światło'))
+   self.say('Zapamiętaj')
+   self.assertEqual(p.call_count,1)

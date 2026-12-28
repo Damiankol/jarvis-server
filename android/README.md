@@ -1,4 +1,4 @@
-# JARVIS Android 1.13.0
+# JARVIS Android 2.0.0
 
 Gradle 8.9, JDK 17 lub 21, SDK 35. Z katalogu android uruchom `gradle assembleDebug`. Dashboard pobierany jest z sąsiedniego katalogu jarvis. Publiczna kompilacja pomija rodzinny zestaw danych demonstracyjnych z prywatnego index.html. Klucz podpisu APK pozostaje poza repozytorium.
 
