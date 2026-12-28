@@ -51,3 +51,11 @@ Nazwa;Odpowiada;Cykl;Ostatnia kwota;Rodzaj kwoty;Sprzedawca;Wystawca;Podstawa;Wa
 ```
 
 Wypełnij nazwę, osobę i cykl (miesięcznie, kwartalnie, półrocznie lub rocznie). Kwota w zł bez symbolu waluty. Daty w formacie RRRR-MM-DD, odczyty oddziel przecinkami. Sprawdź podgląd przed zatwierdzeniem. Powtórzone nazwy są pomijane bez aktualizacji danych. Daty tworzą jednorazowe wydarzenia w synchronizowanym kalendarzu. Katalog jest dostępny tylko w panelu HA. Cykl ma charakter informacyjny. Wybierz **Dodaj płatność**, sprawdź kwotę i wpisz termin.
+
+## Finanse 1.3
+
+Po wykonaniu kopii zapasowej zaktualizuj dodatek, następnie aplikację. W **Opłaty • import** przy zapisanej pozycji użyj **Ustaw cykl** albo wybierz **Nowy cykl** w panelu. Wskaż datę pierwszego rachunku od bieżącego miesiąca i kwotę. Sam import nie aktywuje cykli.
+
+Serwer sprawdza harmonogram co 15 minut i przy synchronizacji. Obowiązuje czas polski. W miesiącu wystawienia powstaje jeden rachunek na nazwę, również po przerwie w działaniu. Dzień 31 przesuwa się w krótszym miesiącu na ostatni dzień. Ręczny rachunek o tej samej nazwie w danym miesiącu zastępuje plan. Edycja i wstrzymanie dotyczą przyszłych wpisów. Wznowienie wymaga potwierdzenia daty.
+
+Prognoza sumuje planowane kwoty i niezapłacone wpisy na kolejny miesiąc. Kwoty zmienne są szacunkowe. Przy zapłacie potwierdź płatnika, datę i kwotę. Wybrany miesiąc określa też rok raportu. Wspólne wydatki pozostają osobno. Starsze wpisy bez daty można uzupełnić przez **Zamknięte wpisy → Koryguj**.

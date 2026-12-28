@@ -1,3 +1,7 @@
+## 1.3.0
+
+Harmonogramy, prognoza na następny miesiąc i raporty według płatnika. Przed aktualizacją wykonaj kopię danych.
+
 ## 1.2.0
 
 Katalog opłat w panelu HA. Import CSV z podglądem, pomijaniem powtórzonych nazw i zapisem wydarzeń.

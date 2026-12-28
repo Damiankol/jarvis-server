@@ -3,8 +3,9 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import integrations,hmac,pairing,catalog
+import finance,integrations,hmac,pairing,catalog
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
+if os.getenv('JARVIS_SCHEDULER')=='1':finance.worker(root/'jarvis.db')
 def app(e,start):
  path=e['PATH_INFO']
 
@@ -58,6 +59,8 @@ def app(e,start):
     return send({'error':'Sprawdź połączenie i uprawnienia. Przetestuj MCP osobno oraz sprawdź konfigurację Gemini.'})
    return send({'answer':msg})
   with db:
+   finance.setup(db)
+   now=finance.today()
    if op=='add':
     uid=f['uid']
     if not isinstance(uid,str) or not 8<=len(uid)<=64:raise ValueError()
@@ -65,16 +68,15 @@ def app(e,start):
     title=f['title'].strip()
     cents=f['cents']
     valid_owner=f['owner'] in ['Osoba 1','Osoba 2','Oboje']
-    if not valid_owner and ingress and not phone:
+    if not valid_owner:
      valid_owner=any(r['owner']==f['owner'] for r in catalog.run(db,{'op':'catalog'})['rows'])
     if not 0<len(title)<=90 or not valid_owner or type(cents)!=int or not 0<=cents<=999999999:raise ValueError()
     if db.execute('insert or ignore into requests values(?)',(uid,)).rowcount:
      db.execute('insert into items(title,day,cents,owner) values(?,?,?,?)',(title,day,cents,f['owner']))
-   elif op=='set':
-    if type(f['id'])!=int or f['done'] not in (0,1):raise ValueError()
-    db.execute('update items set done=? where id=?',(f['done'],f['id']))
+   elif op in ('set','plan','pause'):finance.change(db,f,now)
    elif op!='list':raise ValueError()
+   summary=finance.generate(db,now)
   db.row_factory=sqlite3.Row
-  return send(dict(items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
+  return send(dict(**summary,plans=[dict(r) for r in db.execute('select * from plans')],people=sorted({r['owner'] for r in catalog.run(db,{'op':'catalog'})['rows']}),items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done,paid,payer from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
  except (ValueError,TypeError,KeyError,AttributeError,OverflowError):return send({'error':'Niepoprawne dane'},'400 Bad Request')
  finally:db.close()
