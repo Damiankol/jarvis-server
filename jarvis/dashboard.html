@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
-<header><strong>◈ JARVIS <i>1.1</i></strong><small id="sync">Łączenie…</small><div class="line"><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
+<header><strong>◈ JARVIS <i>1.2</i></strong><small id="sync">Łączenie…</small><div class="line"><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
 <p id="err" role="alert"></p>
 <main><article><i>FINANSE</i><h1 id="total">—</h1><h2>Otwarte opłaty</h2><div id="bills"></div></article>
 <article id="center"><svg viewBox="-110 -110 220 220" fill="none" stroke="#52e9ff"><circle r="103" stroke-width="5" stroke-dasharray="1 4"/><circle r="91" stroke-width="3" stroke-dasharray="60 6 16 8"/><circle r="78" stroke-width="12" stroke-dasharray="32 9"/><circle r="65" stroke-width="2" stroke-dasharray="4 2"/><path d="M-45 -27H45L0 51Z" stroke-width="4"/><path fill="#acffff" d="M-29 -17H29L0 32Z"/></svg><i>DOM</i><h2 id="today"></h2><small id="count"></small><button onclick="queryHome('status')">Sprawdź stan domu</button></article>
@@ -53,7 +53,7 @@ async function refresh(obj={op:'list'}){
  }catch(e){if(turn==seq){$('err').textContent='Brak potwierdzenia. '+e.message;$('sync').textContent='Dane mogą być nieaktualne'}return false}
  finally{if(turn==seq)saving=false}
 }
-function openAdd(){$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
+function openAdd(){$('amount').required=false;$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
 $('entry').onsubmit=async e=>{e.preventDefault();$('submitBtn').disabled=true
  if(await refresh({op:'add',uid,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value}))$('modal').close()
  else $('saveErr').textContent='Sprawdź połączenie i pola formularza.'
@@ -109,4 +109,74 @@ async function devices(op,id){
 $('generate').onsubmit=e=>{e.preventDefault();devices('invite')}
 if(!native)$('telButton').hidden=false
 </script>
-</html>
+<style>
+#book{width:min(94%,760px);max-height:92dvh;overflow:auto}
+#book [hidden]{display:none}
+#records article{border-top:1px solid #285470;padding:16px 0;overflow-wrap:anywhere}
+#records p{white-space:pre-line;line-height:1.55}
+#bookMsg{color:#7eeaff}
+</style>
+<dialog id="book">
+<div class="line"><h2>Katalog opłat</h2><button onclick="$('book').close()">Zamknij</button></div>
+<p>Kwoty z arkusza służą jako podpowiedź. Do kalendarza trafią tylko daty ważności i odczyty. Aby utworzyć płatność, wybierz pozycję i potwierdź kwotę oraz termin.</p>
+<label>Wczytaj CSV • UTF-8 ze średnikami<input type="file" id="sheet" accept=".csv,text/csv"></label>
+<p id="bookMsg" role="status"></p>
+<div class="line"><button hidden class="primary" id="applyCSV">Zatwierdź import</button><button onclick="showCatalog()">Pokaż zapisane</button></div>
+<div id="records"></div></dialog>
+<script>
+let sourceCSV='',bookTurn=0
+function drawRows(rows,preview){
+ $('records').replaceChildren()
+ for(const r of rows){
+  const card=document.createElement('article'),title=document.createElement('b'),info=document.createElement('p')
+  title.textContent=(r.skip?'Pomiń • ':'')+r.title+' · '+r.owner
+  info.textContent=[r.cycle+' · '+(r.cents==null?'Brak kwoty':'Ostatnio '+pln(r.cents))+' '+r.kind,
+   [r.seller,r.issuer,r.basis].filter(Boolean).join(' · '),r.note,...r.events.map(([d,n])=>d+'  '+n)].filter(Boolean).join('\n')
+  card.append(title,info)
+  if(!preview){
+   const btn=document.createElement('button')
+   btn.textContent='Dodaj płatność'
+   btn.onclick=()=>{
+    $('book').close();openAdd()
+    $('titleText').value=r.title;$('day').value=''
+    $('amount').value=r.cents? (r.cents/100).toFixed(2):''
+    $('amount').required=true
+    const select=$('owner')
+    if(!Array.from(select.options).some(o=>o.value===r.owner))select.add(new Option(r.owner,r.owner))
+    select.value=r.owner
+    $('saveErr').textContent='Sprawdź kwotę i wpisz termin bieżącej płatności.'
+   }
+   card.append(btn)
+  }
+  $('records').append(card)
+ }
+}
+async function showCatalog(file=null){
+ const turn=++bookTurn
+ if(!$('book').open)$('book').showModal()
+ $('sheet').value='';$('applyCSV').hidden=true;$('records').replaceChildren();$('bookMsg').textContent='Wczytywanie…'
+ try{
+  if(file&&file.size>100000)throw Error('Maksymalny rozmiar pliku to 100 kB.')
+  const csv=file?await file.text():''
+  const d=await rpc(file?{op:'preview',csv}:{op:'catalog'})
+  if(turn!==bookTurn)return
+  sourceCSV=csv
+  drawRows(d.rows,!!file)
+  $('bookMsg').textContent=file?'Podgląd • nowe pozycje '+d.added+' · nowe wydarzenia '+d.events+' · pominięte nazwy '+(d.rows.length-d.added):'Zapisane pozycje • '+d.rows.length
+  $('applyCSV').hidden=!file||!d.added
+ }catch(e){if(turn===bookTurn)$('bookMsg').textContent=e.message}
+}
+$('sheet').onchange=e=>showCatalog(e.target.files[0])
+$('applyCSV').onclick=async()=>{
+ const turn=++bookTurn
+ $('applyCSV').hidden=true
+ try{
+  const d=await rpc({op:'import',csv:sourceCSV})
+  refresh()
+  if(turn!==bookTurn)return
+  $('bookMsg').textContent='Zapisano • opłaty w katalogu '+d.added+' · wydarzenia '+d.events
+  drawRows(d.rows.filter(r=>!r.skip),false)
+ }catch(e){if(turn===bookTurn)$('bookMsg').textContent=e.message}
+}
+if(!native)$('catalogBtn').hidden=false
+</script></html>

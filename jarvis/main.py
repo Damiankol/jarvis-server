@@ -3,7 +3,7 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import integrations,hmac,pairing
+import integrations,hmac,pairing,catalog
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
 def app(e,start):
  path=e['PATH_INFO']
@@ -35,11 +35,16 @@ def app(e,start):
    return send(dashboard.replace('__CSRF__',key),web=True)
   if e['REQUEST_METHOD']!='POST' or path!='/sync':return send({},'404 Not Found')
   n=int(e.get('CONTENT_LENGTH') or 0)
-  if not 0<n<8192:raise ValueError()
+  if not 0<n<(131072 if ingress and not phone else 8192):raise ValueError()
   f=json.loads(e['wsgi.input'].read(n))
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
+  if op in ('preview','import','catalog'):
+   if not ingress or phone or f.get('key')!=key:return send({'error':'Tylko panel HA'},'403 Forbidden')
+   try:return send(catalog.run(db,f))
+   except ValueError as ex:return send({'error':str(ex)})
+   except catalog.csv.Error:return send({'error':'Nieprawidłowy format CSV'})
   if op in ('invite','cancel','revoke','devices'):
    if not ingress or phone or f.get('key')!=key:return send({'error':'Tylko panel HA'},'403 Forbidden')
    return send(pairing.manage(db,f))
@@ -59,7 +64,10 @@ def app(e,start):
     day=datetime.date.fromisoformat(f['day']).isoformat()
     title=f['title'].strip()
     cents=f['cents']
-    if not 0<len(title)<=90 or f['owner'] not in ['Osoba 1','Osoba 2','Oboje'] or type(cents)!=int or not 0<=cents<=999999999:raise ValueError()
+    valid_owner=f['owner'] in ['Osoba 1','Osoba 2','Oboje']
+    if not valid_owner and ingress and not phone:
+     valid_owner=any(r['owner']==f['owner'] for r in catalog.run(db,{'op':'catalog'})['rows'])
+    if not 0<len(title)<=90 or not valid_owner or type(cents)!=int or not 0<=cents<=999999999:raise ValueError()
     if db.execute('insert or ignore into requests values(?)',(uid,)).rowcount:
      db.execute('insert into items(title,day,cents,owner) values(?,?,?,?)',(title,day,cents,f['owner']))
    elif op=='set':

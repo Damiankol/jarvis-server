@@ -1,3 +1,7 @@
+## 1.2.0
+
+Katalog opłat w panelu HA. Import CSV z podglądem, pomijaniem powtórzonych nazw i zapisem wydarzeń.
+
 # 1.1.0
 
 Jednorazowe kody QR w panelu Ingress, lista telefonów i cofanie uprawnień. Zgodność z ręcznym tokenem 1.0.

@@ -41,3 +41,13 @@ jarvis.example.org {
 
 4. W telefonie zapisz sam adres HTTPS bez ścieżki oraz phone_token. Link do strony Ingress HA nie jest adresem API. Otwórz Dashboard • synchronizacja, dodaj wydarzenie i sprawdź je w HA. Zamknij je w HA i wybierz Odśwież na telefonie.
 5. Panel lokalny APK 0.9 pozostaje oddzielny. Brak automatycznej migracji z telefonu, synchronizacji zdjęć i urodzin. Wersja Android Auto udostępnia tylko funkcje domu. Do testów w aucie zainstaluj przez Google Play i sprawdź działanie na postoju.
+
+## Katalog opłat
+
+W panelu HA wybierz **Opłaty • import** i wczytaj CSV w UTF-8 (do 100 kB i 200 pozycji). Wymagany nagłówek
+
+```
+Nazwa;Odpowiada;Cykl;Ostatnia kwota;Rodzaj kwoty;Sprzedawca;Wystawca;Podstawa;Ważne do;Uwagi;Terminy odczytu
+```
+
+Wypełnij nazwę, osobę i cykl (miesięcznie, kwartalnie, półrocznie lub rocznie). Kwota w zł bez symbolu waluty. Daty w formacie RRRR-MM-DD, odczyty oddziel przecinkami. Sprawdź podgląd przed zatwierdzeniem. Powtórzone nazwy są pomijane bez aktualizacji danych. Daty tworzą jednorazowe wydarzenia w synchronizowanym kalendarzu. Katalog jest dostępny tylko w panelu HA. Cykl ma charakter informacyjny. Wybierz **Dodaj płatność**, sprawdź kwotę i wpisz termin.
