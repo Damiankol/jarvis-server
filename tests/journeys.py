@@ -186,7 +186,7 @@ class Journey(unittest.TestCase):
         expect(t.locator('#inside')).to_contain_text('24')
     def test_theme(self):
         """NAV-06 MODEL-04 FORM-06 | Toggle theme then reload, open reports twice | Theme persists and report details toggle"""
-        t=self.t;t.tap('[data-tone=linen]');t.reload();expect(t.locator('html')).to_have_attribute('data-tone','linen')
+        t=self.t;self.tab('settings');t.tap('[data-tone=linen]');t.reload();expect(t.locator('html')).to_have_attribute('data-tone','linen')
         self.tab('reports');t.tap('#planN');expect(t.locator('#planN').locator('..')).to_have_attribute('open','')
         t.tap('#planN');self.assertFalse(t.locator('#planN').evaluate('e=>e.parentNode.open'))
     def test_roles(self):
@@ -329,5 +329,17 @@ class Journey(unittest.TestCase):
         t.locator('#recipients input').check();t.tap('#ruleSave')
         expect(t.locator('#ruleRows')).to_contain_text('Odpady')
         self.assertEqual(self.sql('select kind,clock,days from alerts'),[('waste','18:00','[1]')])
+    def test_minimal_home(self):
+        """LAYOUT-01 FORM-07 | Load home without PV, assign a sensor, open and dismiss the assistant | Unused fields hidden, broken sensor visible, privacy note shown before sending"""
+        t=self.t;expect(t.locator('#inside')).to_be_visible()
+        for k in ['#pvStat','#production']:expect(t.locator(k)).to_be_hidden()
+        self.sql('insert into home_roles values(1,?)',(json.dumps(dict(pv='sensor.gone')),))
+        t.tap('#house footer button');expect(t.locator('#pvStat')).to_be_visible();expect(t.locator('#pv')).to_have_text('—')
+        expect(t.locator('#share')).to_be_hidden()
+        t.tap('#question');expect(t.locator('#share')).to_be_visible();expect(t.locator('#assistant p')).to_contain_text('Do Google trafi')
+        t.wait_for_timeout(100);self.assertLessEqual(t.evaluate("$('chat').getBoundingClientRect().bottom-$('dock').getBoundingClientRect().top"),0)
+        t.keyboard.press('Escape');expect(t.locator('#share')).to_be_hidden()
+        for w in [1280,1051,1050,320]:
+            t.set_viewport_size(dict(width=w,height=810));self.assertLessEqual(t.evaluate('document.documentElement.scrollWidth'),w)
 
 if __name__=='__main__':unittest.main(verbosity=2)

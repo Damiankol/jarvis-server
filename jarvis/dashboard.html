@@ -2,25 +2,24 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
-<body data-view="home"><header id="top"><strong><svg class="core" width="30" height="30" viewBox="-16 -16 32 32" fill="none" stroke="currentColor"><circle r="14" stroke-dasharray="24 5" /><circle r="10.5" opacity=".45"/><path d="M-6 -4H6L0 6Z" stroke-width="1.5" stroke-linejoin="round"/></svg> JARVIS</strong><small id="sync">Łączenie…</small><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
+<body data-view="home"><header id="top"><strong>JARVIS</strong><small id="sync">Łączenie…</small><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
 <h1 id="tabTitle"></h1><section id="more"><button hidden id="tileEdit" onclick="editTiles()">Encje na ekranie Dom</button>
 <button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button>
-<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><small>JARVIS Home · 1.10.0</small></section>
+<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><div id="toneRow"><span>Motyw</span><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div></div><small>JARVIS Home · 1.11.0</small></section>
 <p id="err" role="alert"></p>
-<div id="overview"><div id="sky"><svg class="art" viewBox="0 0 600 190" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true"><defs><linearGradient id="wave"><stop stop-color="currentColor" stop-opacity="0"/><stop offset=".58" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".12"/></linearGradient><radialGradient id="glow"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>
-<circle cx="474" cy="91" r="95" fill="url(#glow)"/><path d="M180 134 C290 140 340 40 440 87.0 S540 130 625 46" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 135 C290 141 340 44 440 88.6 S540 127 625 49" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 136 C290 142 340 48 440 90.2 S540 124 625 52" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 137 C290 143 340 52 440 91.8 S540 121 625 55" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 138 C290 144 340 56 440 93.4 S540 118 625 58" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 139 C290 145 340 60 440 95.0 S540 115 625 61" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 140 C290 146 340 64 440 96.6 S540 112 625 64" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 141 C290 147 340 68 440 98.2 S540 109 625 67" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 142 C290 148 340 72 440 99.8 S540 106 625 70" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 143 C290 149 340 76 440 101.4 S540 103 625 73" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 144 C290 150 340 80 440 103.0 S540 100 625 76" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 145 C290 151 340 84 440 104.6 S540 97 625 79" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 146 C290 152 340 88 440 106.2 S540 94 625 82" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 147 C290 153 340 92 440 107.8 S540 91 625 85" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 148 C290 154 340 96 440 109.4 S540 88 625 88" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 149 C290 155 340 100 440 111.0 S540 85 625 91" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 150 C290 156 340 104 440 112.6 S540 82 625 94" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 151 C290 157 340 108 440 114.2 S540 79 625 97" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 152 C290 158 340 112 440 115.8 S540 76 625 100" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 153 C290 159 340 116 440 117.4 S540 73 625 103" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 154 C290 160 340 120 440 119.0 S540 70 625 106" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 155 C290 161 340 124 440 120.6 S540 67 625 109" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 156 C290 162 340 128 440 122.2 S540 64 625 112" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><path d="M180 157 C290 163 340 132 440 123.80000000000001 S540 61 625 115" stroke="url(#wave)" stroke-width=".58" opacity=".31"/><g stroke="currentColor"><circle cx="474" cy="91" r="70" stroke-width=".6" opacity=".26"/><circle class="orbit" cx="474" cy="91" r="60" stroke-dasharray="1 4" opacity=".68" stroke-width="2"/><circle cx="474" cy="91" r="46" opacity=".4" stroke-width=".6"/><path d="M459 82H489L474 108Z" stroke-linejoin="round" stroke-width="1.2"/><path d="M465 86H483L474 101Z" fill="currentColor" fill-opacity=".26" stroke-width=".45"/><circle cx="474" cy="91" r="2" fill="currentColor"/></g></svg><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div></div>
+<div id="overview"><div id="sky"><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div></div>
 <div id="stats">
-<div><small>Temperatura</small><b id="inside">—</b><span id="outside">—</span></div>
-<div><small>Fotowoltaika</small><b id="pv">—</b><span id="daily">—</span></div>
+<div id="tempStat"><small>Temperatura</small><b id="inside">—</b><span id="outside">—</span></div>
+<div id="pvStat"><small>Fotowoltaika</small><b id="pv">—</b><span id="daily">—</span></div>
 <div><small>Otwarte opłaty</small><b id="total">—</b><div id="count"></div></div>
 <div><small>Najbliższy termin</small><b id="nextDate">—</b><span id="nextTitle">—</span></div></div>
 <div id="house"><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><div id="alerts"></div><div id="tileGrid"></div><small id="lampInfo" role="status"></small></div>
 <div id="town" hidden><h2>Gmina</h2><div id="townAlerts" role="status"></div><div id="townNext"></div><small id="townInfo"></small></div>
-<nav id="actions"><button id="scanBtn" onclick="scanStart()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 M4 12h16"/></svg></span> Skanuj <em>fakturę</em></button><button onclick="plan()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5 M20 11a8 8 0 1 0-2 7"/></svg></span> Nowy cykl</button><button onclick="go('reports')"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19v-7h3v7z M11 19V5h3v14z M18 19V9h3v10z"/></svg></span> Raporty</button><button onclick="$('question').focus();$('assistant').scrollIntoView()"><span><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3Z M19 2v6 M16 5h6"/></svg></span> Asystent</button></nav>
+
 </div><div class="line" id="billActions"><button onclick="scanStart()">Skanuj fakturę</button><button onclick="plan()">Nowy cykl</button><button onclick="go('reports')">Historia i raporty</button></div>
-<section id="calPanel"><footer><button aria-label="Poprzedni miesiąc" onclick="moveMonth(-1)">‹</button><h2 id="calName"></h2><button aria-label="Następny miesiąc" onclick="moveMonth(1)">›</button></footer><div id="monthGrid"></div><small><span style="color:#70ecd9">●</span> Opłaty　<span style="color:#c5afff">●</span> Wydarzenia<span id="wasteKey" hidden>　<i>◆</i> Odpady</span></small><div class="line"><button onclick="calMonth=localDay().slice(0,7);selectedDay='';calendarDraw()">Bieżący miesiąc</button><button onclick="openAdd();$('day').value=selectedDay||localDay()">＋ Dodaj</button></div><div id="calList"></div></section>
-<div id="side"><div id="production"><div class="line"><span class="overline" id="pvLabel">Produkcja PV</span><small id="peak"></small></div><h2 id="pvTotal">—</h2><div id="plot"></div></div><main><article><h2><span class="badge"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18 M7 15h4"/></svg></span> Opłaty <small id="feesN"></small></h2><div id="bills"></div><button id="allBills" onclick="go('bills')">Wszystkie opłaty →</button></article>
-<article><h2><span class="badge violet"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M9 15h2"/></svg></span> Wydarzenia <small id="eventsN"></small></h2><div id="agenda"></div><button onclick="go('calendar')">Otwórz kalendarz →</button></article></main></div>
+<section id="calPanel"><footer><button aria-label="Poprzedni miesiąc" onclick="moveMonth(-1)">‹</button><h2 id="calName"></h2><button aria-label="Następny miesiąc" onclick="moveMonth(1)">›</button></footer><div id="monthGrid"></div><small><span class="feeKey">●</span> Opłaty　<span class="eventKey">●</span> Wydarzenia<span id="wasteKey" hidden>　<i>◆</i> Odpady</span></small><div class="line"><button onclick="calMonth=localDay().slice(0,7);selectedDay='';calendarDraw()">Bieżący miesiąc</button><button onclick="openAdd();$('day').value=selectedDay||localDay()">＋ Dodaj</button></div><div id="calList"></div></section>
+<div id="side"><div id="production"><div class="line"><span class="overline" id="pvLabel">Produkcja PV</span><small id="peak"></small></div><h2 id="pvTotal">—</h2><div id="plot"></div></div><main><article><h2><span class="badge"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z M3 10h18 M7 15h4"/></svg></span> Opłaty <small id="feesN"></small></h2><div id="bills"></div><button id="allBills" onclick="go('bills')">Wszystkie opłaty</button></article>
+<article><h2><span class="badge violet"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M9 15h2"/></svg></span> Wydarzenia <small id="eventsN"></small></h2><div id="agenda"></div><button onclick="go('calendar')">Otwórz kalendarz</button></article></main></div>
 <style>
 #money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin:12px 0}
 #money article{padding:16px;min-width:0}
@@ -33,8 +32,8 @@
 </style>
 <div id="money">
 <article><i id="future"></i><h2 id="estimate">—</h2><details><summary id="fcount">Prognoza</summary><div id="pred"></div></details><small>Otwarte rachunki i aktywne cykle</small></article>
-<article><div class="line"><i>ZAPŁACONO</i><input aria-label="Miesiąc rozliczenia" id="period" type="month" onchange="report()"></div><div id="sums"></div><small id="missing"></small></article>
-<article><div class="line"><i>HARMONOGRAMY</i><button onclick="plan()">＋ Nowy cykl</button></div><details><summary id="planN"></summary><div id="cycles"></div></details><small>Rachunki powstają na początku miesiąca. Kwotę możesz poprawić przy zapłacie.</small></article>
+<article><div class="line"><i>Zapłacono</i><input aria-label="Miesiąc rozliczenia" id="period" type="month" onchange="report()"></div><div id="sums"></div><small id="missing"></small></article>
+<article><div class="line"><i>Harmonogramy</i><button onclick="plan()">＋ Nowy cykl</button></div><details><summary id="planN"></summary><div id="cycles"></div></details><small>Rachunki powstają na początku miesiąca. Kwotę możesz poprawić przy zapłacie.</small></article>
 </div>
 <datalist id="persons"></datalist>
 <dialog id="payBox"><form id="payForm"><h2 id="payName"></h2>
@@ -50,7 +49,7 @@
 <label>Planowana kwota w zł<input type=number min=".01" step=".01" required id="pc"></label>
 <p>Jedna seria na nazwę. Zapis zastępuje plan o tej nazwie. Istniejące rachunki pozostają bez zmian.</p><p id="planError"></p>
 <div class="line"><button type=button onclick="$('planBox').close()">Anuluj</button><button class="primary">Włącz cykl</button></div></form></dialog>
-<section id="assistant"><footer><h2>✦ Asystent domowy</h2><small id="settings"></small><button onclick="queryHome('status')">Sprawdź stan domu</button></footer>
+<section id="assistant"><footer><h2>Asystent</h2><small id="settings"></small><button onclick="queryHome('status')">Sprawdź stan domu</button></footer>
 <form class="line" id="chat"><svg class="sound" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 11v2 M7 7v10 M12 3v18 M17 8v8 M22 11v2"/></svg><input id="question" placeholder="Zapytaj Jarvisa…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
 <p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP oraz dane gminy, jeśli wybrano rejon</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
 </section><section id="past"><details id="history"><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
@@ -98,9 +97,10 @@ function renderRows(id,list){
 }
 function row(x){
  let div=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),btn=document.createElement('button')
- div.className='item';b.textContent=x.title;sm.textContent=x.day.split('-').reverse().join('.')+' · '+x.owner+(x.cents?' · '+pln(x.cents):'')
+ div.className='item';b.textContent=x.title;sm.append(Object.assign(document.createElement('span'),{className:'fullDate',textContent:x.day.split('-').reverse().join('.')+' · '}),x.owner+(x.cents?' · '+pln(x.cents):''))
  if(!x.done&&x.day<localDay())sm.className='late'
  btn.textContent=x.done?'Przywróć':x.cents?'Opłacono':'Wykonano'
+ if(!x.done&&!x.cents){btn.className='tick';btn.title='Wykonano'}
  btn.onclick=async()=>{if(x.cents&&!x.done)return payment(x);btn.disabled=true;await refresh({op:'set',id:x.id,expected:snapshot(x),done:1-x.done});btn.disabled=false}
  if(x.done&&x.cents){sm.textContent+=' · '+(x.payer||'Brak płatnika')+' '+(x.paid||'');let edit=document.createElement('button');edit.textContent='Koryguj';edit.onclick=()=>payment(x);b.append(edit)}b.append(sm)
  const tile=document.createElement('div'),month=document.createElement('small')
@@ -109,7 +109,7 @@ function row(x){
  tile.append(x.day.slice(-2),month);div.append(tile,b,btn)
  if(x.attached)b.append(action("Załącznik",()=>viewPhoto(x)))
  if(!x.cents&&!x.done){
-  if(x.birthday){b.prepend('🎂 ');btn.textContent='Na kolejny rok'}
+  if(x.birthday){b.prepend('🎂 ');btn.textContent=btn.title='Na kolejny rok'}
   div.append(action(x.birthday?'Zmień na wydarzenie':'Oznacz jako urodziny',()=>refresh({op:'birthday',id:x.id,active:!x.birthday})))
  }
  return div
@@ -303,7 +303,7 @@ function renderMoney(d){
  ledger=d
  if(!$('period').value)$('period').value=d.today.slice(0,7)
  report()
- $('future').textContent='PROGNOZA • '+d.nextMonth
+ $('future').textContent='Prognoza • '+d.nextMonth
  $('estimate').textContent=pln(d.forecast.reduce((s,x)=>s+x.cents,0))
  $('pred').replaceChildren(...d.forecast.map(x=>line(x.day.slice(8)+'. '+x.title,pln(x.cents))))
  $('fcount').textContent='Pozycje • '+d.forecast.length
@@ -912,6 +912,12 @@ function selectedRoles(){
 }
 function metrics(d){
  const m=d?.metrics||{},points=d?.history||[]
+ if(d){
+  // Puste pola znikają tylko wtedy, gdy nikt nie przypisał do nich czujnika.
+  const used=(...keys)=>!d.configured||keys.some(k=>m[k]||d.configured.includes(k))
+  $('tempStat').hidden=!used('inside','outside')
+  $('pvStat').hidden=$('production').hidden=!used('pv','daily')
+ }
  $('inside').textContent=m.inside?.value||'—'
  $('outside').textContent=m.outside?'Zewn. '+m.outside.value:m.inside?.label||'Brak odczytu'
  $('pv').textContent=m.pv?.value||'—'
@@ -960,6 +966,10 @@ function decorate(card,x){
  }
 }
 
+const assistant=$('assistant')
+assistant.addEventListener('focusin',()=>{if(assistant.classList.contains('open'))return;assistant.classList.add('open');assistant.scrollIntoView({block:'nearest'})})
+document.addEventListener('pointerdown',e=>{if(!assistant.contains(e.target)&&!$('output').textContent)assistant.classList.remove('open')})
+assistant.addEventListener('keydown',e=>{if(e.key==='Escape'){$('output').textContent='';queryNo++;assistant.classList.remove('open');document.activeElement.blur()}})
 go('home');refresh()
 setInterval(()=>{if(!document.hidden&&view==='home')loadTiles()},30000)
 </script><style>
@@ -968,7 +978,6 @@ setInterval(()=>{if(!document.hidden&&view==='home')loadTiles()},30000)
 body{max-width:1360px;background:radial-gradient(ellipse at 29% 0%,var(--hot),transparent 40%),var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;padding:0 clamp(20px,4vw,60px) calc(110px + env(safe-area-inset-bottom))}
 #top{height:78px;border-bottom:1px solid var(--edge);margin-bottom:26px;padding:0;gap:18px}
 #top strong{color:var(--ink);font-size:13px;font-weight:600;letter-spacing:3px}
-#top .core circle{animation:none}#top .core{width:30px;color:var(--aqua);filter:none}
 #sync{font-size:11px}#sync.ok:before{background:var(--sage)}
 #tones{display:flex;gap:2px;border-radius:22px;border:1px solid var(--edge);padding:3px}
 #tones button{font-size:12px;border:0;border-radius:20px;min-height:32px;padding:6px 12px;color:var(--muted);background:none}
@@ -985,9 +994,6 @@ button:hover,#actions button:hover,.item button:hover,button.primary:hover,#mont
 dialog,#money article,article,section{background:var(--card);border-radius:17px}
 #sky{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid var(--edge)}
 #sky:after{display:none}
-#sky .art{position:absolute;inset:0;width:100%;height:100%;transform:none;filter:none;color:var(--aqua);z-index:-1}
-#sky circle{animation:none}
-@media(prefers-reduced-motion:no-preference){#sky .orbit{animation:rotate 42s linear infinite;transform-origin:474px 91px}}
 #welcome{padding:30px 0 34px}
 #today,#house h2,.overline,#stats small,main h2,#assistant h2{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
 #hello{margin:10px 0 16px;font-weight:400;font-size:clamp(38px,4.4vw,62px);letter-spacing:-.055em;line-height:1.13}
@@ -1060,18 +1066,15 @@ body[data-view=home] main article>button{color:var(--muted);background:none;bord
 @media(max-width:1050px){
 body[data-view=home]{display:block}
 body[data-view=home] #side{padding:0;border:none}
-#sky .art{width:100%}
 }
 @media(max-width:720px){
 body{padding:0 18px calc(92px + env(safe-area-inset-bottom))}
 #top{height:68px;gap:6px;margin-bottom:12px}
 #top strong{font-size:11px;gap:5px;letter-spacing:2px}
-#top .core{width:23px}
 #top .line{gap:4px}
 #moreBtn{display:none}
 #top button.primary{font-size:12px;padding:8px 12px;min-height:36px}
 #tones button{font-size:10px;padding:6px 8px;min-height:27px}
-#sky .art{width:132%;left:-24%;top:-6%}
 #welcome{padding:20px 0 22px}
 #hello{font-size:clamp(30px,8.9vw,42px)}
 #today{font-size:10px}
@@ -1126,4 +1129,126 @@ body{padding:0 18px calc(92px + env(safe-area-inset-bottom))}
 #monthGrid i,#wasteKey i{font-style:normal;color:var(--ink)}
 .wasteRow{padding:12px 0;border-bottom:1px solid var(--edge)}
 .wasteRow small{display:block;color:var(--muted)}
+</style>
+<style>
+/* Wygląd minimalistyczny: jedna płaszczyzna, linie zamiast ramek, bursztyn tylko dla akcji i stanu. */
+:root{--bg:#0e0e0d;--card:#171614;--edge:#f5f0e617;--aqua:#e2a457;--muted:#a19c91;--ink:#f3efe6;--soft:#f5f0e60a;--hot:#e2a4571a;--active:#e2a4576b;--danger:#f0937a;--sage:#5cc48d;--bar:#0e0e0df2;--inverted:#14110d}
+:root[data-tone=linen]{--bg:#f6f6f4;--card:#fff;--edge:#1c1b1819;--aqua:#8a5312;--muted:#66625a;--ink:#1f1e1b;--soft:#1c1b1808;--hot:#8a531212;--active:#8a531266;--danger:#a83f20;--sage:#2f7a50;--bar:#f6f6f4f2;--inverted:#fff}
+[hidden]{display:none!important}
+body{position:relative;max-width:1180px;background:var(--bg);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+#top{height:64px;border:0;margin-bottom:8px}
+#top strong{letter-spacing:.12em;font-weight:600}
+#top>#sync{margin-right:auto}
+#moreBtn{display:none}
+#top .primary,button.primary,#chat .primary{background:var(--aqua);color:var(--inverted);border-color:transparent;border-radius:10px;font-weight:600}
+button.primary:hover{background:var(--aqua);color:var(--inverted);filter:brightness(1.08)}
+button,input,select,.item button{border-radius:10px}
+#today,#house h2,.overline,#stats small,main h2,#assistant h2,#town h2{font-size:13px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
+#today:first-letter{text-transform:uppercase}
+#sky{border:0;min-height:0}
+#welcome{padding:24px 0 28px}
+#hello{margin:4px 0 10px;font-size:clamp(34px,4vw,48px);letter-spacing:-.035em;font-weight:400}
+#homeState{max-width:none}
+#stats{grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:20px;padding:0 0 28px}
+#stats>div,#stats>div:first-child,#stats>div:nth-child(3){border:0;padding:0}
+#stats b,#total{font-size:21px;font-weight:500;margin:4px 0 2px}
+#house{margin-top:0}
+#house footer{margin-bottom:4px}
+#house footer button,main article>button,body[data-view=home] main article>button{background:none;border:0;color:var(--aqua);padding:6px 0;min-height:36px;font-size:13px;font-weight:500}
+#alerts:not(:empty){padding:4px 0 8px;margin:0}
+#tileGrid{display:block}
+#tileGrid article,#tileGrid article.lit,#tileGrid article.warn{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;background:none;border:0;border-top:1px solid var(--edge);border-radius:0}
+#tileGrid article small:first-child{flex:1;min-width:0;padding:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tileGrid article b,#tileGrid .control b{margin:0;padding:0;font-size:14px;font-weight:500;text-align:right;letter-spacing:0}
+#tileGrid article.warn b{color:var(--danger)}
+#tileGrid article small:not(:first-child),#tileGrid .reading{display:none}
+#tileGrid article button{position:relative;inset:auto;width:48px;min-height:44px;margin:-4px 0;padding:0;border:0;background:none;font-size:0;flex:none}
+#tileGrid article button:before{content:'';position:absolute;inset:9px 2px;border-radius:14px;background:var(--edge);border:1px solid var(--muted)}
+#tileGrid article button:after{content:'';position:absolute;left:7px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .15s}
+#tileGrid .lit button:before{background:var(--aqua);border-color:var(--aqua)}
+#tileGrid .lit button:after{background:var(--inverted);transform:translateX(18px)}
+@media(prefers-reduced-motion:reduce){#tileGrid article button:after{transition:none}}
+#town{margin-top:32px}
+#townNext>div{border:0;border-top:1px solid var(--edge);padding:12px 0}
+#townNext b,#townNext>div:not(:first-child) b{flex-basis:92px;color:var(--ink);font-weight:500}
+#townNext>div:first-child b{color:var(--aqua)}
+#townAlerts:not(:empty){padding-bottom:8px}
+#production{padding:0 0 28px;border:0}
+#production h2{margin:4px 0 8px}
+#production .overline{color:var(--muted)}
+body[data-view=home] main article{border:0;padding:0 0 28px}
+main h2{margin-bottom:4px}
+main h2 small{background:none;padding:0;border:0}
+.item{border-top:1px solid var(--edge);padding:10px 0;min-height:60px}
+.dateTile,#agenda .dateTile{display:flex;flex-direction:column;align-items:center;min-width:36px;line-height:1.2;color:var(--ink);font-size:16px;font-weight:500}
+.dateTile small,#agenda .dateTile small{order:-1;color:var(--muted);font-size:11px;letter-spacing:0;text-transform:none}
+.item .dateTile.overdue,.item .dateTile.overdue small{color:var(--danger)}
+body[data-view=home] .fullDate,body[data-view=home] #agenda .item .tick~button{display:none}
+body[data-view=home] #agenda .item .tick{position:relative;width:44px;min-height:44px;padding:0;border:0;background:none;font-size:0}
+body[data-view=home] #agenda .item .tick:before{content:'✓';position:absolute;inset:7px;display:grid;place-items:center;font-size:13px;color:var(--muted);border:1px solid var(--active);border-radius:50%}
+body[data-view=home] #agenda .item .tick:hover:before{background:var(--hot);color:var(--aqua)}
+.empty{background:none;border:0;padding:10px 0;color:var(--muted);text-align:left}
+#assistant{margin:0;padding:12px 0}
+#assistant:not(.open) :is(footer,p,#chat button[type=button]){display:none}
+#assistant.open{display:flex;flex-direction:column}
+#assistant footer{order:1;margin:12px 0 0}
+#assistant #output{order:-1}
+#assistant{scroll-margin-bottom:96px}
+#question:focus-visible{outline:0}
+#chat:focus-within{border-color:var(--aqua)}
+#assistant p{margin:10px 2px 0}
+#assistant #output:not(:empty){margin-bottom:12px}
+#chat{border-radius:14px;padding:6px 6px 6px 14px;flex-wrap:nowrap}
+#chat .sound{display:none}
+#chat input{flex:1 1 0;min-width:0}
+#chat button{flex:none;border-radius:10px}
+#chat button[type=button]{background:none;border:0;color:var(--muted)}
+#money article,#calPanel,#past{background:none;border:0;padding:0 0 24px;border-radius:0}
+#money{gap:12px 40px}
+#money h2,#money summary,#history summary{color:var(--ink)}
+#monthGrid small,.feeKey{color:var(--aqua)}
+#monthGrid em,.eventKey{color:var(--sage)}
+#calPanel>small{margin:4px 0 12px}
+body[data-view=bills] main article{background:none;border:0;padding:8px 0}
+#money i{letter-spacing:0;text-transform:none;font-size:13px}
+#monthGrid button{border-color:transparent;background:none}
+#monthGrid button:hover,#monthGrid .picked{background:var(--hot);border-color:var(--active)}
+#more{background:none;border:0;padding:0;max-width:560px;margin:0}
+#more>button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--edge);border-radius:0;min-height:50px;padding:12px 0;color:var(--ink)}
+#more>button:hover{color:var(--aqua)}
+#more #tileEdit{color:var(--ink)}
+#toneRow{display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--edge);min-height:56px}
+#toneRow span{font-weight:500}
+#tones{border:0;padding:0}
+#tones button{font-size:13px;min-height:40px;padding:8px 12px}
+#tones [aria-pressed=true]{color:var(--aqua);background:var(--hot);box-shadow:none}
+#tabTitle,#calPanel,#billActions{max-width:none;margin-left:0;margin-right:0}
+#tabTitle{font-size:28px;font-weight:500;letter-spacing:-.03em}
+dialog{box-shadow:0 24px 70px #0006}
+#dock{border-radius:0;border:0;border-top:1px solid var(--edge);box-shadow:none;max-width:none;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+#dock button,#dock button[aria-current=page],#dock button:hover{background:none}
+@media(min-width:1051px){
+ body{padding-bottom:130px}
+ body[data-view=home]{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:72px}
+ body[data-view=home] #side{border:0;padding:28px 0 0}
+ #dock{position:absolute;top:10px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);display:flex;gap:4px;margin:0;padding:0;border:0;background:none;backdrop-filter:none}
+ #dock svg{display:none}
+ #dock button{padding:10px 12px;min-height:44px;font-size:14px;border-radius:0}
+ #dock button[aria-current=page]{box-shadow:inset 0 -2px var(--aqua);color:var(--ink)}
+ #assistant{position:fixed;z-index:15;bottom:16px;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 48px));padding:0;max-height:70dvh;overflow:auto}
+ #assistant.open{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:14px;box-shadow:0 18px 50px #0005}
+}
+@media(max-width:1050px){
+ body[data-view=home] #side{margin-top:32px}
+}
+@media(max-width:720px){
+ #top{height:58px;margin-bottom:0}
+ #welcome{padding:14px 0 22px}
+ #hello{font-size:34px}
+ #stats{grid-template-columns:1fr 1fr;gap:18px 20px;padding-bottom:24px}
+ #tileGrid article,#tileGrid article.lit,#tileGrid article.warn{min-height:48px;padding:4px 0}
+ #tileGrid article button{width:48px;margin:-4px 0}
+ #tileGrid article b{font-size:14px;margin:0}
+}
 </style>

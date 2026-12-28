@@ -104,7 +104,7 @@ def run(db,f,opts):
             metrics[role]=cards[key]
     power=metrics.get('pv')
     history=production(power['id'],power['unit']) if power else []
-    return dict(metrics=metrics,history=history,cards=picked,stamp=stamp,alerts=[x for x in cards.values() if x['warning']])
+    return dict(configured=sorted(k for k,v in roles.items() if v),metrics=metrics,history=history,cards=picked,stamp=stamp,alerts=[x for x in cards.values() if x['warning']])
 
 units={'inside':('°C','°F'),'outside':('°C','°F'),'pv':('W','kW'),'daily':('Wh','kWh')}
 samples={}
