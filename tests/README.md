@@ -7,6 +7,7 @@ python -m pip install -r tests/requirements.txt
 python -m playwright install --with-deps chromium
 python -m unittest discover -s jarvis -v
 python tests/journeys.py
+LEDGER=lifecycle.jsonl python tests/probes.py
 ```
 
 For a quick critical pass run

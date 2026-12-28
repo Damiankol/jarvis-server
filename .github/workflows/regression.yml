@@ -27,11 +27,13 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Isolated dashboard journeys
         run: python tests/journeys.py
+      - name: Additional lifecycle and isolation probes
+        run: LEDGER=lifecycle.jsonl python tests/probes.py
       - name: Keep synthetic request traces
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: isolated-traces
-          path: journeys.jsonl
+          path: "*.jsonl"
           if-no-files-found: warn
           retention-days: 7
