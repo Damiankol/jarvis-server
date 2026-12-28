@@ -3,7 +3,7 @@ from pathlib import Path
 root=Path(os.getenv('JARVIS_DATA','/data'))
 opts=json.loads((root/'options.json').read_text())
 os.environ.update(HA_URL='http://supervisor/core',ALLOW_LAN_HTTP='yes',HA_TOKEN=os.environ['SUPERVISOR_TOKEN'],PHONE_TOKEN=opts['phone_token'],GEMINI_KEY=opts['gemini_key'],GEMINI_MODEL=opts['model'],LIGHT_ID=opts['lamp'],TEMP_ID=opts['temperature'],ENABLE_LIGHT='yes' if opts['allow_light'] else 'no')
-import finance,integrations,hmac,pairing,catalog
+import reminders,finance,integrations,hmac,pairing,catalog
 dashboard=Path(__file__).with_name('dashboard.html').read_text()
 if os.getenv('JARVIS_SCHEDULER')=='1':finance.worker(root/'jarvis.db')
 def app(e,start):
@@ -41,6 +41,13 @@ def app(e,start):
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
+  if op in ('rule','rules','dropRule'):
+   if not ingress or phone:return send({'error':'Tylko panel HA'},'403 Forbidden')
+   with db:
+    db.execute('begin immediate')
+    reminders.setup(db)
+    return send(reminders.manage(db,f))
+  if op=='poll' and not paired:return send({'error':'Wymagane parowanie QR'},'403 Forbidden')
   if op in ('preview','import','catalog'):
    if not ingress or phone or f.get('key')!=key:return send({'error':'Tylko panel HA'},'403 Forbidden')
    try:return send(catalog.run(db,f))
@@ -60,6 +67,7 @@ def app(e,start):
    return send({'answer':msg})
   with db:
    finance.setup(db)
+   reminders.setup(db)
    now=finance.today()
    if op=='add':
     uid=f['uid']
@@ -72,11 +80,23 @@ def app(e,start):
      valid_owner=any(r['owner']==f['owner'] for r in catalog.run(db,{'op':'catalog'})['rows'])
     if not 0<len(title)<=90 or not valid_owner or type(cents)!=int or not 0<=cents<=999999999:raise ValueError()
     if db.execute('insert or ignore into requests values(?)',(uid,)).rowcount:
-     db.execute('insert into items(title,day,cents,owner) values(?,?,?,?)',(title,day,cents,f['owner']))
+     cur=db.execute('insert into items(title,day,cents,owner) values(?,?,?,?)',(title,day,cents,f['owner']))
+     if f.get('birthday'):
+      if cents:raise ValueError()
+      db.execute('insert into birthdays values(?,?)',(cur.lastrowid,day))
+   elif op=='birthday':
+    if not db.execute('select 1 from items where id=? and cents=0 and done=0',(f['id'],)).fetchone():raise ValueError()
+    if f['active']:db.execute('insert or ignore into birthdays select id,day from items where id=?',(f['id'],))
+    else:db.execute('delete from birthdays where item=?',(f['id'],))
    elif op in ('set','plan','pause'):finance.change(db,f,now)
-   elif op!='list':raise ValueError()
+   elif op not in ('list','poll'):raise ValueError()
+   reminders.roll(db,now)
    summary=finance.generate(db,now)
+   if op=='poll':
+    device=db.execute('select id from phones where hash=?',(pairing.digest(header[7:]),)).fetchone()
+    if not device:return send({},'403 Forbidden')
+    return send(reminders.poll(db,device[0],summary))
   db.row_factory=sqlite3.Row
-  return send(dict(**summary,plans=[dict(r) for r in db.execute('select * from plans')],people=sorted({r['owner'] for r in catalog.run(db,{'op':'catalog'})['rows']}),items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done,paid,payer from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
+  return send(dict(**summary,plans=[dict(r) for r in db.execute('select * from plans')],people=sorted({r['owner'] for r in catalog.run(db,{'op':'catalog'})['rows']}),items=[dict(x) for x in db.execute('select id,title,day,cents,owner,done,paid,payer,exists(select 1 from birthdays where item=items.id) as birthday from items order by done,day,id')],gemini=bool(opts['gemini_key']),phone=len(token)>=32 or bool(db.execute("select 1 from phones limit 1").fetchone())))
  except (ValueError,TypeError,KeyError,AttributeError,OverflowError):return send({'error':'Niepoprawne dane'},'400 Bad Request')
  finally:db.close()

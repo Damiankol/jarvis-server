@@ -2,5 +2,5 @@ FROM python:3.13-slim
 WORKDIR /app
 ENV JARVIS_SCHEDULER=1
 RUN pip install --no-cache-dir gunicorn==23.0.0 segno==1.6.6 tzdata
-COPY finance.py catalog.py pairing.py jarvis.py main.py integrations.py dashboard.html ./
+COPY reminders.py finance.py catalog.py pairing.py jarvis.py main.py integrations.py dashboard.html ./
 CMD ["gunicorn","--bind","0.0.0.0:8099","--timeout","40","--workers","2","main:app"]

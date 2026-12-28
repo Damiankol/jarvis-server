@@ -59,3 +59,13 @@ Po wykonaniu kopii zapasowej zaktualizuj dodatek, następnie aplikację. W **Op�
 Serwer sprawdza harmonogram co 15 minut i przy synchronizacji. Obowiązuje czas polski. W miesiącu wystawienia powstaje jeden rachunek na nazwę, również po przerwie w działaniu. Dzień 31 przesuwa się w krótszym miesiącu na ostatni dzień. Ręczny rachunek o tej samej nazwie w danym miesiącu zastępuje plan. Edycja i wstrzymanie dotyczą przyszłych wpisów. Wznowienie wymaga potwierdzenia daty.
 
 Prognoza sumuje planowane kwoty i niezapłacone wpisy na kolejny miesiąc. Kwoty zmienne są szacunkowe. Przy zapłacie potwierdź płatnika, datę i kwotę. Wybrany miesiąc określa też rok raportu. Wspólne wydatki pozostają osobno. Starsze wpisy bez daty można uzupełnić przez **Zamknięte wpisy → Koryguj**.
+
+## Przypomnienia 1.4
+
+1. Sparuj każde urządzenie osobnym kodem QR. Dotychczasowe parowanie QR pozostaje ważne. Wspólny token ręczny nie identyfikuje odbiorcy.
+2. Na telefonie włącz **Powiadomienia • włącz i przetestuj** i zezwól na powiadomienia.
+3. W panelu HA wybierz **Przypomnienia**. Dodaj osobną regułę dla każdej potrzebnej kategorii. Zaznacz telefony i zapisz. Początkowo lista reguł jest pusta. Nowe urządzenia trzeba dopisać do reguł.
+4. Dla płatności, urodzin i wydarzeń wpisz dni wyprzedzenia od 0 do 31, np. 7, 1, 0. Zaległości są przypominane od dnia po terminie co wybraną liczbę dni do oznaczenia wpłaty. Nazwa opcjonalnie zawęża regułę do konkretnej pozycji. Na dany telefon trafia jedno przypomnienie dziennie o danej nazwie, rodzaju i terminie.
+5. Przy dodawaniu wydarzenia zaznacz **Urodziny co roku**. Można też oznaczyć istniejące otwarte wydarzenie. Po upływie daty termin przesuwa się na kolejny rok. Dla 29 lutego w roku zwykłym obowiązuje 28 lutego.
+
+Reguły działają według czasu polskiego. Android planuje sprawdzenie /sync co około 15 minut przy dostępie do sieci. System może opóźniać sprawdzanie. Po całym dniu offline przypomnienia za miniony dzień nie są odtwarzane. Otwarcie powiadomienia prowadzi do dashboardu. Test ręczny sprawdza aktualne przypomnienia, także gdy lista jest pusta. Wybór odbiorców dotyczy powiadomień. Sparowane urządzenia nadal mają dostęp do wspólnego kalendarza.

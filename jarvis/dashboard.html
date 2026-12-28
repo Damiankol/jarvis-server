@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
 </style>
-<header><strong>◈ JARVIS <i>1.3</i></strong><small id="sync">Łączenie…</small><div class="line"><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
+<header><strong>◈ JARVIS <i>1.4</i></strong><small id="sync">Łączenie…</small><div class="line"><button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
 <p id="err" role="alert"></p>
 <style>
 #money{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin:12px 0}
@@ -40,7 +40,7 @@
 <form class="line" id="chat"><input id="question" placeholder="Zapytaj Gemini o dom…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
 <p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
 <details><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
-<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
+<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
 <script>
 const $=id=>document.getElementById(id),pln=c=>(c/100).toLocaleString('pl-PL',{style:'currency',currency:'PLN'}),native=window.JarvisSync
 async function toggleScreen(){
@@ -63,7 +63,12 @@ function row(x){
  if(!x.done&&x.day<localDay())sm.className='late'
  btn.textContent=x.done?'Przywróć':x.cents?'Opłacono':'Wykonano'
  btn.onclick=async()=>{if(x.cents&&!x.done)return payment(x);btn.disabled=true;await refresh({op:'set',id:x.id,done:1-x.done});btn.disabled=false}
- if(x.done&&x.cents){sm.textContent+=' · '+(x.payer||'Brak płatnika')+' '+(x.paid||'');let edit=document.createElement('button');edit.textContent='Koryguj';edit.onclick=()=>payment(x);b.append(edit)}b.append(sm);div.append(b,btn);return div
+ if(x.done&&x.cents){sm.textContent+=' · '+(x.payer||'Brak płatnika')+' '+(x.paid||'');let edit=document.createElement('button');edit.textContent='Koryguj';edit.onclick=()=>payment(x);b.append(edit)}b.append(sm);div.append(b,btn)
+ if(!x.cents&&!x.done){
+  if(x.birthday){b.prepend('🎂 ');btn.textContent='Na kolejny rok'}
+  div.append(action(x.birthday?'Zmień na wydarzenie':'Oznacz jako urodziny',()=>refresh({op:'birthday',id:x.id,active:!x.birthday})))
+ }
+ return div
 }
 function localDay(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
 let saving=false
@@ -82,9 +87,9 @@ async function refresh(obj={op:'list'}){
  }catch(e){if(turn==seq){$('err').textContent='Brak potwierdzenia. '+e.message;$('sync').textContent='Dane mogą być nieaktualne'}return false}
  finally{if(turn==seq)saving=false}
 }
-function openAdd(){$('amount').required=false;$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
+function openAdd(){$('birthday').parentElement.hidden=false;$('amount').disabled=false;$('amount').required=false;$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
 $('entry').onsubmit=async e=>{e.preventDefault();$('submitBtn').disabled=true
- if(await refresh({op:'add',uid,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value}))$('modal').close()
+ if(await refresh({op:'add',uid,birthday:$('birthday').checked,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value}))$('modal').close()
  else $('saveErr').textContent='Sprawdź połączenie i pola formularza.'
  $('submitBtn').disabled=false}
 let queryNo=0
@@ -169,7 +174,7 @@ function drawRows(rows,preview){
     $('book').close();openAdd()
     $('titleText').value=r.title;$('day').value=''
     $('amount').value=r.cents? (r.cents/100).toFixed(2):''
-    $('amount').required=true
+    $('amount').required=true;$('birthday').parentElement.hidden=true
     const select=$('owner')
     if(!Array.from(select.options).some(o=>o.value===r.owner))select.add(new Option(r.owner,r.owner))
     select.value=r.owner
@@ -269,4 +274,79 @@ function plan(r={}){
  $('planBox').showModal()
 }
 refresh()
+</script>
+<style>
+#rulesBox{width:min(94%,640px);max-height:92dvh;overflow:auto}
+#rulesBox fieldset{border:1px solid #335772;border-radius:12px;margin:12px 0}
+#rulesBox input[type=checkbox]{width:auto;accent-color:#69efff}
+#ruleRows article{margin:8px 0;padding:14px;overflow-wrap:anywhere}
+#agenda .item{display:flex;flex-wrap:wrap}
+#agenda .item b{flex:1 1 130px}
+#agenda .item button:last-child{font-size:12px}
+</style>
+<dialog id="rulesBox">
+<div class="line"><h2>Przypomnienia</h2><button onclick="$('rulesBox').close()">Zamknij</button></div>
+<p>Na każdym telefonie wybierz „Powiadomienia • włącz i przetestuj”. Telefon pobierze przypomnienia po wybranej godzinie czasu polskiego. Android może opóźnić sprawdzenie.</p>
+<div id="ruleRows"></div>
+<form id="ruleForm">
+<h2 id="ruleCaption">Nowa reguła</h2>
+<label>Rodzaj<select id="rk" onchange="defaults()"><option value="bill">Płatności</option><option value="late">Zaległości</option><option value="birthday">Urodziny</option><option value="event">Wydarzenia</option></select></label>
+<label>Dokładna nazwa • opcjonalnie<input id="rn" maxlength=90 placeholder="Wszystkie z tej kategorii" list="ruleNames"></label><datalist id="ruleNames"></datalist>
+<label><span id="daysLabel"></span><input id="rd" required></label>
+<label>Od godziny<input type="time" required id="rc" value="09:00"></label>
+<fieldset><legend>Telefony</legend><div id="recipients"></div></fieldset>
+<div class="line"><button type=button onclick="editRule()">Wyczyść</button><button class="primary" id="ruleSave">Zapisz regułę</button></div>
+</form>
+<p id="ruleStatus" role="status"></p></dialog>
+<script>
+let ruleData,editId
+const kinds={bill:'Płatności',late:'Zaległości',birthday:'Urodziny',event:'Wydarzenia'}
+function defaults(){
+ const k=$('rk').value
+ $('daysLabel').textContent=k==='late'?'Od pierwszego dnia zaległości, co ile dni (1–31)':'Dni przed terminem (0–31). 0 oznacza dzień terminu.'
+ $('rd').value={bill:'7, 3, 1, 0',late:'1',birthday:'7, 1, 0',event:'1, 0'}[k]
+}
+function editRule(r){
+ editId=r?.id
+ $('ruleCaption').textContent=r?'Edytuj regułę':'Nowa reguła'
+ $('rk').value=r?.kind||'bill';defaults()
+ $('rc').value=r?.clock||'09:00';$('rn').value=r?.title||''
+ if(r)$('rd').value=r.days.join(', ')
+ $('recipients').replaceChildren()
+ for(const [id,n] of ruleData.devices){
+  const l=document.createElement('label'),c=document.createElement('input')
+  c.type='checkbox';c.value=id;c.checked=!!r?.targets.includes(id)
+  l.append(c,' '+n+' (#'+id+')');$('recipients').append(l)
+ }
+ if(!ruleData.devices.length)$('recipients').textContent='Najpierw sparuj telefon w sekcji Telefony • QR.'
+ if(r)$('ruleCaption').scrollIntoView()
+}
+async function showRules(request={op:'rules'}){
+ if(!$('rulesBox').open)$('rulesBox').showModal()
+ $('ruleStatus').textContent='Łączenie…';$('ruleSave').disabled=true
+ try{
+  ruleData=await rpc(request)
+  $('ruleNames').replaceChildren(...[...new Set([...(ledger?.items||[]),...(ledger?.plans||[])].map(x=>x.title))].map(x=>new Option(x,x)))
+  $('ruleRows').replaceChildren()
+  for(const r of ruleData.rules){
+   const el=document.createElement('article')
+   el.append(line(kinds[r.kind]+(r.title?' • '+r.title:''),r.clock),document.createElement('p'))
+   el.lastChild.textContent=(r.kind==='late'?'Od 1. dnia, co '+r.days[0]+' dni':'Dni przed terminem • '+r.days.join(', '))+' → '+r.targets.map(t=>ruleData.devices.find(d=>d[0]===t)?.[1]||'Odłączony #'+t).join(', ')
+   el.append(action('Edytuj',()=>editRule(r)),action('Usuń',()=>{if(confirm('Usunąć regułę?'))showRules({op:'dropRule',id:r.id})}))
+   $('ruleRows').append(el)
+  }
+  editRule();$('ruleStatus').textContent=request.op==='rules'?'': 'Zapisano zmiany.'
+  $('rulesBox').scrollTop=0
+ }catch(e){$('ruleStatus').textContent=e.message}
+ finally{$('ruleSave').disabled=false}
+}
+$('ruleForm').onsubmit=e=>{
+ e.preventDefault()
+ const days=$('rd').value.split(',').map(d=>/^\d+$/.test(d.trim())?Number(d):-1)
+ const targets=Array.from($('recipients').querySelectorAll('input:checked'),x=>Number(x.value))
+ const kind=$('rk').value
+ if(!targets.length||days.some(d=>d<0||d>31)||(kind==='late'&&(days.length!==1||!days[0]))){$('ruleStatus').textContent='Wybierz telefon i sprawdź liczbę dni.';return}
+ showRules({op:'rule',id:editId,kind,clock:$('rc').value,days,targets,title:$('rn').value})
+}
+if(!native)$('rulesBtn').hidden=false
 </script></html>

@@ -1,3 +1,7 @@
+## 1.4.0
+
+Przypomnienia na sparowane telefony, wybór dni i godzin, coroczne urodziny. Wymaga aplikacji Android 1.4 i włączenia powiadomień na każdym urządzeniu.
+
 ## 1.3.0
 
 Harmonogramy, prognoza na następny miesiąc i raporty według płatnika. Przed aktualizacją wykonaj kopię danych.
