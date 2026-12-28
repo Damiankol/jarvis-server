@@ -348,6 +348,59 @@ class Journey(unittest.TestCase):
         expect(t.locator('#designer')).to_be_hidden()
         expect(t.locator('#billsBox')).to_be_visible()
         self.assertEqual(api('x','phoneEdit')['blocks'],before['blocks'])
+    def test_mobile_custom(self):
+        self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('y'*43),))
+        t=self.ctx.new_page();t.set_default_timeout(4000)
+        t.on('pageerror',lambda e:self.errors.append(str(e)))
+        def bridge(s):
+            f=json.loads(s)
+            if f['op'] not in ['list','tiles','phoneEdit','phoneSave','add','memory']:raise ValueError()
+            return json.loads(call('/sync',f,'Bearer '+'y'*43,False)['body'])
+        t.expose_function('mockPost',bridge)
+        t.add_init_script('window.alertCount=0;window.JarvisSync={speak:()=>{},billAlerts:()=>window.alertCount++,post:(i,s)=>mockPost(s).then(d=>window.receive(i,d))}')
+        t.goto(BASE);t.tap('#phoneEdit');t.wait_for_selector('.grip')
+        def drag(a,b):
+            t.locator(a).scroll_into_view_if_needed()
+            start=t.locator(a).bounding_box();end=t.locator(b).bounding_box()
+            c=self.ctx.new_cdp_session(t)
+            for phase,y in [('touchStart',start['y']+20),('touchMove',end['y']+end['height']/2),('touchEnd',0)]:
+                c.send('Input.dispatchTouchEvent',dict(type=phase,touchPoints=[] if not y else [dict(x=start['x']+16,y=y)]))
+                t.wait_for_timeout(95)
+            c.detach()
+        drag('[data-block=stats] .grip','[data-block=house]')
+        expect(t.locator('.dRow').first).to_have_attribute('data-block','house')
+        t.tap('[aria-label="Rozmiar: Stan domu"]');t.tap('[aria-label="Rozmiar: Podsumowanie"]')
+        t.tap('#navEdit summary');t.tap('[aria-label="Ukryj zakładkę Raporty"]');t.tap('[aria-label="Dodaj zakładkę Zakupy"]')
+        t.tap('[aria-label="Wyżej Zakupy"]');t.tap('#designerSave');expect(t.locator('#designer')).to_be_hidden()
+        t.reload();expect(t.locator('#house.half')).to_be_visible()
+        self.assertEqual(t.locator('#dock button').evaluate_all("bs=>bs.map(b=>b.dataset.page)"),['home','bills','calendar','shop','settings'])
+        self.assertAlmostEqual(t.locator('#house').bounding_box()['y'],t.locator('#stats').bounding_box()['y'],delta=1)
+        for width in [320,390]:
+            t.set_viewport_size(dict(width=width,height=844))
+            self.assertTrue(t.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        t.tap('header .primary');t.fill('#titleText','Taekwondo');t.fill('#amount','190');t.fill('#day','2026-12-31')
+        t.select_option('#repeatBill','1');expect(t.locator('#notifyBill')).to_be_checked()
+        t.tap('#submitBtn');expect(t.locator('#modal')).to_be_hidden()
+        self.assertEqual(t.evaluate('window.alertCount'),1)
+        self.assertEqual(self.sql("select step,cents from plans where title='Taekwondo'"),[(1,19000)])
+        self.assertEqual(self.sql("select count(*) from items where title='Taekwondo'"),[(1,)])
+        self.assertEqual(self.sql("select count(*) from alerts where title='Taekwondo'"),[(2,)])
+    def test_month_end(self):
+        self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('y'*43),))
+        token='Bearer '+'y'*43
+        payload=dict(op='add',title='Taekwondo',owner='Oboje',cents=19000,day='2026-12-31',repeat=1,notify=True,uid='unique-test')
+        for _ in range(2):self.assertEqual(call('/sync',payload,token,False)['status'],200)
+        self.assertIn('error',json.loads(call('/sync',dict(payload,uid='other-test'),token,False)['body']))
+        with closing(sqlite3.connect(main.root/'jarvis.db')) as db:
+            for m in [1,2,3]:
+                with db:finance.generate(db,datetime.date(2027,m,1))
+            self.assertEqual([x[0] for x in db.execute("select day from items where title='Taekwondo' order by day")],['2026-12-31','2027-01-31','2027-02-28','2027-03-31'])
+            self.assertEqual(db.execute('select count(*) from alerts').fetchone()[0],2)
+            db.execute("update items set done=1 where day<'2027-02-01'")
+            def poll(day):return main.reminders.poll(db,1,dict(forecast=[]),datetime.datetime(2027,2,day,9))['alerts']
+            self.assertEqual(len(poll(25)),1);self.assertEqual(len(poll(28)),1)
+            db.execute("update items set done=1 where day='2027-02-28'")
+            self.assertFalse(poll(28))
     def test_native(self):
         """LIFE-01 ISO-03 BOOT-01 | Inject Android bridge adapter with paired token, tap dashboard actions | Only paired data returned and HA admin controls hidden"""
         self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('y'*43),))

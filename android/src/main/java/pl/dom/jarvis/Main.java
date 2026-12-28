@@ -36,7 +36,7 @@ public class Main extends Activity {
  void panel(){
   ScrollView sc=new ScrollView(this);sc.setFitsSystemWindows(true);sc.setBackgroundColor(surface());
   box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(20),dp(28),dp(20),dp(48));sc.addView(box);
-  text("J A R V I S    /    2.1.0",24,accent());
+  text("J A R V I S    /    2.2.0",24,accent());
   status=text(Voice.url(this).isEmpty()?"Tryb lokalny • skonfiguruj serwer":"Zapisano adres • sprawdź połączenie",17,ink());
   button("Diagnostyka telefonu",()->startActivity(new Intent(this,Diagnostics.class)));
   button("Sparuj telefon • skanuj QR",()->Pairing.scan(this));
@@ -73,11 +73,19 @@ public class Main extends Activity {
    catch(Exception ex){runOnUiThread(()->status.setText("Sprawdź połączenie, serwer 1.4 i parowanie QR."));}
   }).start();
  }
+ void startBillAlerts(){
+  try{
+   if(!Alerts.allowed(this))throw new IllegalStateException();
+   Alerts.schedule(this);
+   Toast.makeText(this,"Zapisano cykl. Przypomnienia w tle włączone.",Toast.LENGTH_LONG).show();
+  }catch(Exception e){Toast.makeText(this,"Cykl zapisany. Włącz powiadomienia w panelu telefonu.",Toast.LENGTH_LONG).show();}
+ }
  void notificationSettings(){
   startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
  }
  public void onRequestPermissionsResult(int code,String[] perms,int[] results){
   super.onRequestPermissionsResult(code,perms,results);
+  if(code==202){startBillAlerts();return;}
   if(code==201&&web!=null){if(results.length>0&&results[0]==0)mic();else web.evaluateJavascript("voiceResult('Brak zgody na mikrofon.',false)",null);return;}
   if(code==150){if(results.length>0&&results[0]==0)takePhoto();else picked(null);return;}
   if(code==14){if(results.length>0&&results[0]==0)enableAlerts();else notificationSettings();}
@@ -132,6 +140,11 @@ public class Main extends Activity {
   if(sync){
    WebView view=web;
    view.addJavascriptInterface(new Object(){
+    @JavascriptInterface public void billAlerts(){runOnUiThread(()->{
+     if(web!=view)return;
+     if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=0){requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},202);return;}
+     startBillAlerts();
+    });}
     @JavascriptInterface public void speak(){runOnUiThread(()->{if(web==view)mic();});}
     @JavascriptInterface public void appearance(boolean light){runOnUiThread(()->{
      if(web==view){getSharedPreferences("ui",0).edit().putBoolean("dawn",light).apply();view.setBackgroundColor(surface());}

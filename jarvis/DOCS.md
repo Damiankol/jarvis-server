@@ -143,3 +143,11 @@ W czacie wpisz „encja sensor.temperatura_salon”, podstawiając właściwe ID
 Zaktualizuj aplikację i serwer. Na telefonie sparowanym kodem QR dotknij ołówka obok Dodaj albo otwórz Ustawienia → Edytuj ekran Dom na telefonie. Strzałki zmieniają kolejność, Ukryj i Pokaż zmieniają widoczność na ekranie Dom. Wybierz Dodaj okienko, szablon i encje. Wykresy korzystają z historii po zapisaniu. Zapisz układ, aby zachować zmiany dla tego sparowania. Pozostałe telefony i panel HA pozostaną bez zmian.
 
 Przed pierwszym zapisem telefon korzysta ze wspólnego układu. Użyj wspólnego układu HA na dole edytora usuwa własną wersję i wznawia synchronizację. Ponowne parowanie jako nowy telefon zaczyna od układu HA. Edytor dotyczy sekcji i okienek, bez zmiany dolnej nawigacji, nagłówka i przycisków asystenta. Nie ukrywa danych przed użytkownikiem.
+
+### JARVIS 2.2 na sparowanym telefonie
+
+Otwórz ołówek obok „Dodaj”. Przytrzymaj uchwyt z kropkami i przesuń sekcję lub użyj strzałek. Dotknij opisu szerokości, aby przełączyć między całą a połową szerokości. Na dole edytora zmienisz kolejność i widoczność zakładek. Dom i Ustawienia są obowiązkowe, łącznie można wybrać do pięciu pozycji. Wybierz „Zapisz układ”.
+
+W „Dodaj” wybierz opłatę, podaj pierwszy termin od bieżącego miesiąca i kwotę. W polu „Powtarzaj” wybierz cykl co 1, 3, 6 lub 12 miesięcy. Jeśli w miesiącu brakuje danego dnia, termin przypada na ostatni dzień miesiąca. Opłacenie jednej raty nie kończy cyklu.
+
+Na Androidzie zaznacz przypomnienia i zezwól na powiadomienia. Telefon sprawdza termin od godziny 8 czasu polskiego na 3 dni i dzień przed terminem, w dniu płatności i codziennie po terminie do opłacenia. Harmonogram Androida i brak połączenia mogą opóźnić dostarczenie. Na pozostałych urządzeniach skonfiguruj przypomnienia osobno.

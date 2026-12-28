@@ -1,3 +1,7 @@
+## 2.2.0
+
+Przeciąganie sekcji, dwie szerokości i edytowalny dolny pasek. Nowe opłaty cykliczne z przypomnieniami na telefonie. Zaktualizuj dodatek i APK.
+
 ## 2.1.0
 
 Osobny edytor ekranu Dom dla każdego telefonu QR. Zmiana kolejności, widoczności i własne okienka oraz powrót do wspólnego układu. Aktualizuj także APK.

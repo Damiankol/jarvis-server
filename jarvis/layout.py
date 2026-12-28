@@ -11,7 +11,9 @@ POINTS=120
 samples={}
 lock=threading.Lock()
 
+NAV=['home','bills','calendar','reports','settings']
 def setup(db):
+    db.execute('create table if not exists phone_nav(id integer primary key,nav text)')
     db.execute('create table if not exists home_layout(id integer primary key,blocks text,rev integer)')
 
 def load(db,scope=1):
@@ -23,7 +25,8 @@ def load(db,scope=1):
     blocks,rev=(json.loads(row[0]),row[1]) if row else ([],0)
     have={b['id'] for b in blocks}
     # Okienka dodane w nowszej wersji pojawią się na końcu swojej kolumny.
-    return dict(rev=rev,blocks=blocks+[dict(id=k,kind='builtin',column=c,hidden=False) for k,c in BUILTIN.items() if k not in have])
+    nav=db.execute('select nav from phone_nav where id=?',(scope,)).fetchone()
+    return dict(nav=json.loads(nav[0]) if nav else NAV,rev=rev,blocks=blocks+[dict(id=k,kind='builtin',column=c,hidden=False) for k,c in BUILTIN.items() if k not in have])
 
 def number(v):
     if v is None:return None
@@ -63,9 +66,15 @@ def save(db,f,scope=1):
         if key not in BUILTIN:
             if not re.fullmatch('p[a-z0-9]{4,20}',key):raise ValueError()
             out.update(panel(b))
+        if scope!=1 and b.get('half') is True:out['half']=True
         clean.append(out)
     if f['rev']!=load(db,scope)['rev']:return dict(error='Układ zmienił się w innym oknie. Zamknij edycję i otwórz ją ponownie.')
     reset=scope!=1 and f.get('inherit') is True
+    if scope!=1:
+        nav=f.get('nav',NAV)
+        if not isinstance(nav,list) or not 2<=len(nav)<=5 or any(k not in NAV+['shop','note'] for k in nav) or len(set(nav))!=len(nav) or not {'home','settings'}<=set(nav):raise ValueError()
+        db.execute('delete from phone_nav where id=?',(scope,))
+        if not reset:db.execute('insert into phone_nav values(?,?)',(scope,json.dumps(nav)))
     revision=int(str(f['rev']).split('/')[0])+1
     db.execute('insert or replace into home_layout values(?,?,?)',(scope,None if reset else json.dumps(clean,ensure_ascii=False),revision))
     return load(db,scope)

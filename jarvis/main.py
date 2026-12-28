@@ -136,7 +136,20 @@ def app(e,start):
     if not valid_owner:
      valid_owner=any(r['owner']==f['owner'] for r in catalog.run(db,{'op':'catalog'})['rows'])
     if not 0<len(title)<=90 or not valid_owner or type(cents)!=int or not 0<=cents<=999999999:raise ValueError()
+    repeat=f.get('repeat',0)
+    if type(repeat)!=int or repeat not in (0,1,3,6,12):raise ValueError()
+    if repeat and not db.execute('select 1 from requests where uid=?',(uid,)).fetchone():
+     if not cents or f.get('birthday'):raise ValueError()
+     if finance.month(datetime.date.fromisoformat(day))<finance.month(now):return send(dict(error='Wybierz pierwszy termin w bieżącym lub przyszłym miesiącu.'))
+     if any(n.casefold()==title.casefold() for n, in db.execute('select title from plans where active=1')):return send(dict(error='Taki cykl już istnieje. Sprawdź Harmonogramy w Opłatach.'))
+     if db.execute("select 1 from items where title=? collate nocase and substr(day,1,7)=? and cents>0",(title,day[:7])).fetchone():return send(dict(error='W tym miesiącu istnieje już taka opłata. Wybierz kolejny miesiąc.'))
+     if f.get('notify') and not paired:return send(dict(error='Przypomnienia telefonu wymagają parowania QR.'))
     if db.execute('insert or ignore into requests values(?)',(uid,)).rowcount:
+     if repeat:
+      finance.change(db,dict(op='plan',anchor=day,title=title,owner=f['owner'],step=repeat,cents=cents),now)
+      if f.get('notify'):
+       for kind,days in [('bill',[0,1,3]),('late',[1])]:
+        reminders.manage(db,dict(op='rule',kind=kind,days=days,clock='08:00',targets=[-scope],title=title))
      cur=db.execute('insert into items(title,day,cents,owner) values(?,?,?,?)',(title,day,cents,f['owner']))
      if f.get('photo'):db.execute('insert into documents values(?,?)',(cur.lastrowid,documents.clean(f['photo'])))
      if f.get('birthday'):

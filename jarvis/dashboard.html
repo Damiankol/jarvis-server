@@ -5,7 +5,7 @@
 <body data-view="home"><header id="top"><strong>JARVIS</strong><small id="sync">Łączenie…</small><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
 <h1 id="tabTitle"></h1><section id="more"><button id="openFamily" onclick="familyOpen()">Domownicy</button><button onclick="openDirectory()">Wszystkie encje HA</button><button id="switchStyle" onclick="nextStyle()">Styl</button><button hidden id="layoutEdit" onclick="designer.open()">Układ ekranu Dom</button><button hidden id="tileEdit" onclick="editTiles()">Encje w Stanie domu i fotowoltaice</button>
 <button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button>
-<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><div id="toneRow"><span>Motyw</span><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div></div><small>JARVIS Home · 2.1.0</small></section>
+<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><div id="toneRow"><span>Motyw</span><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div></div><small>JARVIS Home · 2.2.0</small></section>
 <p id="err" role="alert"></p>
 <div id="overview"><div id="sky"><svg id="orb" aria-hidden="true" viewBox="-56 -56 112 112" fill="none" stroke="currentColor"><circle r="49" opacity=".22" stroke-dasharray="1 3.05" stroke-width="4"/><circle r="41" opacity=".3"/><circle r="41" stroke-width="2" stroke-linecap="round" stroke-dasharray="50 12 4 25 86 82"/><circle r="32" opacity=".35"/><circle r="25" stroke-dasharray="67 12" stroke-width="1.3"/><circle r="16" stroke="none" fill="currentColor" opacity=".11"/><circle r="7" stroke-width="2"/><circle r="3" fill="currentColor"/><circle cx="-24" cy="-33" r="3" fill="currentColor"/></svg><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div><button hidden id="customize" onclick="designer.open()">Dostosuj</button></div>
 <div id="personalBar" hidden><button onclick="voiceTap()" id="talkBtn">Mów</button><button onclick="familyOpen('note')">Pamięć</button><button onclick="familyOpen('shop')">Zakupy</button></div><div hidden id="replyBox" role="status"></div><div id="stats">
@@ -53,7 +53,7 @@
 <form class="line" id="chat"><svg class="sound" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 11v2 M7 7v10 M12 3v18 M17 8v8 M22 11v2"/></svg><input id="question" placeholder="Zapytaj Jarvisa…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
 <p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP oraz dane gminy, jeśli wybrano rejon</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
 </section><section id="past"><details id="history"><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
-<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><div id="matchArea" hidden><label>Powiąż z opłatą<select id="matchChoice"></select></label><p id="matchInfo" role="status"></p></div><div id="docOpts" hidden><label><input id="attach" type=checkbox style="width:auto"> Zapisz dokument przy wpisie w bazie HA</label><small>Dokument będą mogli otworzyć domownicy z dostępem przez panel i sparowane telefony.</small><p id="docHint"></p></div><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
+<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><div id="recurring"><label>Powtarzaj<select id="repeatBill"><option value="0">Jednorazowo</option><option value="1">Co miesiąc</option><option value="3">Co kwartał</option><option value="6">Co pół roku</option><option value="12">Co rok</option></select></label><div id="cycleHelp" hidden><small>Termin to pierwsza płatność. Kolejne powstaną automatycznie. Jeśli zabraknie tego dnia, użyjemy końca miesiąca.</small><label id="cycleAlert"><input type="checkbox" style="width:auto" id="notifyBill" checked> Przypominaj na tym telefonie od 8:00, 3 i 1 dzień przed terminem, w dniu płatności i codziennie po terminie do opłacenia.</label><small id="cycleHA">Przypomnienia ustawisz w Ustawienia → Przypomnienia.</small></div></div><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><label><input id="birthday" type="checkbox" style="width:auto" onchange="$('amount').disabled=this.checked;if(this.checked)$('amount').value=''"> Urodziny co roku</label><div id="matchArea" hidden><label>Powiąż z opłatą<select id="matchChoice"></select></label><p id="matchInfo" role="status"></p></div><div id="docOpts" hidden><label><input id="attach" type=checkbox style="width:auto"> Zapisz dokument przy wpisie w bazie HA</label><small>Dokument będą mogli otworzyć domownicy z dostępem przez panel i sparowane telefony.</small><p id="docHint"></p></div><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
 <script>
 const $=id=>document.getElementById(id),pln=c=>(c/100).toLocaleString('pl-PL',{style:'currency',currency:'PLN'}),native=window.JarvisSync
 async function toggleScreen(){
@@ -140,13 +140,23 @@ async function refresh(obj={op:'list'}){
  }catch(e){if(turn==seq){$('err').textContent='Brak potwierdzenia. '+e.message;$('sync').className='';$('sync').textContent='Dane mogą być nieaktualne'}return false}
  finally{if(turn==seq)saving=false}
 }
-function openAdd(){matchTurn++;$('titleText').dataset.wasMatched='';draft={};options=[];$('matchArea').hidden=true;$('titleText').readOnly=false;$('owner').disabled=false;$('submitBtn').textContent='Zapisz';$('submitBtn').disabled=false;$('docOpts').hidden=true;$('entry').querySelector('h2').textContent='Nowy wpis';$('birthday').parentElement.hidden=false;$('amount').disabled=false;$('amount').required=false;$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
+function recurrence(){
+ const active=$('repeatBill').value!=='0'
+ $('cycleHelp').hidden=!active;$('cycleAlert').hidden=!native?.billAlerts;$('cycleHA').hidden=!!native?.billAlerts
+ $('birthday').disabled=active;$('repeatBill').disabled=$('birthday').checked
+ if($('docOpts').hidden)$('amount').required=active
+}
+$('repeatBill').onchange=recurrence
+$('birthday').addEventListener('change',recurrence)
+function openAdd(){matchTurn++;$('titleText').dataset.wasMatched='';draft={};options=[];$('matchArea').hidden=true;$('titleText').readOnly=false;$('owner').disabled=false;$('submitBtn').textContent='Zapisz';$('submitBtn').disabled=false;$('docOpts').hidden=true;$('entry').querySelector('h2').textContent='Nowy wpis';$('birthday').parentElement.hidden=false;$('amount').disabled=false;$('amount').required=false;$('entry').reset();$('recurring').hidden=false;recurrence();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
 $('entry').onsubmit=async e=>{e.preventDefault();$('submitBtn').disabled=true
  if(!$('matchArea').hidden&&$('matchChoice').value==='-2'){ $('submitBtn').disabled=true;return }
  const sentUid=uid
  const invoice=!$('docOpts').hidden&&Number($('amount').value)>0
  const target=invoice&&!$('matchArea').hidden?options[Number($('matchChoice').value)]:null
- const saved=await refresh({op:invoice?'invoice':'add',target,number:draft.number,seller:draft.seller,fingerprint:draft.fingerprint,uid,photo:!$('docOpts').hidden&&$('attach').checked?scanData:undefined,birthday:$('birthday').checked,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value})
+ const repeat=invoice?0:Number($('repeatBill').value),notify=!!(repeat&&native?.billAlerts&&$('notifyBill').checked)
+ const saved=await refresh({repeat,notify,op:invoice?'invoice':'add',target,number:draft.number,seller:draft.seller,fingerprint:draft.fingerprint,uid,photo:!$('docOpts').hidden&&$('attach').checked?scanData:undefined,birthday:$('birthday').checked,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value})
+ if(saved&&notify)native.billAlerts()
  if(sentUid!==uid)return
  if(saved){
  if(!$('docOpts').hidden){if(chosen){chosen.disabled=true;chosen.textContent='Zapisano'}$('scanStatus').textContent='Wpis zapisany. Możesz wybrać następną propozycję lub zamknąć skaner.'}
@@ -507,7 +517,7 @@ $('extract').onclick=async()=>{
  finally{if(turn===scanSeq)$('extract').disabled=false}
 }
 function draftDoc(r,btn){
- chosen=btn;openAdd();draft=r;$('docOpts').hidden=false
+ chosen=btn;openAdd();draft=r;$('docOpts').hidden=false;$('recurring').hidden=true
  $('entry').querySelector('h2').textContent='Potwierdź wpis'
  $('titleText').value=r.title||'';$('day').value=r.day||''
  $('amount').value=r.cents?(r.cents/100).toFixed(2):''
@@ -791,11 +801,16 @@ function go(v){
  if(v==='calendar')calendarDraw()
  window.scrollTo(0,0)
 }
-for(const [id,title,path] of tabs){
- const b=action('',()=>go(id));b.dataset.page=id
+const mobileTabs=[...tabs,['shop','Zakupy','M3 4H5L8 16H19L21 8H6 M9 20H11 M17 20H19'],['note','Pamięć','M5 3H19V21H5Z M9 9H15 M9 14H14']]
+function renderDock(nav=tabs.map(x=>x[0])){
+ $('dock').replaceChildren()
+ if(native){document.body.classList.add('mobileGrid');$('dock').style.gridTemplateColumns='repeat('+nav.length+',1fr)'}
+ for(const [id,title,path] of nav.map(n=>mobileTabs.find(x=>x[0]===n)).filter(Boolean)){
+ const b=action('',()=>['shop','note'].includes(id)?familyOpen(id):go(id));b.dataset.page=id;b.setAttribute('aria-current',view===id?'page':'false')
  b.innerHTML='<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
  b.append(title);$('dock').append(b)
-}
+ }}
+renderDock()
 function piece(tag,str){const el=document.createElement(tag);el.textContent=str;return el}
 async function loadTiles(force=false){
  const turn=++tilesTurn
@@ -1031,7 +1046,7 @@ function applyLayout(l){
  if(!l)return
  const key=JSON.stringify(l)
  if(key===boardKey)return
- board=l;boardKey=key;placeBlocks();renderPanels()
+ board=l;boardKey=key;if(native)renderDock(l.nav);placeBlocks();renderPanels()
 }
 function placeBlocks(){
  // Poza ekranem Dom lista opłat musi zostać w prawej kolumnie, bo korzysta z niej widok Opłaty.
@@ -1042,7 +1057,7 @@ function placeBlocks(){
   let node=b.kind==='panel'?document.getElementById('panel_'+b.id):$(blockNodes[b.id])
   if(!node){node=div('panel');node.id='panel_'+b.id}
   if(b.kind==='panel')keep.add(node)
-  node.classList.toggle('off',b.hidden)
+  node.classList.toggle('off',b.hidden);node.classList.toggle('half',!!b.half)
   $(b.column==='left'?'overview':'side').append(node)
  }
  for(const n of document.querySelectorAll('.panel[id^=panel_]'))if(!keep.has(n))n.remove()
@@ -1148,7 +1163,7 @@ const designer=(()=>{
    if(native){
     d.blocks=[...d.blocks.filter(b=>b.column==='left'),...d.blocks.filter(b=>b.column==='right')].map(b=>({...b,column:'left'}))
    }
-   choices=d.choices;work={rev:d.rev,blocks:structuredClone(d.blocks)};current=null;saved=JSON.stringify(work);warned=false;say('');$('designerSave').disabled=false;list()
+   choices=d.choices;work={rev:d.rev,blocks:structuredClone(d.blocks),nav:d.nav||tabs.map(x=>x[0])};current=null;saved=JSON.stringify(work);warned=false;say('');$('designerSave').disabled=false;list()
   }catch(e){say(e.message)}
  }
  function shift(b,step){
@@ -1156,6 +1171,58 @@ const designer=(()=>{
   if(!other)return
   const i=work.blocks.indexOf(b),j=work.blocks.indexOf(other);[work.blocks[i],work.blocks[j]]=[other,b];list(b.id,step)
  }
+ function grip(name,row,items,move){
+ const g=btn('⠿',name,()=>{});g.className='grip'
+ g.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  e.preventDefault();g.setPointerCapture(e.pointerId)
+  const parent=row.parentElement,rows=[...parent.children].filter(x=>x.classList.contains('dRow')&&(!row.classList.contains('navRow')||x.querySelector('.grip'))&&x.classList.contains('navRow')===row.classList.contains('navRow'))
+  const from=rows.indexOf(row),source=items()[from],y=e.clientY
+  let at=from,last=y,job
+  row.classList.add('moving')
+  function track(){
+   const scrollBox=$('designerBody'),r=scrollBox.getBoundingClientRect()
+   scrollBox.scrollTop+=last<r.top+38?-7:last>r.bottom-38?7:0
+   let near=Infinity
+   rows.forEach((el,i)=>{const a=el.getBoundingClientRect(),dist=Math.abs(last-a.top-a.height/2);if(dist<near){near=dist;at=i}})
+   rows.forEach((el,i)=>{el.classList.toggle('beforeDrop',i===at&&i<from);el.classList.toggle('afterDrop',i===at&&i>from)})
+   job=requestAnimationFrame(track)
+  }
+  g.onpointermove=ev=>{last=ev.clientY}
+  function finish(ev){
+   cancelAnimationFrame(job);g.onlostpointercapture=g.onpointerup=g.onpointercancel=g.onpointermove=null
+   rows.forEach(el=>el.classList.remove('moving','beforeDrop','afterDrop'))
+   if(ev.type==='pointerup'&&Math.abs(ev.clientY-y)>5&&at!==from)move(source,at)
+  }
+  g.onpointerup=g.onpointercancel=g.onlostpointercapture=finish;track()
+ }
+ return g
+}
+function navEdit(body){
+ const group=document.createElement('details');group.id='navEdit'
+ group.append(piece('summary','Dolny pasek · '+work.nav.length+' / 5'),piece('small','Dom i Ustawienia pozostają dostępne. Ukryj zakładkę, żeby dodać skrót.'))
+ body.append(group)
+ function draw(){
+  group.querySelector('summary').textContent='Dolny pasek · '+work.nav.length+' / 5'
+  group.querySelectorAll('.navRow').forEach(n=>n.remove())
+  const move=(id,to)=>{work.nav.splice(work.nav.indexOf(id),1);work.nav.splice(to,0,id);draw()}
+  const names=Object.fromEntries(mobileTabs.map(([k,v])=>[k,v]))
+  for(const id of [...work.nav,...Object.keys(names).filter(k=>!work.nav.includes(k))]){
+   const i=work.nav.indexOf(id),name=names[id],row=div('dRow navRow',piece('span',name))
+   if(i>=0){
+    row.prepend(grip('Przenieś '+name,row,()=>work.nav,move))
+    const up=btn('↑','Wyżej '+name,()=>move(id,i-1)),down=btn('↓','Niżej '+name,()=>move(id,i+1))
+    up.disabled=i===0;down.disabled=i===work.nav.length-1;row.append(up,down)
+    if(!['home','settings'].includes(id))row.append(btn('Ukryj','Ukryj zakładkę '+name,()=>{work.nav.splice(i,1);draw()}))
+   }else{
+    const add=btn('Dodaj','Dodaj zakładkę '+name,()=>{work.nav.push(id);draw()});add.disabled=work.nav.length>=5;row.append(add)
+   }
+   group.append(row)
+  }
+ }
+ draw()
+}
+
  function list(focus,step){
   current=null;$('designerTitle').textContent=native?'Mój ekran Dom':'Układ ekranu Dom';$('designerBack').hidden=true;$('designerSave').textContent='Zapisz układ'
   const body=$('designerBody');body.replaceChildren()
@@ -1163,7 +1230,7 @@ const designer=(()=>{
    body.classList.add('oneColumn')
    const add=btn('＋ Dodaj okienko','Dodaj okienko',()=>body.querySelector('.dPresets').scrollIntoView({block:'center'}))
    add.className='quickPanel'
-   body.append(piece('small','Układ tylko dla tego telefonu. Zmieniaj kolejność strzałkami.'),add)
+   body.append(piece('small','Układ tylko dla tego telefonu. Przeciągaj za uchwyt ⠿ lub użyj strzałek.'),add)
   }
   for(const [col,name] of (native?[['left','Kolejność sekcji']]:[['left','Lewa kolumna'],['right','Prawa kolumna']])){
    body.append(piece('h3',name));const items=work.blocks.filter(b=>b.column===col)
@@ -1175,12 +1242,17 @@ const designer=(()=>{
     const row=div('dRow'+(b.hidden?' dim':''),div('dName',piece('span',title),piece('small',(b.hidden?'Ukryte · ':'')+(b.kind==='panel'?templates[b.template][0]+', encje: '+b.items.length:'Wbudowane'))),up,down,
      btn(col==='left'?'→':'←','Przenieś do drugiej kolumny: '+title,()=>{b.column=col==='left'?'right':'left';list(b.id)}),
      btn(b.hidden?'Pokaż':'Ukryj',(b.hidden?'Pokaż: ':'Ukryj: ')+title,()=>{b.hidden=!b.hidden;list(b.id)}))
-    if(native)row.children[3].remove()
+    if(native){
+     row.children[3].remove()
+     row.prepend(grip('Przenieś '+title,row,()=>items,(a,c)=>{work.blocks.splice(work.blocks.indexOf(a),1);work.blocks.splice(c,0,a);list()}))
+     row.append(btn(b.half?'½ szerokości':'Pełna szerokość','Rozmiar: '+title,()=>{b.half=!b.half;list(b.id)}))
+    }
     if(b.kind==='panel')row.append(btn('Edytuj','Edytuj: '+title,()=>edit(b)))
     row.dataset.block=b.id;body.append(row)
     if(focus===b.id)requestAnimationFrame(()=>{const f=step===-1&&!up.disabled?up:step===1&&!down.disabled?down:row.querySelector('button:not(:disabled)');f.focus()})
    })
   }
+  if(native)navEdit(body)
   body.append(piece('h3','Dodaj okienko'))
   const grid=div('dPresets')
   for(const [title,template,test,limit=6] of presets){
@@ -1194,7 +1266,7 @@ const designer=(()=>{
   }
   body.append(grid)
   const reset=btn('Przywróć domyślny układ','Przywróć domyślny układ',()=>{
-   if(reset.dataset.sure){work.blocks=Object.entries({stats:'left',house:'left',town:'left',production:'right',bills:'right',events:'right'}).map(([id,column])=>({id,kind:'builtin',column:native?'left':column,hidden:false}));say('Domyślny układ czeka na zapisanie.');list();return}
+   if(reset.dataset.sure){work.nav=tabs.map(x=>x[0]);work.blocks=Object.entries({stats:'left',house:'left',town:'left',production:'right',bills:'right',events:'right'}).map(([id,column])=>({id,kind:'builtin',column:native?'left':column,hidden:false}));say('Domyślny układ czeka na zapisanie.');list();return}
    reset.dataset.sure=1;reset.textContent='Usunąć własne okienka? Kliknij ponownie'
   })
   reset.className='quiet';body.append(reset)
@@ -1874,4 +1946,26 @@ setInterval(()=>{if(native&&!document.hidden&&$('familyDialog').open&&!familyBus
 #designerBody.oneColumn .dRow button[aria-label^="Przesuń"]{font-size:19px}
 #designerBody.oneColumn .dRow button[aria-label^="Pokaż"]{color:var(--aqua);font-weight:600}
 #phoneEdit{-webkit-tap-highlight-color:transparent}
+</style>
+<style>
+#designerBody .grip{touch-action:none;user-select:none;cursor:grab;font-size:23px;background:var(--soft);border:0;color:var(--aqua);padding:4px}
+#designerBody .moving{background:var(--hot);outline:1px solid var(--aqua)}
+#designerBody .beforeDrop{box-shadow:inset 0 3px var(--aqua)}
+#designerBody .afterDrop{box-shadow:inset 0 -3px var(--aqua)}
+#navEdit{padding:10px 0;border-block:1px solid var(--edge);margin:18px 0}
+#navEdit summary{padding:12px 0;font-weight:600;cursor:pointer}
+#navEdit .navRow>span{flex:1}
+#cycleHelp{padding:12px;background:var(--soft);border-radius:12px;font-size:14px;line-height:1.45}
+#cycleHelp label{font-size:14px;line-height:1.45}
+body.mobileGrid[data-view=home] :is(#overview,#side){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-content:start}
+body.mobileGrid[data-view=home] :is(#overview,#side)>*{grid-column:1/-1;min-width:0}
+body.mobileGrid[data-view=home] :is(#overview,#side)>.half{grid-column:span 1;min-width:0;overflow-wrap:anywhere;container-type:inline-size}
+body.mobileGrid #stats.half{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}
+body.mobileGrid #stats.half>div{grid-column:1!important;flex-wrap:wrap}
+body.mobileGrid #stats.half b{font-size:18px}
+body.mobileGrid .half :is(.item,footer,#tileGrid article,.ends,.t-list>div){flex-wrap:wrap;gap:6px;min-width:0}
+body.mobileGrid .half :is(.item,.line,.dials,.tiles,.body,#tileGrid){grid-template-columns:minmax(0,1fr)}
+body.mobileGrid .half :is(.item>*,.body>*,button,svg){max-width:100%;min-width:0}
+body.mobileGrid .half #tileGrid article small:first-child{flex-basis:100%;white-space:normal}
+body.mobileGrid #dock{display:grid}
 </style>
