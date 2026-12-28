@@ -1,3 +1,7 @@
+# 1.0.0
+
+Dashboard na komputer i telefon, wspólne opłaty i wydarzenia, API /sync, pytania do Gemini oraz odczyt MCP. Baza z 0.9.2 pozostaje w miejscu.
+
 # 0.9.2
 
 Pierwszy pakiet repozytorium. Neutralne nazwy użytkowników, panel Ingress, SQLite i opcjonalne API głosowe REST.

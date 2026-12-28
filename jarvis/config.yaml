@@ -1,5 +1,5 @@
 name: JARVIS Server
-version: "0.9.2"
+version: "1.0.0"
 description: Kalendarz i opłaty rodziny, serwer głosowy JARVIS Home
 slug: jarvis
 arch: [amd64, aarch64]
@@ -12,6 +12,8 @@ panel_icon: mdi:home-assistant
 ports:
   8099/tcp: null
 options:
+  mcp_token: ""
+  mcp_url: "http://homeassistant:8123/api/mcp/assist"
   phone_token: ""
   gemini_key: ""
   model: gemini-3.6-flash
@@ -19,6 +21,8 @@ options:
   temperature: sensor.temperatura_salon
   allow_light: false
 schema:
+  mcp_token: password
+  mcp_url: str
   phone_token: password
   gemini_key: password
   model: str

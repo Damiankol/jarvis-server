@@ -1,0 +1,67 @@
+<!doctype html><html lang="pl"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>JARVIS • Dom</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e5f4ff;background:radial-gradient(ellipse at 50% 20%,#103650,transparent 58%),#040e19;font:15px system-ui;min-height:100vh;padding:clamp(12px,2.4vw,48px)}header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #214661}strong{font-size:23px;letter-spacing:5px;color:#90f5ff}button,input,select{font:inherit;border:1px solid #23506a;color:#c1efff;background:#112c40;border-radius:10px;padding:12px;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#47dafa}button:disabled{opacity:.55}.primary{background:#60e5fb;color:#012338}small,label{display:block;color:#9ebbd1;font-size:13px;font-weight:400;line-height:1.55}main{display:grid;grid-template-columns:1fr .95fr 1fr;gap:18px;margin:22px 0}article,section,dialog{min-width:0;border:1px solid #1e455d;border-radius:18px;background:#091b2bde;color:inherit;padding:clamp(16px,1.7vw,32px)}h2{font-size:19px;margin:0 0 18px}h1{font-size:clamp(25px,2vw,40px);margin:5px 0 16px;letter-spacing:-1px}i{font-style:normal;color:#63e7f9;font-size:12px;letter-spacing:2px}.item{padding:15px 0;border-top:1px solid #1d384b;display:flex;gap:12px;align-items:center}.item b{flex:1;overflow-wrap:anywhere}.item button{font-size:12px;padding:10px}.late{color:#ffb38d}#center{text-align:center;background:radial-gradient(circle at center,#0f4264,transparent 72%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}svg{width:min(80%,275px);filter:drop-shadow(0 0 9px #0bd7ffa0)}circle{transform-origin:center;animation:rotate 34s linear infinite}circle:nth-child(2){animation-direction:reverse;animation-duration:18s}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){circle{animation:none}}#center h2{margin:0}.line{justify-content:flex-start}.line input{flex:1}#output{white-space:pre-wrap;max-height:300px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}dialog{width:min(94%,440px);background:#0b1c2a}dialog::backdrop{background:#020a14ce}dialog input,select{width:100%;margin:4px 0 14px}details{margin-top:20px}summary{cursor:pointer;color:#88d5ed;padding:8px}#err{color:#ffb38d}#bills,#agenda{max-height:55vh;overflow:auto}footer{margin-top:12px}@media(max-width:870px){main{grid-template-columns:1fr 1fr}#center{grid-area:1/1/2/3}svg{width:130px}}@media(max-width:600px){main{display:flex;flex-direction:column;gap:12px}#center{order:-1}header{gap:9px;padding-bottom:10px}strong{font-size:18px}.line input{flex-basis:100%}button{font-size:14px}#center{display:grid;grid-template-columns:100px auto;text-align:left}svg{grid-row:1/5;width:100px}#center button{justify-self:start}}
+</style>
+<header><strong>◈ JARVIS <i>1.0</i></strong><small id="sync">Łączenie…</small><div class="line"><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button><button class="primary" onclick="openAdd()">＋ Dodaj</button></div></header>
+<p id="err" role="alert"></p>
+<main><article><i>FINANSE</i><h1 id="total">—</h1><h2>Otwarte opłaty</h2><div id="bills"></div></article>
+<article id="center"><svg viewBox="-110 -110 220 220" fill="none" stroke="#52e9ff"><circle r="103" stroke-width="5" stroke-dasharray="1 4"/><circle r="91" stroke-width="3" stroke-dasharray="60 6 16 8"/><circle r="78" stroke-width="12" stroke-dasharray="32 9"/><circle r="65" stroke-width="2" stroke-dasharray="4 2"/><path d="M-45 -27H45L0 51Z" stroke-width="4"/><path fill="#acffff" d="M-29 -17H29L0 32Z"/></svg><i>DOM</i><h2 id="today"></h2><small id="count"></small><button onclick="queryHome('status')">Sprawdź stan domu</button></article>
+<article><i>RODZINA</i><h1 id="eventsN">—</h1><h2>Terminy i wydarzenia</h2><div id="agenda"></div></article></main>
+<section><footer><h2>Asystent domowy</h2><small id="settings"></small></footer>
+<form class="line" id="chat"><input id="question" placeholder="Zapytaj Gemini o dom…" maxlength=500 required><button class="primary">Zapytaj</button><button type="button" onclick="queryHome('mcp')">Odczytaj MCP</button></form>
+<p><label><input id="share" type="checkbox"> Dołącz do pytania stan wszystkich urządzeń udostępnionych w MCP</label><small>Do Google trafi treść pytania oraz opcjonalnie stan domu. Sam odczyt MCP pozostaje lokalny.</small></p><div id="output" role="status"></div>
+<details><summary>Zamknięte wpisy</summary><div id="closed"></div></details></section>
+<dialog id="modal"><form id="entry"><h2>Nowy wpis</h2><label>Nazwa<input id="titleText" maxlength=90 required></label><label>Termin<input id="day" type=date required></label><label>Kwota w zł • pusta dla wydarzeń<input id="amount" type=number min=.01 max=9999999.99 step=.01></label><label>Odpowiada<select id="owner"><option>Oboje</option><option>Osoba 1</option><option>Osoba 2</option></select></label><small id="saveErr"></small><footer><button type=button onclick="modal.close()">Anuluj</button><button class="primary" id="submitBtn">Zapisz</button></footer></form></dialog>
+<script>
+const $=id=>document.getElementById(id),pln=c=>(c/100).toLocaleString('pl-PL',{style:'currency',currency:'PLN'}),native=window.JarvisSync
+async function toggleScreen(){
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{$('err').textContent='Pełny ekran jest zablokowany w tym widoku. Na komputerze użyj F11.'}
+}
+if(native||!document.fullscreenEnabled)$('full').hidden=true
+document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Zwiń':'Pełny ekran'}
+let seq=0,uid,callbacks=new Map(),num=0
+window.receive=(n,data)=>{if(callbacks.has(n)){callbacks.get(n)(data);callbacks.delete(n)}}
+async function rpc(obj){
+ const body=JSON.stringify({...obj,key:'__CSRF__'})
+ let data=native?await new Promise(resolve=>{let n=++num;callbacks.set(n,resolve);native.post(n,body);setTimeout(()=>receive(n,{error:'Upłynął czas połączenia'}),40000)}):await fetch('./sync',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(38000)}).then(r=>r.json())
+ if(data.error)throw Error(data.error)
+ return data
+}
+function row(x){
+ let div=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small'),btn=document.createElement('button')
+ div.className='item';b.textContent=x.title;sm.textContent=x.day.split('-').reverse().join('.')+' · '+x.owner+(x.cents?' · '+pln(x.cents):'')
+ if(!x.done&&x.day<localDay())sm.className='late'
+ btn.textContent=x.done?'Przywróć':x.cents?'Opłacono':'Wykonano'
+ btn.onclick=async()=>{btn.disabled=true;await refresh({op:'set',id:x.id,done:1-x.done});btn.disabled=false}
+ b.append(sm);div.append(b,btn);return div
+}
+function localDay(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
+let saving=false
+async function refresh(obj={op:'list'}){
+ if(saving)return false
+ saving=obj.op!='list';let turn=++seq
+ try{
+ let d=await rpc(obj);if(turn!=seq)return false
+ let open=d.items.filter(x=>!x.done),fees=open.filter(x=>x.cents),ev=open.filter(x=>!x.cents)
+ for(let [id,list] of [['bills',fees],['agenda',ev],['closed',d.items.filter(x=>x.done)]])$(id).replaceChildren(...(list.length?list.map(row):['Brak wpisów']))
+ $('total').textContent=pln(fees.reduce((s,x)=>s+x.cents,0));$('eventsN').textContent=ev.length
+ $('today').textContent=new Date().toLocaleDateString('pl-PL',{day:'numeric',month:'long'})
+ $('count').textContent='Na dziś: '+open.filter(x=>x.day==localDay()).length+' · Po terminie: '+open.filter(x=>x.day<localDay()).length
+ $('settings').textContent='Gemini • '+(d.gemini?'klucz zapisany':'brak klucza')+'  /  API telefonu • '+(d.phone?'włączone':'wyłączone')
+ $('sync').textContent='Synchronizacja • '+new Date().toLocaleTimeString('pl-PL');$('err').textContent='';return true
+ }catch(e){if(turn==seq){$('err').textContent='Brak potwierdzenia. '+e.message;$('sync').textContent='Dane mogą być nieaktualne'}return false}
+ finally{if(turn==seq)saving=false}
+}
+function openAdd(){$('entry').reset();uid=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');$('day').value=localDay();$('saveErr').textContent='';$('modal').showModal()}
+$('entry').onsubmit=async e=>{e.preventDefault();$('submitBtn').disabled=true
+ if(await refresh({op:'add',uid,title:$('titleText').value,day:$('day').value,cents:Math.round(Number($('amount').value)*100),owner:$('owner').value}))$('modal').close()
+ else $('saveErr').textContent='Sprawdź połączenie i pola formularza.'
+ $('submitBtn').disabled=false}
+let queryNo=0
+async function queryHome(op){let id=++queryNo;$('output').textContent='Sprawdzam…';let share=op=='ask'&&$('share').checked;if(op=='ask')$('share').checked=false
+ try{let d=await rpc({op,text:op=='ask'?$('question').value:'',share});if(id==queryNo)$('output').textContent=d.answer}
+ catch(e){if(id==queryNo)$('output').textContent=e.message}}
+$('chat').onsubmit=e=>{e.preventDefault();queryHome('ask')}
+refresh();setInterval(()=>{if(!document.hidden&&!saving)refresh()},20000)
+</script></html>
