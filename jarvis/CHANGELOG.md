@@ -1,3 +1,7 @@
+## 1.13.0
+
+Katalog wszystkich domen HA, filtry, odczyt na żądanie, opcjonalny styl Luna. Przed aktualizacją sprawdź listę sparowanych urządzeń. Każdy telefon sparowany kodem QR uzyska odczyt stanów, w tym obecności i lokalizacji. Ukryto zawartość input_text, text i wartości w trybie password. Zakres sterowania bez zmian.
+
 ## 1.12.0
 
 Edytor ekranu Dom. Własne okienka z sześciu szablonów (lista, duże wartości, pomieszczenie, wskaźnik, paski, wykres historii), gotowe zestawy czujników, kolejność i kolumny, ukrywanie wbudowanych sekcji, własne nazwy, progi ostrzeżeń i skale. Duże liczby nie są już skracane do zapisu wykładniczego. Układ w telefonie wymaga APK 1.12.0.

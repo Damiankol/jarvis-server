@@ -122,3 +122,9 @@ W panelu HA wybierz **Dostosuj** na ekranie Dom albo **Ustawienia → Układ ekr
 - **Encja:** rozwiń jej nazwę, aby ustawić własną nazwę, miejsca po przecinku, progi ostrzeżeń oraz skalę wskaźnika i paska. Próg zmienia kolor na ekranie i nie wysyła powiadomienia.
 
 Okienko mieści 12 encji, a wykres 6. Można mieć do 30 okienek razem z wbudowanymi. Układ jest wspólny dla panelu i telefonów sparowanych kodem QR, a zmienia się go tylko w panelu HA. Encje dodane do okienek, na przykład obecność domowników, widzą wszystkie sparowane telefony. Wykres wymaga rejestrowania historii encji w HA. Sterować można nadal tylko lampą wskazaną w konfiguracji.
+
+## 1.13.0
+
+Dom → Wszystkie encje HA pobiera po 50 wyników z API stanów. Filtruj po domenie, nazwie lub ID. Limit 12 dotyczy pojedynczego okienka. Sparowane przez QR telefony widzą również osoby i lokalizatory. Nie umieszczaj sekretów w nazwach ani stanach czujników. Wartości text i input_text są ukryte. Zmiana nie rozszerza dostępu MCP ani możliwości sterowania.
+
+W czacie wpisz „encja sensor.temperatura_salon”, podstawiając właściwe ID. Głosowo powiedz „Odczytaj encję” oraz nazwę. Gemini rozpoznaje nagranie, a dopasowanie i odczyt odbywają się na serwerze domowym. W Ustawieniach przycisk Styl przełącza między wariantem klasycznym a Luną lokalnie na urządzeniu.

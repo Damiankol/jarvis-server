@@ -31,7 +31,7 @@ class Layout(unittest.TestCase):
         self.assertNotIn('person.a',str(r['cards']))
     def test_choices(self):
         ids=lambda op:{x['id'] for x in self.run_(op=op)['choices']}
-        self.assertIn('person.a',ids('layoutEdit'));self.assertNotIn('person.a',ids('tilesList'));self.assertNotIn('input_text.secret',ids('layoutEdit'))
+        self.assertIn('person.a',ids('layoutEdit'));self.assertIn('person.a',ids('tilesList'));self.assertIn('input_text.secret',ids('layoutEdit'))
     def test_series(self):
         now=dt.datetime.now(dt.timezone.utc);p=lambda h,v:dict(state=v,last_changed=(now-dt.timedelta(hours=h)).isoformat())
         data=[[dict(p(5,'1'),entity_id='sensor.a'),p(3,'unavailable'),p(1,'3')]]

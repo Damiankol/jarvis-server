@@ -81,7 +81,7 @@ class Journey(unittest.TestCase):
         if req.url==BASE and req.method=='GET':return route.fulfill(**call())
         if req.url==BASE+'sync' and req.method=='POST':
             f=json.loads(req.post_data);op=f.get('op')
-            if op in 'list tiles tilesList tilesSave add set plan pause match invoice lampSet birthday devices cancel invite revoke rules rule dropRule catalog import preview poll layoutEdit layoutSave panelPreview series'.split():
+            if op in 'list entities entityRead tiles tilesList tilesSave add set plan pause match invoice lampSet birthday devices cancel invite revoke rules rule dropRule catalog import preview poll layoutEdit layoutSave panelPreview series'.split():
                 self.trace.append([op,{k:v for k,v in f.items() if k not in ('key','photo','csv')}])
                 if self.fault==op:
                     self.trace.append(['fail',op]);self.fault='';return route.fulfill(status=503,json={'error':'offline'})
@@ -106,6 +106,17 @@ class Journey(unittest.TestCase):
     def waitop(self,op,fn):
         with self.t.expect_request(lambda r:r.url==BASE+'sync' and json.loads(r.post_data)['op']==op):fn()
         self.t.wait_for_timeout(60)
+    def test_directory(self):
+        t=self.t;t.tap('#allEntities')
+        expect(t.locator('#entityRows article')).to_have_count(2)
+        t.select_option('#entityDomain','light')
+        expect(t.locator('#entityRows article')).to_have_count(1)
+        t.fill('#entityQ','brak')
+        expect(t.locator('#entityCount')).to_contain_text('0 z 0')
+        t.fill('#entityQ','lampa')
+        expect(t.locator('#entityRows')).to_contain_text('light.test')
+        t.tap('#directory footer button:text-is("Zamknij")')
+        self.assertFalse(self.ops('service'))
     def test_nav(self):
         """NAV-01 LAYOUT-01 SCROLL-05 LIFE-01 MODEL-02 | Tap primary views in seeded order at four widths | Active tab, visible destination and no overflow"""
         t=self.t;r=random.Random(19)
@@ -184,6 +195,11 @@ class Journey(unittest.TestCase):
         self.temp='24';home.cache=None;t.tap('#house footer button');expect(t.locator('#inside')).to_contain_text('24')
         self.release();t.wait_for_timeout(200)
         expect(t.locator('#inside')).to_contain_text('24')
+    def test_luna(self):
+        self.tab('settings');self.t.tap('#switchStyle');self.t.reload()
+        expect(self.t.locator('body.luna')).to_be_visible()
+        self.assertTrue(self.t.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+        self.t.tap('#allEntities');expect(self.t.locator('#directory')).to_be_visible()
     def test_theme(self):
         """NAV-06 MODEL-04 FORM-06 | Toggle theme then reload, open reports twice | Theme persists and report details toggle"""
         t=self.t;self.tab('settings');t.tap('[data-tone=linen]');t.reload();expect(t.locator('html')).to_have_attribute('data-tone','linen')
@@ -219,7 +235,7 @@ class Journey(unittest.TestCase):
         self.assertEqual(call('/sync',dict(op='list'))['status'],403)
         self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('x'*43),))
         def post(op):return call('/sync',dict(op=op),'Bearer '+'x'*43,False)['status']
-        self.assertEqual(post('list'),200);self.assertEqual(post('tilesSave'),403)
+        self.assertEqual(post('entities'),200);self.assertEqual(post('list'),200);self.assertEqual(post('tilesSave'),403)
         self.sql('delete from phones');self.assertEqual(post('list'),403)
     def test_lamp_slow(self):
         """HA-02 HA-04 | Hold acknowledgement, refresh sensor state while operation pending | Replacement control cannot send second command"""

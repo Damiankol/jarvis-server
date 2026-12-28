@@ -43,11 +43,11 @@ def app(e,start):
   if not isinstance(f,dict):raise ValueError()
   if not phone and f.get('key')!=key:return send({'error':'Odśwież panel'},'403 Forbidden')
   op=f.get('op')
-  if op in ("tiles","tilesSave","tilesList","lampSet","layoutEdit","layoutSave","panelPreview","series"):
+  if op in ("tiles","tilesSave","tilesList","lampSet","layoutEdit","layoutSave","panelPreview","series","entities","entityRead"):
    if op=='series' and not ingress:
     with db:shown={x['id'] for b in layout.load(db)['blocks'] if b['kind']=='panel' for x in b['items']}
     if not paired or not isinstance(f.get('ids'),list) or not all(isinstance(i,str) and i in shown for i in f['ids']):return send({"error":"Encja nie jest na ekranie Dom"},"403 Forbidden")
-   if not ((ingress and not phone) or (paired and op in ("tiles","lampSet","series"))):return send({"error":"Wymagany panel HA lub parowanie QR"},"403 Forbidden")
+   if not ((ingress and not phone) or (paired and op in ("tiles","lampSet","series","entities","entityRead"))):return send({"error":"Wymagany panel HA lub parowanie QR"},"403 Forbidden")
    return send(home.run(db,f,opts))
   if op in ('scan','photo','forgetPhoto','invoice','match','previewPdf') or f.get('photo'):
    if not (paired or (ingress and not phone)):return send({'error':'Sparuj urządzenie kodem QR.'},'403 Forbidden')

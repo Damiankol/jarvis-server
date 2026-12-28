@@ -54,3 +54,22 @@ class Home(unittest.TestCase):
             self.assertEqual(home.run(self.db,f,opts)['message'],'OK')
     def test_invalid_sensor(self):
         with self.assertRaises(ValueError):home.run(self.db,dict(op='tilesSave',roles={'pv':'person.test'},pins=[]),self.opts)
+    def test_all_domains(self):
+        rows=[dict(entity_id='switch.x'+str(i),state='on') for i in range(120)]
+        rows.extend([dict(entity_id='input_text.code',state='my-secret'),dict(entity_id='vacuum.k',state='docked',attributes={'friendly_name':'Łazienka','private':'my-secret'}),dict(entity_id='future.abc',state='unknown')])
+        with patch.object(home.jarvis,'ha',return_value=rows):
+            cards,_=home.read(self.opts)
+            self.assertEqual(len(cards),123)
+            self.assertNotIn('my-secret',str(cards))
+            self.assertEqual(len(home.directory(cards,dict(offset=100,domain='switch'))['rows']),20)
+            self.assertIn('W stacji',home.lookup(cards,'lazienka'))
+            self.assertIn('Kilka',home.lookup(cards,'switch'))
+            self.assertIn('Brak danych',home.lookup(cards,'future.abc'))
+            self.assertFalse(any(c['controllable'] for c in cards.values()))
+    def test_read_voice(self):
+        import io,json
+        body={'PATH_INFO':'/voice','REQUEST_METHOD':'POST','CONTENT_LENGTH':'8000','wsgi.input':io.BytesIO(bytes(8000))}
+        with patch.object(home.jarvis,'intent',return_value='read:switch.garden'),patch.object(home.jarvis,'ha',return_value=[dict(entity_id='switch.garden',state='on')]) as ha:
+            answer=json.loads(home.jarvis.app(body,lambda *a:None,True)[0])
+            self.assertIn('Włączone',answer['answer'])
+            ha.assert_called_once_with('states')

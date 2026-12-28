@@ -16,7 +16,7 @@ def finite(v):
 def generic(e):
     # Encje spoza automatycznego doboru. Widoczne tylko po świadomym dodaniu do okienka.
     key=e['entity_id'];domain=key.split('.')[0]
-    if domain not in domains:return
+    # Unrecognized HA domains still provide a readable state.
     a=e.get('attributes') or {}
     state=str(e.get('state','unknown'));unit=str(a.get('unit_of_measurement') or '')[:10]
     off=state in ('unavailable','unknown','None','')
@@ -26,7 +26,7 @@ def generic(e):
     elif a.get('device_class')=='timestamp':
         try:value=datetime.datetime.fromisoformat(state.replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Warsaw')).strftime('%d.%m, %H:%M')
         except ValueError:pass
-    return dict(id=key,unit=unit,active=False,controllable=False,label=str(a.get('friendly_name') or key)[:80],kind=domains[domain],value='Brak danych' if off else value,warning=False,rank=200,offline=off,num=num,numeric=num is not None,extra=True)
+    return dict(id=key,unit=unit,active=False,controllable=False,label=str(a.get('friendly_name') or key)[:80],kind=domains.get(domain,domain),value='Brak danych' if off else value,warning=False,rank=200,offline=off,num=num,numeric=num is not None,extra=True)
 
 def project(e,opts):
     key=e['entity_id']
@@ -42,7 +42,7 @@ def project(e,opts):
     if domain=='sensor' and (cls in classes or key==opts['temperature'] or unit in ('°C','°F','W','kW','Wh','kWh','%','ppm','hPa','lx','µg/m³','m³')):
         kind=classes.get(cls,'Pomiar')
         try:v=float(state)
-        except ValueError:off=True;v=0
+        except ValueError:return generic(e)
         value=layout.pretty(v,None)+(' '+unit if unit else '')
         warn=cls=='battery' and v<=15 and not off
         rank={'temperature':12,'humidity':14,'power':15,'energy':19,'carbon_dioxide':20}.get(cls,50)
@@ -81,9 +81,42 @@ def read(opts,force=False):
             for e in states:
                 try:x=project(e,opts) or generic(e)
                 except (KeyError,ValueError,TypeError,AttributeError):continue
+                if x and (x['id'].split('.')[0] in ('input_text','text') or (e.get('attributes') or {}).get('mode')=='password'):
+                    x.update(value='Treść ukryta',num=None,numeric=False)
                 if x:cards[x['id']]=x
             cache=(time.monotonic(),cards,datetime.datetime.now(ZoneInfo('Europe/Warsaw')).strftime('%H:%M:%S'))
         return cache[1:]
+
+def norm(s):
+    import unicodedata
+    plain=unicodedata.normalize('NFKD',s.casefold().replace('ł','l'))
+    return ' '.join(re.findall(r'[^\W_]+',''.join(c for c in plain if not unicodedata.combining(c))))
+
+def directory(cards,f):
+    q=norm(str(f.get('query',''))[:255])
+    group=f.get('domain','')
+    start=f.get('offset',0)
+    if type(start)!=int or start<0:raise ValueError()
+    matches=[]
+    groups=set()
+    for x in cards.values():
+        domain=x['id'].split('.')[0]
+        groups.add(domain)
+        if group and group!=domain:continue
+        if q and not all(t in norm(x['label']+' '+x['id']+' '+x['kind']) for t in q.split()):continue
+        matches.append(x)
+    matches.sort(key=lambda x:(x['label'].casefold(),x['id']))
+    return dict(rows=matches[start:start+50],total=len(matches),count=len(cards),groups=sorted(groups))
+
+def lookup(cards,query):
+    q=norm(query)
+    if not q:return 'Podaj nazwę encji.'
+    found=[x for x in cards.values() if q==norm(x['id'])]
+    if not found:found=[x for x in cards.values() if q==norm(x['label'])]
+    if not found:found=directory(cards,dict(query=query))['rows']
+    if not found:return 'Nie znaleziono encji.'
+    if len(found)>1:return 'Kilka wyników. Doprecyzuj nazwę lub ID. '+', '.join(x['id'] for x in found[:3])
+    return found[0]['label']+' • '+found[0]['value']
 
 def run(db,f,opts):
     if f['op']=='lampSet':
@@ -121,9 +154,11 @@ def run(db,f,opts):
             db.execute('insert or replace into home_tiles values(1,?)',(json.dumps(pins),))
     try:cards,stamp=read(opts,f.get('force') is True)
     except Exception:return dict(error='Nie udało się odczytać encji HA. Sprawdź połączenie z Home Assistant.')
+    if f['op']=='entities':return dict(stamp=stamp,**directory(cards,f))
+    if f['op']=='entityRead':return dict(answer=lookup(cards,str(f.get('query',''))[:255]))
     if f['op']=='panelPreview':return dict(items=layout.resolve(layout.panel(f['block']),cards))
     if f['op']!='tiles':
-        choices=[x for x in cards.values() if f['op']=='layoutEdit' or not x['extra']]
+        choices=list(cards.values())
         return dict(board if f['op']=='layoutEdit' else {},roles=roles,pins=pins,choices=sorted(choices,key=lambda x:x['label'].casefold()))
     picked=[]
     if pins:
