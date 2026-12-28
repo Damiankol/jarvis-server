@@ -1,3 +1,7 @@
+## 1.9.1
+
+Ochrona przed nadpisaniem wpłaty w dwóch sesjach, zachowanie nowego formularza i fokusu listy, blokada lampy podczas operacji oraz poprawa parowania QR przy wolnym łączu. Aktualizuj także aplikację na wszystkich telefonach.
+
 ## 1.9.0
 
 Motywy Obsydian i Świt, odczyty temperatury i fotowoltaiki, historia mocy PV oraz sterowanie skonfigurowanym światłem. Zachowano dolną nawigację.

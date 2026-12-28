@@ -114,7 +114,13 @@ def app(e,start):
     if not db.execute('select 1 from items where id=? and cents=0 and done=0',(f['id'],)).fetchone():raise ValueError()
     if f['active']:db.execute('insert or ignore into birthdays select id,day from items where id=?',(f['id'],))
     else:db.execute('delete from birthdays where item=?',(f['id'],))
-   elif op in ('set','plan','pause'):finance.change(db,f,now)
+   elif op in ('set','plan','pause'):
+    if op=='set':
+     current=db.execute('select day,cents,done,paid,payer from items where id=?',(f['id'],)).fetchone()
+     if not current:raise ValueError()
+     if ('expected' in f and f['expected']!=list(current)) or ('expected' not in f and current[2] and f.get('done') and 'payer' in f):
+      return send(dict(error='Wpis zmienił się na innym urządzeniu. Zamknij formularz i odśwież dane.'))
+    finance.change(db,f,now)
    elif op not in ('list','poll'):raise ValueError()
    reminders.roll(db,now)
    summary=finance.generate(db,now)

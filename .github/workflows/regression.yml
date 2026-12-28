@@ -1,0 +1,37 @@
+name: JARVIS regression
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      TZ: Europe/Warsaw
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install test dependencies
+        run: python -m pip install -r tests/requirements.txt
+      - name: Server contracts
+        run: python -m unittest discover -s jarvis -v
+      - name: Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Isolated dashboard journeys
+        run: python tests/journeys.py
+      - name: Keep synthetic request traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-traces
+          path: journeys.jsonl
+          if-no-files-found: warn
+          retention-days: 7

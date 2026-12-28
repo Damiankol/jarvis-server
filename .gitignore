@@ -4,3 +4,4 @@ options.json
 __pycache__/
 *.apk
 *.aab
+/journeys.jsonl
