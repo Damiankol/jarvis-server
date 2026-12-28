@@ -1,5 +1,5 @@
 name: JARVIS Server
-version: "1.10.0"
+version: "1.11.0"
 description: Kalendarz i opłaty rodziny, serwer głosowy JARVIS Home
 slug: jarvis
 arch: [amd64, aarch64]

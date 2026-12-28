@@ -1,3 +1,7 @@
+## 1.11.0
+
+Prostszy wygląd całego panelu: odczyty domu jako lista, mniej ramek i kolorów, menu u góry na komputerze i asystent przypięty na dole ekranu Dom. Zmiana motywu jest teraz w Ustawieniach. Skanowanie faktur i Nowy cykl znajdziesz w Opłatach. Pola temperatury i fotowoltaiki bez przypisanego czujnika są ukryte. Telefon zobaczy nowy wygląd po instalacji APK 1.11.0.
+
 ## 1.10.0
 
 Terminy odbioru odpadów i ostrzeżenia Gminy Dąbrowa (opolskie) na ekranie Dom i w kalendarzu, przypomnienia o odpadach na telefony. Włącz, wybierając gmina_rejon w konfiguracji dodatku. Przypomnienia działają z obecnym APK, widok gminy w telefonie wymaga APK 1.10.0.

@@ -50,7 +50,7 @@ class Lifecycle(j.Journey):
     def test_storage(self):
         """RECOVER-03 NAV-06 | Simulate storage failure then toggle theme | Session remains usable"""
         t=self.t;t.add_init_script("Storage.prototype.setItem=Storage.prototype.getItem=()=>{throw Error('disabled')}")
-        t.reload();t.tap('[data-tone=linen]');expect(t.locator('html')).to_have_attribute('data-tone','linen');self.tab('calendar')
+        t.reload();self.tab('settings');t.tap('[data-tone=linen]');expect(t.locator('html')).to_have_attribute('data-tone','linen');self.tab('calendar')
         expect(t.locator('#monthGrid')).to_be_visible()
     def test_data_batch(self):
         """DATA-08 | Submit CSV with a valid record followed by an invalid line | No partial inserts"""

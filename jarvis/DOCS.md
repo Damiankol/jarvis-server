@@ -98,9 +98,9 @@ Serwer odczytuje stany przez API Home Assistanta. Nie wymaga Gemini ani MCP. Sta
 
 ## Dom 1.9
 
-W panelu HA wybierz **Ustawienia → Encje na ekranie Dom → Temperatura i fotowoltaika**. Przypisz temperaturę wewnętrzną i zewnętrzną (°C lub °F), aktualną moc produkcji PV (W lub kW) oraz produkcję dzienną (Wh lub kWh). Dla ostatniego pola wybierz licznik resetowany codziennie. Ustawienia są wspólne dla sparowanych urządzeń. Bez wyboru pierwsza temperatura korzysta z konfiguracji temperature. Pozostałe wartości wymagają przypisania. Wykres odczytuje dzisiejszą historię czujnika mocy z HA w strefie Europe/Warsaw, z pamięcią podręczną do trzech minut. Wymaga rejestrowania historii i co najmniej dwóch punktów w różnych minutach. Brak odczytu nie oznacza zerowej produkcji.
+W panelu HA wybierz **Ustawienia → Encje na ekranie Dom → Temperatura i fotowoltaika**. Przypisz temperaturę wewnętrzną i zewnętrzną (°C lub °F), aktualną moc produkcji PV (W lub kW) oraz produkcję dzienną (Wh lub kWh). Dla ostatniego pola wybierz licznik resetowany codziennie. Ustawienia są wspólne dla sparowanych urządzeń. Bez wyboru pierwsza temperatura korzysta z konfiguracji temperature. Pozostałe wartości wymagają przypisania. Temperatura i fotowoltaika bez przypisanego czujnika są ukryte na ekranie Dom. Wykres odczytuje dzisiejszą historię czujnika mocy z HA w strefie Europe/Warsaw, z pamięcią podręczną do trzech minut. Wymaga rejestrowania historii i co najmniej dwóch punktów w różnych minutach. Brak odczytu nie oznacza zerowej produkcji.
 
-Kafelek światła ma przycisk tylko dla lampy skonfigurowanej w lamp, gdy allow_light jest włączone. Wybrany motyw pozostaje na danym urządzeniu. Skrót Ctrl+K lub Cmd+K otwiera pole asystenta. Dolny pasek zachowuje wszystkie pięć zakładek.
+Kafelek światła ma przycisk tylko dla lampy skonfigurowanej w lamp, gdy allow_light jest włączone. Motyw zmienisz w Ustawieniach. Wybór pozostaje na danym urządzeniu. Skrót Ctrl+K lub Cmd+K otwiera pole asystenta. Dolny pasek zachowuje wszystkie pięć zakładek.
 
 ## Gmina Dąbrowa 1.10
 
