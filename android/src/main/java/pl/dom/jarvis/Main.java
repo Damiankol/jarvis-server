@@ -34,10 +34,11 @@ public class Main extends Activity {
   });panel();if(!Voice.url(this).isEmpty())family(true);
  }
  void panel(){
-  ScrollView sc=new ScrollView(this);sc.setFitsSystemWindows(true);sc.setBackgroundColor(surface());
+  ScrollView sc=new ScrollView(this);sc.setBackgroundColor(surface());
   box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(20),dp(28),dp(20),dp(48));sc.addView(box);
-  text("J A R V I S    /    2.4.2",24,accent());
+  text("J A R V I S    /    2.4.3",24,accent());
   status=text(Voice.url(this).isEmpty()?"Tryb lokalny • skonfiguruj serwer":"Zapisano adres • sprawdź połączenie",17,ink());
+  button("Sprawdź aktualizacje",()->PhoneUI.check(this));
   button("Diagnostyka telefonu",()->startActivity(new Intent(this,Diagnostics.class)));
   button("Sparuj telefon • skanuj QR",()->Pairing.scan(this));
   button("Dashboard • synchronizacja",()->{if(Voice.url(this).isEmpty())Toast.makeText(this,"Zapisz adres serwera i token telefonu",1).show();else family(true);});
@@ -59,7 +60,7 @@ public class Main extends Activity {
   button("Zapisz połączenie",()->{try{Voice.save(this,endpoint.getText().toString().trim().replaceAll("/+$",""),token.getText().toString().trim());token.setText("");status.setText("Zapisano. Wybierz Stan domu.");sc.smoothScrollTo(0,0);}catch(Exception e){Toast.makeText(this,"Sprawdź adres HTTPS bez ścieżki i token (min. 32 znaki)",1).show();}});
   button("Odłącz serwer",()->{v.cancel();Alerts.disable(this);Voice.reset(this);panel();});
   text("Dostęp do serwera chroni blokada telefonu. Hasło panelu rodzinnego dotyczy tylko lokalnych wpisów. Ustawienia demo w panelu nie zmieniają połączenia.",14,muted());
-  setContentView(sc);
+  PhoneUI.show(this,sc);
  }
  void enableAlerts(){
   if(Voice.url(this).isEmpty()){status.setText("Najpierw sparuj telefon przez QR.");return;}
@@ -125,7 +126,7 @@ public class Main extends Activity {
   }catch(Exception e){clearPhoto();picked(null);Toast.makeText(this,"Aparat niedostępny. Wybierz zdjęcie z galerii.",1).show();}
  }
  void family(boolean sync){
-  v.cancel();listening=false;web=new WebView(this);web.setBackgroundColor(surface());web.setFitsSystemWindows(true);
+  v.cancel();listening=false;web=new WebView(this);web.setBackgroundColor(surface());
   web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(false);web.getSettings().setBlockNetworkLoads(true);
   web.setWebViewClient(new WebViewClient(){public void onPageFinished(WebView w,String url){if(scanOnLoad&&sync){scanOnLoad=false;w.evaluateJavascript("scanStart()",null);}} public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}});
   web.setWebChromeClient(new WebChromeClient(){
@@ -152,6 +153,7 @@ public class Main extends Activity {
     @JavascriptInterface public void appearance(boolean light){runOnUiThread(()->{
      if(web==view){getSharedPreferences("ui",0).edit().putBoolean("dawn",light).apply();view.setBackgroundColor(surface());}
     });}
+    @JavascriptInterface public void updates(){runOnUiThread(()->{if(web==view)PhoneUI.check(Main.this);});}
     @JavascriptInterface public void diagnostics(){runOnUiThread(()->{if(web==view)startActivity(new Intent(Main.this,Diagnostics.class));});}
     @JavascriptInterface public void panelHome(){runOnUiThread(()->{if(web==view)onBackPressed();});}
     @JavascriptInterface public void releasePhoto(){runOnUiThread(()->{if(web==view&&choose==null)clearPhoto();});}
@@ -168,7 +170,7 @@ public class Main extends Activity {
     }
    },"JarvisSync");
   }
-  setContentView(web);web.loadUrl("file:///android_asset/"+(sync?"dashboard.html":"index.html"));
+  PhoneUI.show(this,web);web.loadUrl("file:///android_asset/"+(sync?"dashboard.html":"index.html"));
  }
  protected void onActivityResult(int request,int result,Intent i){super.onActivityResult(request,result,i);if(request==151){
    Uri uri=result==RESULT_OK&&capture!=null&&capture.length()>0?cameraUri:null;
