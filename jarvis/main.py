@@ -55,6 +55,10 @@ def app(e,start):
    device=db.execute('select id from phones where hash=?',(pairing.digest(header[7:]),)).fetchone()
    if not device:return send(dict(error='Telefon odłączony'),'403 Forbidden')
    scope=-device[0]
+  if op=="wanas":
+   if phone and not paired:return send({"error":"Sparuj urządzenie przez QR."},"403 Forbidden")
+   from wanas import snapshot
+   return send(snapshot(opts))
   personal={'phoneEdit':'layoutEdit','phoneSave':'layoutSave','phonePreview':'panelPreview'}
   if op in personal:
    if not paired:return send(dict(error='Sparuj telefon przez QR.'),'403 Forbidden')

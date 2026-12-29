@@ -1,5 +1,5 @@
 name: JARVIS Server
-version: "2.4.2"
+version: "2.5.0"
 description: Kalendarz i opłaty rodziny, serwer głosowy JARVIS Home
 slug: jarvis
 arch: [amd64, aarch64]
@@ -12,6 +12,10 @@ panel_icon: mdi:home-assistant
 ports:
   8099/tcp: null
 options:
+  wanas_enabled: false
+  wanas_email: ""
+  wanas_password: ""
+  wanas_serial: ""
   mcp_token: ""
   mcp_url: "http://homeassistant:8123/api/mcp/assist"
   phone_token: ""
@@ -22,6 +26,10 @@ options:
   allow_light: false
   gmina_rejon: "brak"
 schema:
+  wanas_enabled: bool
+  wanas_email: str
+  wanas_password: password
+  wanas_serial: str
   mcp_token: password
   mcp_url: str
   phone_token: password

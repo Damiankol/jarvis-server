@@ -5,7 +5,7 @@
 <body data-view="home"><header id="top"><strong>JARVIS</strong><small id="sync">Łączenie…</small><div class="line"><button class="primary" onclick="openAdd()">＋ Dodaj</button><button onclick="go('settings')" aria-label="Menu" id="moreBtn">☰</button></div></header>
 <h1 id="tabTitle"></h1><section id="more"><button id="openFamily" onclick="familyOpen()">Domownicy</button><button onclick="openDirectory()">Wszystkie encje HA</button><button id="switchStyle" onclick="nextStyle()">Styl</button><button hidden id="layoutEdit" onclick="designer.open()">Układ ekranu Dom</button><button hidden id="tileEdit" onclick="editTiles()">Encje w Stanie domu i fotowoltaice</button>
 <button hidden id="rulesBtn" onclick="showRules()">Przypomnienia</button><button hidden id="catalogBtn" onclick="showCatalog()">Opłaty • import</button><button hidden id="telButton" onclick="openPhones()">Telefony • QR</button><button id="full" onclick="toggleScreen()">Pełny ekran</button><button onclick="refresh()">Odśwież</button>
-<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="updateApp" onclick="native.updates()">Sprawdź aktualizacje</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><div id="toneRow"><span>Motyw</span><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div></div><small>JARVIS Home · 2.4.3</small></section>
+<button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="updateApp" onclick="native.updates()">Sprawdź aktualizacje</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><div id="toneRow"><span>Motyw</span><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div></div><small>JARVIS Home · 2.5.0</small></section>
 <p id="err" role="alert"></p>
 <div id="overview"><div id="sky"><svg id="orb" aria-hidden="true" viewBox="-56 -56 112 112" fill="none" stroke="currentColor"><circle r="49" opacity=".22" stroke-dasharray="1 3.05" stroke-width="4"/><circle r="41" opacity=".3"/><circle r="41" stroke-width="2" stroke-linecap="round" stroke-dasharray="50 12 4 25 86 82"/><circle r="32" opacity=".35"/><circle r="25" stroke-dasharray="67 12" stroke-width="1.3"/><circle r="16" stroke="none" fill="currentColor" opacity=".11"/><circle r="7" stroke-width="2"/><circle r="3" fill="currentColor"/><circle cx="-24" cy="-33" r="3" fill="currentColor"/></svg><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div><button hidden id="customize" onclick="designer.open()">Dostosuj</button></div>
 <div id="personalBar" hidden><button onclick="voiceTap()" id="talkBtn"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg><span><strong id="talkLabel">Rozmawiaj z JARVIS</strong><small id="talkHint">Dom · Notatki · Zakupy</small></span></button><label id="loopLine" hidden><input type="checkbox" id="loopTalk" checked>Rozmowa ciągła</label><button onclick="familyOpen('note')">Pamięć</button><button onclick="familyOpen('shop')">Zakupy</button></div><div hidden id="replyBox" role="status"></div><div id="stats">
@@ -13,7 +13,7 @@
 <div id="pvStat"><small>Fotowoltaika</small><b id="pv">—</b><span id="daily">—</span></div>
 <div><small>Otwarte opłaty</small><b id="total">—</b><div id="count"></div></div>
 <div><small>Najbliższy termin</small><b id="nextDate">—</b><span id="nextTitle">—</span></div></div>
-<div id="house"><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><button id="allEntities" onclick="openDirectory()">Wszystkie encje ↗</button><div id="alerts"></div><div id="tileGrid"></div><small id="lampInfo" role="status"></small></div>
+<div id="house"><details id="vent"><summary>Rekuperacja <small>WANAS · tylko odczyt</small></summary><p role="status" id="ventStatus">Wczytuję…</p><div id="ventGrid"></div><button type="button" id="ventRefresh">Odśwież odczyty</button></details><footer><h2>Stan domu</h2><small id="tileTime">Łączenie…</small><button onclick="loadTiles(true)">Odśwież</button></footer><button id="allEntities" onclick="openDirectory()">Wszystkie encje ↗</button><div id="alerts"></div><div id="tileGrid"></div><small id="lampInfo" role="status"></small></div>
 <div id="town" hidden><h2>Gmina</h2><div id="townAlerts" role="status"></div><div id="townNext"></div><small id="townInfo"></small></div>
 
 </div><div class="line" id="billActions"><button onclick="scanStart()">Skanuj fakturę</button><button onclick="plan()">Nowy cykl</button><button onclick="go('reports')">Historia i raporty</button></div>
@@ -2035,3 +2035,50 @@ body.mobileGrid .half :is(.item>*,.body>*,button,svg){max-width:100%;min-width:0
 body.mobileGrid .half #tileGrid article small:first-child{flex-basis:100%;white-space:normal}
 body.mobileGrid #dock{display:grid}
 </style>
+
+<style>
+#vent{order:5;min-width:0;margin:12px 0;padding:14px;border:1px solid #939da344;border-radius:17px}
+#vent summary{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-weight:600;flex-wrap:wrap}
+#vent summary:before{content:'✣';font-size:23px;color:#b78f52}
+#vent summary:after{content:'＋';margin-left:auto}
+#vent[open] summary:after{content:'−'}
+#vent small{font-size:12px;font-weight:400}
+#ventStatus{line-height:1.55;overflow-wrap:anywhere;margin:8px 0}
+#ventGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;margin:12px 0}
+#ventGrid div{background:#89999914;border-radius:12px;padding:12px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}
+#ventGrid strong{font-size:20px;font-variant-numeric:tabular-nums}
+#ventGrid .old{border:1px dashed #bb834c}
+#ventGrid .old small:last-child{color:#bc803c}
+#vent button{min-height:44px}
+</style>
+<script>
+(()=>{
+ const box=$('vent'),grid=$('ventGrid'),status=$('ventStatus'),refresh=$('ventRefresh')
+ const messages={disabled:'Włącz wanas_enabled w konfiguracji dodatku JARVIS w HA i uruchom go ponownie.',config:'Uzupełnij wanas_email i wanas_password w dodatku HA.',starting:'Trwa łączenie z evoNET Cloud…',login:'Sprawdź dane logowania i połączenie z evoNET. Po zmianie uruchom ponownie dodatek.',selection:'Sprawdź dostęp do instalacji i wpisz numer modułu w wanas_serial.',offline:'Moduł nie ma połączenia z chmurą.',profile:'Nie udało się rozpoznać profilu sterownika.',discovery:'Nie udało się pobrać parametrów lub połączyć z MQTT.',empty:'Brak odczytów z obsługiwanymi etykietami. Ponawiam połączenie.',stale:'Brak świeżych pomiarów.'}
+ const fmt=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2})
+ let busy=false,timer
+ function paint(data){
+   const rows=data.rows||[]
+   grid.replaceChildren()
+   status.textContent=messages[data.state]||(data.state==='ok'?'Liczba odczytów w pamięci serwera · '+rows.length:'Zaktualizuj dodatek JARVIS Server do wersji 2.5.')
+   for(const r of rows.sort((a,b)=>a.label.localeCompare(b.label,'pl'))){
+     const card=document.createElement('div')
+     if(r.stale)card.className='old'
+     for(const [tag,text] of [['small',r.label],['strong',fmt.format(r.value)+' '+r.unit],['small',r.source+' · '+(r.stale?'archiwalny · ':'')+new Date(r.at*1000).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})]]){
+       const el=document.createElement(tag);el.textContent=text;card.append(el)
+     }
+     grid.append(card)
+   }
+ }
+ async function load(){
+   if(busy||!box.open||document.hidden||box.getClientRects().length===0)return
+   busy=refresh.disabled=true
+   try{paint(await rpc({op:'wanas'}))}
+   catch(e){grid.replaceChildren();status.textContent='Odczyt niedostępny. '+e.message}
+   finally{busy=refresh.disabled=false}
+ }
+ box.ontoggle=()=>{clearInterval(timer);if(box.open){load();timer=setInterval(load,30000)}}
+ refresh.onclick=load
+ document.addEventListener('visibilitychange',load)
+})()
+</script>

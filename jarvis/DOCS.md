@@ -165,3 +165,25 @@ W Zakupach podaj dowolny sklep lub zostaw pole puste. Filtr „Bez sklepu” obe
 Lista „Do kupienia” obejmuje aktywne produkty i braki ze wszystkich sklepów. Gdy nie ma produktu, wybierz „Nie było”. Drugi domownik zobaczy brak i może go kupić gdzie indziej. Zaznaczenie pola oznacza zakup. „Wstrzymaj” wyłącza potrzebę bez usuwania. Wejdź w „Wstrzymane” i kliknij „Przywróć”, by znów była aktywna. Otwarta lista odświeża się co 10 sekund przy połączeniu z serwerem. Przy sprzecznych zmianach aplikacja pokazuje aktualny stan. Zaktualizuj oba telefony.
 
 Polecenia „Nie było masła i mleka”, „Czego zabrakło?”, „Co jeszcze trzeba kupić?”, „Kupiłem masło i mleko”. Przy jednakowych produktach w różnych sklepach podaj sklep z listy.
+
+## 2.5.0 · Rekuperacja WANAS Cloud (eksperymentalna)
+
+Zrób kopię dodatku i zaktualizuj JARVIS Server. W konfiguracji włącz
+`wanas_enabled`, wpisz `wanas_email` i `wanas_password` do evoNET Cloud.
+Pole `wanas_serial` zostaw puste dla jednej instalacji. Przy kilku wpisz
+numer seryjny modułu internetowego jako tekst. Zapisz i zrestartuj dodatek.
+Nie publikuj danych logowania ani kopii opcji. Użyj spersonalizowanego dostępu
+QR w aplikacji 2.5.0. Wszystkie sparowane telefony mają dostęp do odczytów.
+
+Dom → Stan domu → Rekuperacja. Odkrywanie profilu i odczyty trwają w tle.
+Odświeżanie panelu pobiera pamięć serwera, bez ponownego logowania. Po 150 s
+bez odczytu parametr jest archiwalny. Sesja odnawia się co 45 min.
+W razie błędu logowania, wyboru instalacji lub profilu sprawdź opcje
+i ponownie uruchom dodatek. Wyłączenie integracji wymaga restartu.
+Brak dodatkowych portów i lokalnego brokera MQTT.
+
+Nieoficjalny klient econet-api-client 1.0.7. Wymaga Internetu, konta bez
+dodatkowego wyzwania MFA i zgodnego profilu. Pokazywane są rozpoznane
+liczbowe odczyty techniczne z polskimi etykietami. Kody trybów pozostają
+liczbami, porównaj je z aplikacją producenta. Brak zapisu do urządzenia,
+aktualizacji firmware, osobnych encji HA i sterowania głosem.

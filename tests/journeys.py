@@ -81,7 +81,7 @@ class Journey(unittest.TestCase):
         if req.url==BASE and req.method=='GET':return route.fulfill(**call())
         if req.url==BASE+'sync' and req.method=='POST':
             f=json.loads(req.post_data);op=f.get('op')
-            if op in 'profiles bindProfile createProfile controlProfile list entities entityRead tiles tilesList tilesSave add set plan pause match invoice lampSet birthday devices cancel invite revoke rules rule dropRule catalog import preview poll layoutEdit layoutSave panelPreview series'.split():
+            if op in 'wanas profiles bindProfile createProfile controlProfile list entities entityRead tiles tilesList tilesSave add set plan pause match invoice lampSet birthday devices cancel invite revoke rules rule dropRule catalog import preview poll layoutEdit layoutSave panelPreview series'.split():
                 self.trace.append([op,{k:v for k,v in f.items() if k not in ('key','photo','csv')}])
                 if self.fault==op:
                     self.trace.append(['fail',op]);self.fault='';return route.fulfill(status=503,json={'error':'offline'})
@@ -351,11 +351,15 @@ class Journey(unittest.TestCase):
         t.on('dialog',lambda d:d.accept())
         def bridge(s):
             f=json.loads(s)
-            if f['op'] not in ['list','tiles','phoneEdit','phoneSave','phonePreview']:raise ValueError()
+            if f['op'] not in ['list','tiles','wanas','phoneEdit','phoneSave','phonePreview']:raise ValueError()
             f.pop('key',None);return api('x',**f)
         t.expose_function('mockPost',bridge)
         t.add_init_script('window.checks=0;window.JarvisSync={updates:()=>window.checks++,speak:()=>{},post:(i,s)=>mockPost(s).then(d=>window.receive(i,d))}')
-        t.goto(BASE);t.tap('#phoneEdit')
+        t.goto(BASE)
+        t.tap('#vent summary')
+        expect(t.locator('#ventStatus')).to_contain_text('wanas_enabled')
+        t.tap('#vent summary')
+        t.tap('#phoneEdit')
         t.tap('[aria-label="Przesuń wyżej: Stan domu"]')
         t.tap('[aria-label="Ukryj: Opłaty"]')
         expect(t.locator('.dRow').first).to_have_attribute('data-block','house')
@@ -378,17 +382,32 @@ class Journey(unittest.TestCase):
         expect(t.locator('#designer')).to_be_hidden()
         expect(t.locator('#billsBox')).to_be_visible()
         self.assertEqual(api('x','phoneEdit')['blocks'],before['blocks'])
+    def test_vent(self):
+        t=self.t
+        t.tap('#vent summary')
+        expect(t.locator('#ventStatus')).to_contain_text('wanas_enabled')
+        with patch('wanas.snapshot',return_value=dict(state='ok',rows=[dict(label='Temperatura nawiewu',source='Sterownik',at=100,value=18.8,unit='°C',stale=True)])):
+            t.tap('#ventRefresh')
+            expect(t.locator('#ventGrid .old')).to_contain_text('18,8 °C')
+            expect(t.locator('#ventGrid')).to_contain_text('archiwalny')
+        self.assertEqual(sum(r[0]=='wanas' for r in self.trace),2)
+        self.assertEqual(call('/sync',{'op':'wanas'},ingress=False)['status'],403)
+        self.assertEqual(call('/sync',{'op':'wanas'})['status'],403)
     def test_mobile_custom(self):
         self.sql("insert into phones(label,created,hash) values('A',1,?)",(pairing.digest('y'*43),))
         t=self.ctx.new_page();t.set_default_timeout(4000)
         t.on('pageerror',lambda e:self.errors.append(str(e)))
         def bridge(s):
             f=json.loads(s)
-            if f['op'] not in ['list','tiles','phoneEdit','phoneSave','add','memory']:raise ValueError()
+            if f['op'] not in ['list','tiles','wanas','phoneEdit','phoneSave','add','memory']:raise ValueError()
             return json.loads(call('/sync',f,'Bearer '+'y'*43,False)['body'])
         t.expose_function('mockPost',bridge)
         t.add_init_script('window.alertCount=0;window.JarvisSync={speak:()=>{},billAlerts:()=>window.alertCount++,post:(i,s)=>mockPost(s).then(d=>window.receive(i,d))}')
-        t.goto(BASE);t.tap('#phoneEdit');t.wait_for_selector('.grip')
+        t.goto(BASE)
+        t.tap('#vent summary')
+        expect(t.locator('#ventStatus')).to_contain_text('wanas_enabled')
+        t.tap('#vent summary')
+        t.tap('#phoneEdit');t.wait_for_selector('.grip')
         def drag(a,b):
             t.locator(a).scroll_into_view_if_needed()
             start=t.locator(a).bounding_box();end=t.locator(b).bounding_box()

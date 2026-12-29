@@ -1,3 +1,6 @@
+## 2.5.0
+Panel WANAS w sekcji Stan domu, wykrywanie parametrów i oznaczenie nieaktualnych pomiarów. Tylko odczyt.
+
 ## 2.4.2
 
 Wspólne potrzeby zakupowe. Brak w sklepie, wstrzymanie, przywracanie i ochrona przed nadpisaniem zmiany z drugiego telefonu. Aktualizuj najpierw serwer, następnie oba telefony.
