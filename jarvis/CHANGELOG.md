@@ -1,3 +1,6 @@
+## 2.5.1
+WANAS · podpisane zapytania o profile, obsługa odpowiedzi GET_VALUES, osobne odczyty komponentów, logowanie etapów i ponawianie błędów sieciowych.
+
 ## 2.5.0
 Panel WANAS w sekcji Stan domu, wykrywanie parametrów i oznaczenie nieaktualnych pomiarów. Tylko odczyt.
 

@@ -15,45 +15,113 @@ export function choose(list, serial){
 }
 const safe=/temperatur|wilgotno|sterowanie|wentylat|nagrzew|bypass|by-pass|okap|styk|od r1|przegląd|filtr|dni pracy|czas pracy|tryb|wydajno|nawiew|wywiew|wyciąg|przepływ|ciśnieni|obrot|powietrz|co2|co₂|odzysk|kominek|imprez|wietrzen|alarm|sprawno|ogrzew|chłodz|humidity|fan speed|airflow|heater|service interval|exhaust|supply air|mode/i
 const blocked=/hasło|password|token|secret|pin\b|adres|klucz|login|ssid|kod dostępu|serial|numer seryjny/i
-export function readings(packet, sources, profile){
-  const out=[]
-  for(const msg of packet?.labeled?.messages??[]){
+
+// The public portal uses the signed /v1/profiles API, not the static website.
+// Restore the site origin before the client establishes the WebSocket.
+export async function login(factory, username, password){
+  const api=await factory({...cloud,username,password,siteBaseUrl:cloud.appBaseUrl+'/v1'})
+  api.siteBaseUrl=cloud.siteBaseUrl
+  return api
+}
+export function reason(e){
+  const msg=String(e?.message||'')
+  for(const key of [e?.cause?.code,e?.code,e?.name,msg]){
+    if(['selection','offline','profile','timeout','NotAuthorizedException','UserNotFoundException',
+        'TooManyRequestsException','UserNotConfirmedException','ENOTFOUND','ECONNRESET','EAI_AGAIN',
+        'ECONNREFUSED','ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','CERT_HAS_EXPIRED','ERR_MODULE_NOT_FOUND'].includes(key))return key
+  }
+  if(/MFA is required/i.test(msg))return 'MFA'
+  const code=msg.match(/failed[: (]+([45]\d\d)\b/)
+  return code?'HTTP_'+code[1]:'error'
+}
+function fields(schema,dict){
+  const params=new Map()
+  const translate=s=>typeof s==='string'?String(dict[s.replace(/^@/,'')]??dict[s]??s):''
+  function visit(o,parent=''){
+    if(!o||typeof o!=='object')return
+    const title=translate(o.title)||parent
+    const k=o.parameterName||o.parameter
+    if(typeof k==='string' && k && k.length<=100){
+      const old=params.get(k)
+      const label=[title,translate(k),old?.label].find(s=>s&&safe.test(s))
+      if(label&&!blocked.test(label+' '+k)){
+        const scale=Number.isInteger(o.exponent)&&Math.abs(o.exponent)<=9?o.exponent:old?.scale??0
+        params.set(k,{label:label.slice(0,105),unit:(translate(o.unit)||old?.unit||'').slice(0,12),scale})
+      }
+    }
+    for(const child of Object.values(o))visit(child,title)
+  }
+  visit(schema)
+  return params
+}
+export function readings(packet,profiles){
+  const rows=[]
+  for(const msg of packet?.operations??packet?.messages??[]){
+    if(msg.statusCode!=null && Number(msg.statusCode)!==0)continue
     for(const t of msg.targets??[]){
-      const source=sources.get(String(t.component??t.componentFn??''))
-      if(!source)continue
+      const profile=profiles.get(String(t.component))
+      if(!profile)continue
       for(const [key,p] of Object.entries(t.parameters??{})){
-        const k=key.replace(/^@/,'').replace(/^(?=\d+$)/,'u')
-        const label=String(p.label||profile.get(k)?.label||'').trim().slice(0,105)
-        if(!safe.test(label)||blocked.test(label+' '+k)||!Number.isFinite(p.value))continue
-        out.push({source,key:k.slice(0,80),label,value:p.value,unit:String(p.unit||profile.get(k)?.unit||'').slice(0,12)})
+        const meta=profile.params.get(key)
+        if(!meta)continue
+        const n=p?.[0]??(Array.isArray(p?.value)?p.value[0]:p?.value??p)
+        if(!Number.isFinite(n))continue
+        const value=n*10**meta.scale
+        if(Number.isFinite(value))rows.push({source:profile.source,key,label:meta.label,unit:meta.unit,value})
       }
     }
   }
-  return out
+  return rows
 }
-export async function connect(api,serial,receive,fail){
-  const site=choose(await api.getInstallations(),serial)
+export async function connect(api,serial,receive,fail,log=()=>{}){
+  log('installations')
+  const list=await api.getInstallations()
+  log('count',list.length)
+  const site=choose(list,serial)
+  log('details')
   const {installationInfo:info,components=[]}=await api.getInstallationDetails(site.id)
   if(info?.isConnected===false)throw Error('offline')
-  const sources=new Map()
-  for(const c of components)if(c.componentFn&&!c.isHidden)
-    sources.set(String(c.componentFn),'Sterownik '+(sources.size+1))
-  const gateway=info?.factoryNumber||site.factoryNumber
-  if(gateway)sources.set(String(gateway),'Panel')
-  const profile=new Map((await api.getInstallationParameters(site.id)).map(p=>[p.key,p]))
-  if(!profile.size||!sources.size)throw Error('profile')
-  const next=packet=>{
-    const rows=readings(packet,sources,profile)
-    if(rows.length)receive(rows)
+  const profiles=new Map()
+  let problem
+  async function load(id,source,producerCode,deviceName,d){
+    if(!id||!deviceName||producerCode==null||!d.hardwareVersion||!d.softVersion)return
+    const desc={producerCode,deviceName,firmware:d.hardwareVersion,schema:d.softVersion}
+    try{
+      const schema=await api.getProfile(desc)
+      let dict={}
+      for(const lang of ['pl','en']){
+        try{dict=await api.getTranslations({...desc,lang});break}
+        catch(e){log('translation',reason(e))}
+      }
+      const params=fields(schema,dict)
+      log(source==='Panel'?'gateway_fields':'controller_fields',params.size)
+      if(params.size)profiles.set(String(id),{source,params})
+    }catch(e){problem=e;log('profile_error',reason(e))}
   }
-  await api.ensureMqtt()
-  for(const stream of [api.installationResponse$(site.id),api.installationNotifications$(site.id)])
-    stream.subscribe({next,error:fail})
-  let tx=1000
+  log('profiles',components.length)
+  for(const [i,c] of components.entries())if(!c.isHidden)
+    await load(c.componentFn,'Sterownik '+(i+1),c.producerCode,c.componentType,c)
+  if(info)await load(info.factoryNumber||site.factoryNumber,'Panel',info.producerCode&65535,info.name,info)
+  if(!profiles.size)throw problem||Error('profile')
+  log('mqtt')
+  const {connection,clientId}=await api.ensureMqtt()
+  let seen=false
+  function next(topic,buf){
+    try{
+      const packet=JSON.parse(buf.toString('utf8'))
+      const rows=readings(packet,profiles)
+      if(!seen){log('first_packet',rows.length);seen=true}
+      if(rows.length)receive(rows)
+    }catch(e){fail(e)}
+  }
+  log('subscribe')
+  await Promise.all([site.id+'/'+clientId+'/installationResponse',site.id+'/installationNotifications']
+    .map(topic=>connection.subscribe(topic,1,next)))
+  let tx=0
   return async()=>{
-    for(const componentId of sources.keys()){
-      const n=await api.requestAllValues(site.id,{componentId,transactionStart:tx})
-      tx+=Math.ceil(n/100)+1
+    for(const [id,p] of profiles){
+      const keys=[...p.params.keys()]
+      for(let i=0;i<keys.length;i+=50)await api.requestValues(site.id,id,keys.slice(i,i+50),String(++tx))
     }
   }
 }
