@@ -1,3 +1,7 @@
+## 2.3.0
+
+Główny przycisk rozmowy na ekranie Dom w APK. Nowe polecenia „Dodaj notatkę…”, „Dodaj mleko do listy zakupów”. Sterowanie przez preferowanego asystenta HA wymaga profilu z włączonym Ai.
+
 ## 2.2.0
 
 Przeciąganie sekcji, dwie szerokości i edytowalny dolny pasek. Nowe opłaty cykliczne z przypomnieniami na telefonie. Zaktualizuj dodatek i APK.

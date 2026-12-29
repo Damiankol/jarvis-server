@@ -28,6 +28,22 @@ class Family(unittest.TestCase):
   self.assertEqual(self.say('Lista zakupów').count('mleko'),1)
   self.say('Kupiłam mleko.',1)
   self.assertEqual(self.say('Co mamy kupić?'),'chleb')
+ def test_voice_primary(self):
+  a.admin(self.db,dict(op='controlProfile',profile=1,allow=True))
+  with patch.object(a,'pipeline') as pipe:
+   def voice(command):
+    pipe.reset_mock()
+    pipe.side_effect=[command,'Otwieram rolety']
+    return a.execute(self.db,self.h[0],dict(op='talk'),b'pcm')['answer']
+   for cmd in ['Darwis, dodaj notatkę: otwórz rolety','Dodaj mleko i ser do listy zakupów','Dodaj do listy zakupów chleb','Dodaj notatkę','Dodaj do listy zakupów']:
+    voice(cmd)
+    pipe.assert_called_once_with('stt',b'pcm')
+   self.assertIn('otwórz rolety',self.say('moje notatki'))
+   self.assertNotIn('rolety',self.say('moje notatki',1))
+   self.assertEqual(self.say('lista zakupów',1),'mleko, ser, chleb')
+   self.assertEqual(voice('Jarvis, otwórz rolety w salonie'),'Otwieram rolety')
+   self.assertEqual(pipe.call_count,2)
+   pipe.assert_called_with('intent','otwórz rolety w salonie')
  def test_permission(self):
   with patch.object(a,'pipeline',return_value='OK') as p:
    self.say('włącz lampę');p.assert_not_called()

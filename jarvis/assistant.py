@@ -79,7 +79,7 @@ def execute(db,header,f,audio=None):
         try:text=pipeline('stt',audio)
         except Exception:return dict(answer='Nie rozpoznano mowy. Sprawdź STT preferowanego asystenta HA.')
     elif f['op']=='talk':text=clean(f['text'],1000)
-    text=re.sub(r'^(?:jarvis|dżarwis)[, ]+','',text,flags=re.I).strip()
+    text=re.sub(r'^(?:jarvis|dżarwis|dżarvis|darwis)[, ]+','',text,flags=re.I).strip()
     with db:
         db.execute('begin immediate')
         if identity(db,header)!=who:return dict(error='Zmieniono profil. Spróbuj ponownie.')
@@ -98,12 +98,16 @@ def execute(db,header,f,audio=None):
             return dict(name=name,control=bool(control),rows=rows)
         t=text.strip(' .!?')
         def match(pattern):return re.fullmatch(pattern+r'[, :]+(.+)',t,re.I|re.S)
-        m=match(r'(?:zapamiętaj|zapisz|zanotuj)(?: dla rodziny| prywatnie| notatkę)?')
+        note=r'(?:(?:dodaj|utwórz|zrób) notatkę|(?:zapamiętaj|zapisz|zanotuj)(?: notatkę)?)(?: dla rodziny| prywatnie)?'
+        shopping=r'(?:dodaj|dopisz|wrzuć) (?:do zakupów|do listy zakupów|na listę zakupów)'
+        if re.fullmatch(note,t,re.I):return dict(answer='Powiedz na przykład: dodaj notatkę, filtr jest w garażu.')
+        if re.fullmatch(shopping,t,re.I):return dict(answer='Powiedz na przykład: dodaj mleko do listy zakupów.')
+        m=match(note)
         if m:
             shared='dla rodziny' in t[:m.start(1)].casefold()
             add(db,pid,'shared' if shared else 'note',m[1])
             return dict(answer='Zapisano dla rodziny.' if shared else 'Zapisano prywatnie.')
-        m=match(r'(?:dodaj|dopisz) (?:do zakupów|do listy zakupów|na listę zakupów)')
+        m=match(shopping) or re.fullmatch(r'(?:dodaj|dopisz|wrzuć) (.+?) (?:do zakupów|do listy zakupów|na listę zakupów)',t,re.I)
         if m:
             items=[s.strip() for s in re.split(r',| i | oraz ',m[1],flags=re.I) if s.strip()]
             count=sum(add(db,pid,'shop',s) for s in items)
