@@ -7,6 +7,7 @@ def setup(db):
     for sql in [
         'profiles(id integer primary key autoincrement,name text unique,control integer default 0)',
         'members(phone integer primary key,profile integer)',
+        'needs(item integer primary key,state text,actor integer,rev integer)',
         'shopping_store(item integer primary key, label text not null)',
         'memory(id integer primary key autoincrement,owner integer,kind text,body text,done integer default 0,created integer)']:
         db.execute('create table if not exists '+sql)
@@ -77,9 +78,22 @@ def shop_name(value):
     if not home.norm(value):raise ValueError()
     return aliases.get(home.norm(value),value)
 
-def pending(db):
+def pending(db,missing=False):
     return db.execute("""select m.id,m.body,coalesce(s.label,'') from memory m left join shopping_store s on s.item=m.id
-        where m.kind='shop' and m.done=0 order by m.id""").fetchall()
+        left join needs n on n.item=m.id where m.kind='shop' and m.done=0 and coalesce(n.state,'active')!='paused'
+        and (?=0 or n.state='missing') order by m.id""",(int(missing),)).fetchall()
+
+def change_need(db,pid,item,state,rev=None):
+    if state not in ('active','missing','paused','bought'):raise ValueError()
+    row=db.execute("""select m.body,coalesce(s.label,''),coalesce(n.rev,0) from memory m
+        left join shopping_store s on s.item=m.id left join needs n on n.item=m.id where m.id=? and m.kind='shop'""",(item,)).fetchone()
+    if not row or (rev is not None and row[2]!=rev):
+        return 'Lista się zmieniła. Sprawdź aktualny stan produktu.'
+    if state in ('active','missing') and any(i!=item and home.norm(b)==home.norm(row[0]) and home.norm(loc)==home.norm(row[1]) for i,b,loc in pending(db)):
+        return 'Produkt już jest na aktywnej liście w tym sklepie.'
+    db.execute('update memory set done=? where id=?',(int(state=='bought'),item))
+    db.execute('insert or replace into needs values(?,?,?,?)',(item,state,pid,row[2]+1))
+    return ''
 
 def add(db,pid,kind,body,store=''):
     body=clean(body,1000)
@@ -133,17 +147,22 @@ def execute(db,header,f,audio=None,ctx=None,expected=None):
         if identity(db,header)!=who:return dict(error='Zmieniono profil. Spróbuj ponownie.')
         pid,name,control=who
         op=f['op']
+        notice=''
         if op=='remember':
             if f['kind'] not in ('note','shared','shop'):raise ValueError()
-            add(db,pid,f['kind'],f['body'],f.get('store',''))
+            if not add(db,pid,f['kind'],f['body'],f.get('store','')):notice='Produkt już jest na liście.'
         if op=='forget':
-            if db.execute('delete from memory where id=? and owner=?',(int(f['id']),pid)).rowcount:db.execute('delete from shopping_store where item=?',(int(f['id']),))
+            if db.execute('delete from memory where id=? and owner=?',(int(f['id']),pid)).rowcount:
+                db.execute('delete from needs where item=?',(int(f['id']),))
+                db.execute('delete from shopping_store where item=?',(int(f['id']),))
         if op=='checkShop':
-            db.execute("update memory set done=? where id=? and kind='shop'",(int(f.get('done') is True),int(f['id'])))
+            notice=change_need(db,pid,int(f['id']),f.get('state','bought' if f.get('done') is True else 'active'),f.get('rev'))
         if op!='talk':
-            rows=db.execute("""select m.id,m.kind,m.body,m.done,p.name,m.owner=?,m.created,coalesce(s.label,'') from memory m join profiles p on p.id=m.owner left join shopping_store s on s.item=m.id
+            rows=db.execute("""select m.id,m.kind,m.body,m.done,p.name,m.owner=?,m.created,coalesce(s.label,''),coalesce(n.state,case when m.done=1 then 'bought' else 'active' end),coalesce(q.name,''),coalesce(n.rev,0)
+                from memory m join profiles p on p.id=m.owner left join shopping_store s on s.item=m.id
+                left join needs n on n.item=m.id left join profiles q on q.id=n.actor
                 where m.owner=? or m.kind in ('shop','shared') order by m.done,m.id desc""",(pid,pid)).fetchall()
-            return dict(name=name,control=bool(control),rows=rows)
+            return dict(name=name,control=bool(control),rows=rows,notice=notice)
         t=text.strip(' .!?')
         def match(pattern):return re.fullmatch(pattern+r'[, :]+(.+)',t,re.I|re.S)
         store=''
@@ -180,7 +199,7 @@ def execute(db,header,f,audio=None,ctx=None,expected=None):
         # Parse named stores only in shopping commands, after the note branch.
         suffix=re.fullmatch(r'(.+?) (?:w sklepie |do sklepu |(?:w |do )(?=lidlu?$|lidla$|biedronce$|biedronki$|aldi$|kauflandzie$|kauflandu$|żabce$|żabki$))(.{1,48})',t,re.I)
         command=t
-        if suffix and re.match(r'^(?:dodaj|dopisz|wrzuć|kupiłem|kupiłam|kupione|co |lista |przeczytaj )',t,re.I):
+        if suffix and re.match(r'^(?:dodaj|dopisz|wrzuć|kupiłem|kupiłam|kupione|zabrakło|nie było|czego |co |lista |przeczytaj )',t,re.I):
             command=suffix[1]
             store=shop_name(suffix[2])
         def remember_shop():
@@ -195,17 +214,26 @@ def execute(db,header,f,audio=None,ctx=None,expected=None):
             remember_shop()
             count=sum(add(db,pid,'shop',s,store) for s in items)
             return dict(answer=('Lista '+store+'. ' if store else 'Dodano do wspólnej listy. ')+'Nowe pozycje: '+str(count))
-        m=re.fullmatch(r'(?:kupiłem|kupiłam|kupione)[, :]+(.+)',command,re.I)
+        unavailable=re.fullmatch(r'(?:zabrakło|nie było)[, :]+(.+)',command,re.I)
+        m=unavailable or re.fullmatch(r'(?:kupiłem|kupiłam|kupione)[, :]+(.+)',command,re.I)
         if m:
-            matches=[i for i,b,loc in pending(db) if home.norm(b)==home.norm(m[1]) and (not store or home.norm(store)==home.norm(loc))]
-            if len(matches)>1:return dict(answer='Produkt jest w kilku sklepach. Powtórz polecenie z nazwą sklepu.')
-            if matches:
-                db.execute('update memory set done=1 where id=?',(matches[0],))
-                return dict(answer='Oznaczono jako kupione.')
-            return dict(answer='Nie znaleziono produktu na liście.')
-        if home.norm(command) in ('lista zakupow','co kupic','co mamy kupic','co kupujemy','przeczytaj liste zakupow','co jest na liscie zakupow'):
+            selected=[]
+            for product in re.split(r', | i | oraz ',m[1],flags=re.I):
+                value=home.norm(product)
+                choices=[(i,home.norm(b)) for i,b,loc in pending(db) if not store or home.norm(store)==home.norm(loc)]
+                matches=[i for i,b in choices if b==value]
+                if not matches and unavailable:
+                    base={'masla':'maslo','mleka':'mleko','chleba':'chleb','sera':'ser'}.get(value)
+                    matches=[i for i,b in choices if b==base]
+                if len(matches)>1:return dict(answer='Produkt jest w kilku sklepach. Powtórz polecenie z nazwą sklepu.')
+                if not matches:return dict(answer='Nie znaleziono produktu na liście. Nie zmieniono zakupów.')
+                selected.extend(matches)
+            for item in set(selected):change_need(db,pid,item,'missing' if unavailable else 'bought')
+            return dict(answer='Zaznaczono braki. Nadal są do kupienia.' if unavailable else 'Oznaczono jako kupione.')
+        missing=home.norm(command) in ('czego zabraklo','czego brakuje','czego nie bylo','co nie zostalo kupione')
+        if missing or home.norm(command) in ('co jeszcze kupic','co jeszcze trzeba kupic','co zostalo do kupienia','co jeszcze zostalo do kupienia','lista zakupow','co kupic','co mamy kupic','co kupujemy','przeczytaj liste zakupow','co jest na liscie zakupow'):
             remember_shop()
-            return dict(answer=', '.join(b if store or not loc else b+' ('+loc+')' for _,b,loc in pending(db) if not store or home.norm(store)==home.norm(loc)) or 'Lista jest pusta.')
+            return dict(answer=', '.join(b if store or not loc else b+' ('+loc+')' for _,b,loc in pending(db,missing) if not store or home.norm(store)==home.norm(loc)) or 'Lista jest pusta.')
         m=match(r'(?:(?:znajdź|szukaj|sprawdź) w notatkach|pamięć|notatki)')
         if m or home.norm(t) in ('moje notatki','przeczytaj notatki'):
             terms=home.norm(m[1]).split() if m else []

@@ -1,3 +1,7 @@
+## 2.4.2
+
+Wspólne potrzeby zakupowe. Brak w sklepie, wstrzymanie, przywracanie i ochrona przed nadpisaniem zmiany z drugiego telefonu. Aktualizuj najpierw serwer, następnie oba telefony.
+
 ## 2.4.1
 
 Android Auto z rozmową ciągłą i pojedynczym poleceniem. Zakupy z nazwą sklepu, filtrem i kontekstem. Zaktualizuj aplikację i serwer.

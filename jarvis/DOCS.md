@@ -159,3 +159,9 @@ Na sparowanym telefonie w zakładce Dom zaznacz „Rozmowa ciągła” i naciśn
 Zakończ przyciskiem, słowami „Koniec rozmowy”, ciszą przez około 8 sekund lub opuszczając aplikację. Przerwanie nie cofa wysłanych poleceń. Nowa rozmowa zaczyna się bez poprzedniego kontekstu. Serwer przechowuje krótkotrwałe identyfikatory kontynuacji powiązane z telefonem i profilem. Wygasają po 150 sekundach i są sprzątane przy kolejnej rozmowie. Notatki i zakupy pozostają zapisane. Od 2.4.1 w Android Auto można wybrać rozmowę ciągłą lub pojedyncze polecenie.
 
 W Zakupach podaj dowolny sklep lub zostaw pole puste. Filtr „Bez sklepu” obejmuje także wcześniejsze wpisy. Możesz powiedzieć „Dodaj mleko do Lidla”, „I jeszcze masło”, „Co kupić w Lidlu?”, „Kupiłem mleko w Lidlu”. Dla własnych nazw użyj „Dodaj do zakupów chleb w sklepie Pod Dębem”. Gdy produkt znajduje się w kilku sklepach, podaj sklep przy odhaczaniu głosem.
+
+### 2.4.2 • Wspólne zakupy
+
+Lista „Do kupienia” obejmuje aktywne produkty i braki ze wszystkich sklepów. Gdy nie ma produktu, wybierz „Nie było”. Drugi domownik zobaczy brak i może go kupić gdzie indziej. Zaznaczenie pola oznacza zakup. „Wstrzymaj” wyłącza potrzebę bez usuwania. Wejdź w „Wstrzymane” i kliknij „Przywróć”, by znów była aktywna. Otwarta lista odświeża się co 10 sekund przy połączeniu z serwerem. Przy sprzecznych zmianach aplikacja pokazuje aktualny stan. Zaktualizuj oba telefony.
+
+Polecenia „Nie było masła i mleka”, „Czego zabrakło?”, „Co jeszcze trzeba kupić?”, „Kupiłem masło i mleko”. Przy jednakowych produktach w różnych sklepach podaj sklep z listy.

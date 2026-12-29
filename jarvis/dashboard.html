@@ -1829,6 +1829,12 @@ body.silk{--bg:#101819;--card:#182324;--ink:#f3f6f3;--muted:#a3b3b0;--soft:#1a26
 #familyDialog h2{margin:0}
 #familyDialog button{min-height:42px}
 #familyDialog textarea{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--edge);border-radius:12px;padding:12px}
+#storePanel:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#storePanel label{font-size:13px;margin:0;min-width:0}
+#storePanel label:last-of-type{grid-column:1/-1}
+#storePanel select,#storePanel input{width:100%;margin-top:5px;font-size:14px;min-height:44px}
+#familyList .needActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#familyList .needActions button{font-size:13px;padding:7px 12px;border-radius:20px;background:var(--soft);color:var(--ink)}
 #familyList article{border-top:1px solid var(--edge);padding:12px 0;overflow-wrap:anywhere}
 #familyList .entryLine span{flex:1;white-space:pre-wrap}
 #familyList input{width:24px;height:24px;accent-color:var(--aqua)}
@@ -1843,7 +1849,7 @@ body.hearing #sky #orb{animation:hear 2.4s linear infinite}
 <footer><h2 id="familyTitle">Domownicy</h2><button onclick="$('familyDialog').close()">Zamknij</button></footer>
 <div id="familyTabs"></div>
 <p id="familyMsg" role="status"></p>
-<div id="storePanel" hidden><label>Filtr listy<select id="storeFilter"><option value="*">Wszystkie sklepy</option></select></label>
+<div id="storePanel" hidden><label>Wspólna lista<select id="needFilter"><option value="open">Do kupienia</option><option value="missing">Nie było w sklepie</option><option value="paused">Wstrzymane</option><option value="bought">Kupione</option><option value="all">Wszystkie produkty</option></select></label><label>Sklep<select id="storeFilter"><option value="*">Wszystkie sklepy</option></select></label>
 <label>Sklep dla nowego produktu<input id="storeName" maxlength="48" placeholder="Bez sklepu" list="storeOptions"></label><datalist id="storeOptions"></datalist></div>
 <form id="familyForm"><textarea required rows="2" id="familyInput" maxlength="1000"></textarea><button class="primary" id="familySave">Dodaj</button></form>
 <div id="familyList"></div>
@@ -1888,6 +1894,7 @@ async function sendTalk(){
 function familyButton(label,action){
  const b=piece('button',label);b.type='button';b.onclick=action;return b
 }
+$('needFilter').onchange=()=>familyLoad()
 $('storeFilter').onchange=()=>{
  const val=$('storeFilter').value
  $('storeName').value=val==='*'?'':val
@@ -1899,7 +1906,7 @@ function familyOpen(mode='note'){
  if(dialog.open&&$('familyInput').value&&!confirm('Odrzucić niezapisany tekst?'))return
  if(!dialog.open)dialog.showModal()
  $('storePanel').hidden=!(native&&mode==='shop')
- $('storeFilter').value='*';$('storeName').value=''
+ $('needFilter').value='open';$('storeFilter').value='*';$('storeName').value=''
  familyMode=mode;$('familyInput').value='';$('familyMsg').textContent='Łączenie…'
  $('familyInput').placeholder=!native?'Imię domownika':mode==='shop'?'Dodaj produkt':mode==='note'?'Tylko dla mnie':'Dla wszystkich domowników'
  $('familyInput').maxLength=native?1000:40
@@ -1912,7 +1919,7 @@ function familyOpen(mode='note'){
 async function familyLoad(payload){
  if(familyBusy)return
  const turn=++familySerial,box=$('familyList'),field=$('familyInput')
- if(payload){familyBusy=true;$('familySave').disabled=true;field.disabled=true;$('storeFilter').disabled=$('storeName').disabled=true}
+ if(payload){familyBusy=true;$('familySave').disabled=true;field.disabled=true;$('needFilter').disabled=$('storeFilter').disabled=$('storeName').disabled=true}
  try{
   const d=await rpc(payload||{op:native?'memory':'profiles'})
   if(turn!==familySerial||!$('familyDialog').open)return
@@ -1945,26 +1952,42 @@ async function familyLoad(payload){
     }
     f.value=old&&old!=='*'&&!stores.includes(old)?'*':old
     if(payload?.op==='remember'&&f.value!=='*'&&payload.store!==f.value)f.value='*'
-    $('familyMsg').textContent='Wspólna lista · „Dodaj mleko do Lidla”'
+    const open=d.rows.filter(r=>r[1]==='shop'&&!r[3]&&r[8]!=='paused')
+    if(payload?.op==='remember')$('needFilter').value='open'
+    $('familyMsg').textContent=d.notice||('Wszystkie sklepy · Do kupienia '+open.length+' · Nie było '+open.filter(r=>r[8]==='missing').length)
    }
-   for(const [id,kind,body,done,name,mine,created,store=''] of d.rows){
+   for(const [id,kind,body,done,name,mine,created,store='',state=done?'bought':'active',actor='',rev=0] of d.rows){
+    const show=$('needFilter').value
+    if(kind==='shop'&&show!=='all'&&(show==='open'?!['active','missing'].includes(state):show!==state))continue
     if(kind==='shop'&&$('storeFilter').value!=='*'&&$('storeFilter').value!==store)continue
     if(kind!==familyMode)continue
     const row=piece('article',''),line=piece('div',''),label=piece('span',body);line.className='entryLine'
     if(kind==='shop'){
      const c=document.createElement('input');c.type='checkbox';c.checked=!!done;c.setAttribute('aria-label',body)
-     c.onchange=()=>{const value=c.checked;c.checked=!!done;familyLoad({op:'checkShop',id,done:value})}
+     c.onchange=()=>{const value=c.checked;c.checked=!!done;familyLoad({op:'checkShop',id,done:value,state:value?'bought':'active',rev})}
      if(done)label.style.textDecoration='line-through';line.append(c)
     }
     line.append(label)
     if(mine)line.append(familyButton('Usuń',()=>{if(confirm('Usunąć ten wpis?'))familyLoad({op:'forget',id})}))
-    row.append(line,piece('small',(kind==='shop'?(store||'Bez sklepu')+' · ':'')+name+' · '+new Date(created*1000).toLocaleDateString('pl-PL')));nodes.push(row)
+    row.append(line,piece('small',(kind==='shop'?(store||'Bez sklepu')+' · ':'')+name+' · '+new Date(created*1000).toLocaleDateString('pl-PL')))
+    if(kind==='shop'){
+     const mark=next=>familyLoad({op:'checkShop',id,state:next,rev})
+     const status=piece('small',({missing:'Nie było · nadal potrzebne',paused:'Wstrzymane',bought:'Kupione',active:'Do kupienia'})[state]+(actor?' · '+actor:''))
+     if(state==='missing')status.style.color='var(--aqua)'
+     row.append(status)
+     const actions=piece('div','');actions.className='needActions'
+     if(state==='active')actions.append(familyButton('Nie było',()=>mark('missing')))
+     if(state==='missing')actions.append(familyButton('Cofnij brak',()=>mark('active')))
+     if(!done)actions.append(familyButton(state==='paused'?'Przywróć':'Wstrzymaj',()=>mark(state==='paused'?'active':'paused')))
+     row.append(actions)
+    }
+    nodes.push(row)
    }
   }
   if(!nodes.length)nodes.push(piece('small','Brak wpisów'))
   box.replaceChildren(...nodes)
  }catch(e){if(turn===familySerial){box.replaceChildren();$('familyMsg').textContent=e.message}}
- finally{if(payload){familyBusy=false;field.disabled=false;$('storeFilter').disabled=$('storeName').disabled=false;$('familySave').disabled=false}}
+ finally{if(payload){familyBusy=false;field.disabled=false;$('needFilter').disabled=$('storeFilter').disabled=$('storeName').disabled=false;$('familySave').disabled=false}}
 }
 $('familyForm').onsubmit=e=>{e.preventDefault();const body=$('familyInput').value.trim();if(body)familyLoad(native?{op:'remember',kind:familyMode,body,store:$('storeName').value.trim()}:{op:'createProfile',name:body})}
 $('familyDialog').onclose=()=>{++familySerial;$('familyList').replaceChildren();$('familyInput').value=''}
