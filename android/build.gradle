@@ -3,11 +3,11 @@ android {
  namespace 'pl.dom.jarvis'
  compileSdk 35
  buildToolsVersion '35.0.0'
- defaultConfig { applicationId 'pl.dom.jarvis'; minSdk 26; targetSdk 35; versionCode 33; versionName '2.4.2' }
+ defaultConfig { applicationId 'pl.dom.jarvis'; minSdk 26; targetSdk 36; versionCode 34; versionName '2.4.2' }
  def autoTest = project.hasProperty("autoTest")
  defaultConfig {
   if (autoTest) applicationId "pl.dom.jarvis.autotest"
-  resValue "string", "app_display_name", autoTest ? "JARVIS Auto" : "JARVIS Home"
+  resValue "string", "app_display_name", autoTest ? "Jarvis 4 Home Assistant" : "JARVIS Home"
  }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
