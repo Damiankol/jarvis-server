@@ -1,3 +1,7 @@
+## 2.4.1
+
+Android Auto z rozmową ciągłą i pojedynczym poleceniem. Zakupy z nazwą sklepu, filtrem i kontekstem. Zaktualizuj aplikację i serwer.
+
 ## 2.4.0
 
 Rozmowa ciągła w Androidzie, kontekst Assist i dopowiedzenia do zakupów oraz notatek. Wymaga aktualizacji serwera i telefonu.

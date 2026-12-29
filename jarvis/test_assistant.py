@@ -119,3 +119,18 @@ class Family(unittest.TestCase):
    self.assertEqual(a.pipeline('intent','test',ctx),'OK')
   self.assertEqual(ctx['assist'],'new')
   self.assertEqual(json.loads(sock.send.call_args.args[0])['conversation_id'],'old')
+ def test_shops(self):
+  key=self.turn('Dodaj mleko do Lidla')['session']
+  self.turn('I jeszcze masło',key)
+  self.say('Dodaj mleko do Biedronki',1)
+  self.say('Dodaj mleko do Lidla',1)
+  self.assertEqual(self.say('Co kupić w Lidlu?',1),'mleko, masło')
+  self.assertEqual(self.say('Co kupić w Biedronce?'),'mleko')
+  self.assertIn('kilku sklepach',self.say('Kupiłam mleko'))
+  self.say('Kupiłam mleko w Biedronce',1)
+  self.assertEqual(self.say('Co kupić w Biedronce?'),'Lista jest pusta.')
+  self.assertEqual(self.say('Co kupić w Lidlu?'),'mleko, masło')
+  self.say('Dodaj do zakupów chleb w sklepie Nowy Targ')
+  self.assertEqual(self.say('Co kupić w sklepie Nowy Targ?'),'chleb')
+  self.say('Dodaj do zakupów chleb')
+  self.assertEqual(self.say('Lista zakupów').count('chleb'),2)

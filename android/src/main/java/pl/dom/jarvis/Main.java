@@ -36,7 +36,7 @@ public class Main extends Activity {
  void panel(){
   ScrollView sc=new ScrollView(this);sc.setFitsSystemWindows(true);sc.setBackgroundColor(surface());
   box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(20),dp(28),dp(20),dp(48));sc.addView(box);
-  text("J A R V I S    /    2.4.0",24,accent());
+  text("J A R V I S    /    2.4.1",24,accent());
   status=text(Voice.url(this).isEmpty()?"Tryb lokalny • skonfiguruj serwer":"Zapisano adres • sprawdź połączenie",17,ink());
   button("Diagnostyka telefonu",()->startActivity(new Intent(this,Diagnostics.class)));
   button("Sparuj telefon • skanuj QR",()->Pairing.scan(this));
@@ -116,7 +116,7 @@ public class Main extends Activity {
    clearPhoto();
    java.io.File dir=new java.io.File(getCacheDir(),"capture");dir.mkdirs();
    capture=java.io.File.createTempFile("scan_",".jpg",dir);
-   cameraUri=androidx.core.content.FileProvider.getUriForFile(this,"pl.dom.jarvis.documents",capture);
+   cameraUri=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".documents",capture);
    Intent i=new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
    i.putExtra(android.provider.MediaStore.EXTRA_OUTPUT,cameraUri);
    i.setClipData(ClipData.newRawUri("Zdjęcie",cameraUri));

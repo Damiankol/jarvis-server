@@ -324,6 +324,13 @@ class Journey(unittest.TestCase):
         p.fill('#familyInput','Chleb');p.tap('#familySave')
         expect(p.locator('#familyList')).to_contain_text('Chleb')
         p.tap('#familyList input');expect(p.locator('#familyList input')).to_be_checked()
+        p.fill('#storeName','Lidl');p.fill('#familyInput','Masło');p.tap('#familySave')
+        expect(p.locator('#familyList')).to_contain_text('Lidl')
+        p.select_option('#storeFilter',label='Lidl')
+        expect(p.locator('#familyList')).not_to_contain_text('Chleb')
+        p.select_option('#storeFilter',label='Bez sklepu')
+        expect(p.locator('#familyList')).to_contain_text('Chleb')
+        expect(p.locator('#familyList')).not_to_contain_text('Masło')
         self.assertFalse(self.ops('service'))
     def test_phone_layout(self):
         for key in 'xy':
