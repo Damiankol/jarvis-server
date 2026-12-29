@@ -28,6 +28,8 @@ def app(e,start):
   if path=='/voice' and paired and e['REQUEST_METHOD']=='POST':
    n=int(e.get('CONTENT_LENGTH') or 0)
    if not 2400<=n<=256000 or n%2:return send(dict(answer='Nieprawidłowe nagranie.'),'400 Bad Request')
+   session=e.get('HTTP_X_JARVIS_SESSION','')
+   if session and len(session)<=32:return send(assistant.dialogue(db,header,e['wsgi.input'].read(n),session))
    result=assistant.execute(db,header,{'op':'talk'},e['wsgi.input'].read(n))
    return send(dict(answer=result.get('answer') or result.get('error')))
   if path in ('/voice','/status'):return jarvis.app(e,start,paired)

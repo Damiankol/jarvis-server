@@ -1,3 +1,7 @@
+## 2.4.0
+
+Rozmowa ciągła w Androidzie, kontekst Assist i dopowiedzenia do zakupów oraz notatek. Wymaga aktualizacji serwera i telefonu.
+
 ## 2.3.0
 
 Główny przycisk rozmowy na ekranie Dom w APK. Nowe polecenia „Dodaj notatkę…”, „Dodaj mleko do listy zakupów”. Sterowanie przez preferowanego asystenta HA wymaga profilu z włączonym Ai.

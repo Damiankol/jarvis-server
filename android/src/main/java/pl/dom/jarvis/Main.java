@@ -36,7 +36,7 @@ public class Main extends Activity {
  void panel(){
   ScrollView sc=new ScrollView(this);sc.setFitsSystemWindows(true);sc.setBackgroundColor(surface());
   box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(20),dp(28),dp(20),dp(48));sc.addView(box);
-  text("J A R V I S    /    2.3.0",24,accent());
+  text("J A R V I S    /    2.4.0",24,accent());
   status=text(Voice.url(this).isEmpty()?"Tryb lokalny • skonfiguruj serwer":"Zapisano adres • sprawdź połączenie",17,ink());
   button("Diagnostyka telefonu",()->startActivity(new Intent(this,Diagnostics.class)));
   button("Sparuj telefon • skanuj QR",()->Pairing.scan(this));
@@ -86,16 +86,17 @@ public class Main extends Activity {
  public void onRequestPermissionsResult(int code,String[] perms,int[] results){
   super.onRequestPermissionsResult(code,perms,results);
   if(code==202){startBillAlerts();return;}
-  if(code==201&&web!=null){if(results.length>0&&results[0]==0)mic();else web.evaluateJavascript("voiceResult('Brak zgody na mikrofon.',false)",null);return;}
+  if(code==201&&web!=null){if(results.length>0&&results[0]==0){if(foreground)mic();else awaitMic=true;}else web.evaluateJavascript("voiceResult('Brak zgody na mikrofon.',false)",null);return;}
   if(code==150){if(results.length>0&&results[0]==0)takePhoto();else picked(null);return;}
   if(code==14){if(results.length>0&&results[0]==0)enableAlerts();else notificationSettings();}
  }
- boolean listening;
+ boolean listening,continuous,foreground,awaitMic;
  void mic(){
   if(web==null)return;
+  if(!foreground&&!listening)return;
   if(listening){v.cancel();listening=false;web.evaluateJavascript("voiceResult('Przerwano. Sprawdź stan wysłanego polecenia.',false)",null);return;}
   if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0){requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},201);return;}
-  v.run("voice");
+  if(continuous)v.converse();else v.run("voice");
  }
  boolean scanOnLoad;
  Uri cameraUri;
@@ -124,7 +125,7 @@ public class Main extends Activity {
   }catch(Exception e){clearPhoto();picked(null);Toast.makeText(this,"Aparat niedostępny. Wybierz zdjęcie z galerii.",1).show();}
  }
  void family(boolean sync){
-  v.cancel();web=new WebView(this);web.setBackgroundColor(surface());web.setFitsSystemWindows(true);
+  v.cancel();listening=false;web=new WebView(this);web.setBackgroundColor(surface());web.setFitsSystemWindows(true);
   web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(false);web.getSettings().setBlockNetworkLoads(true);
   web.setWebViewClient(new WebViewClient(){public void onPageFinished(WebView w,String url){if(scanOnLoad&&sync){scanOnLoad=false;w.evaluateJavascript("scanStart()",null);}} public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}});
   web.setWebChromeClient(new WebChromeClient(){
@@ -145,7 +146,9 @@ public class Main extends Activity {
      if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=0){requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},202);return;}
      startBillAlerts();
     });}
-    @JavascriptInterface public void speak(){runOnUiThread(()->{if(web==view)mic();});}
+    @JavascriptInterface public void converse(){runOnUiThread(()->{if(web==view){continuous=true;mic();}});}
+    @JavascriptInterface public void endTalk(){runOnUiThread(()->{if(web==view&&listening)mic();});}
+    @JavascriptInterface public void speak(){runOnUiThread(()->{if(web==view){continuous=false;mic();}});}
     @JavascriptInterface public void appearance(boolean light){runOnUiThread(()->{
      if(web==view){getSharedPreferences("ui",0).edit().putBoolean("dawn",light).apply();view.setBackgroundColor(surface());}
     });}
@@ -173,7 +176,16 @@ public class Main extends Activity {
    if(uri==null)clearPhoto();
    return;
   }if(request==Pairing.SCAN){if(result==RESULT_OK&&i!=null)Pairing.result(this,i);else status.setText("Skanowanie przerwane. Sprawdź zgodę na aparat.");return;}if(choose!=null){choose.onReceiveValue(result==RESULT_OK&&i!=null&&i.getData()!=null&&"content".equals(i.getData().getScheme())?new Uri[]{i.getData()}:null);choose=null;}}
- public void onBackPressed(){if(web!=null){picked(null);clearPhoto();scanOnLoad=false;panel();web.destroy();web=null;}else super.onBackPressed();}
- protected void onStop(){super.onStop();v.cancel();if(listening&&web!=null)web.evaluateJavascript("voiceResult('Przerwano odsłuch.',false)",null);listening=false;}
+ public void onBackPressed(){if(web!=null){v.cancel();listening=false;picked(null);clearPhoto();scanOnLoad=false;panel();web.destroy();web=null;}else super.onBackPressed();}
+ protected void onResume(){
+  super.onResume();foreground=true;
+  if(awaitMic){awaitMic=false;mic();}
+ }
+ protected void onPause(){
+  foreground=false;
+  if(continuous&&listening&&web!=null)mic();
+  super.onPause();
+ }
+ protected void onStop(){super.onStop();awaitMic=false;v.cancel();if(listening&&web!=null)web.evaluateJavascript("voiceResult('Przerwano odsłuch.',false)",null);listening=false;}
  protected void onDestroy(){picked(null);clearPhoto();v.close();if(web!=null)web.destroy();super.onDestroy();}
 }

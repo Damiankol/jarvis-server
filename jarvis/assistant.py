@@ -1,5 +1,5 @@
 """Profile-scoped memory. Commands never originate from note contents."""
-import json,os,re,time,websocket
+import secrets,json,os,re,time,websocket
 import pairing,home
 from contextlib import closing
 
@@ -36,7 +36,7 @@ def admin(db,f):
             db.execute('update profiles set control=? where id=?',(int(f.get('allow') is True),int(f['profile'])))
         return dict(profiles=db.execute('select id,name,control from profiles').fetchall(),phones=db.execute('select t.id,t.label,m.profile from phones t left join members m on m.phone=t.id').fetchall())
 
-def pipeline(stage,data):
+def pipeline(stage,data,context=None):
     # The preferred Assist pipeline handles STT and intent in separate runs.
     deadline=time.monotonic()+17
     with closing(websocket.create_connection('ws://supervisor/core/websocket',timeout=5,suppress_origin=True,redirect_limit=0)) as ws:
@@ -49,11 +49,16 @@ def pipeline(stage,data):
         ws.send(json.dumps(dict(type='auth',access_token=os.environ['SUPERVISOR_TOKEN'])))
         if receive()['type']!='auth_ok':raise ValueError()
         audio=stage=='stt'
-        ws.send(json.dumps(dict(id=1,type='assist_pipeline/run',start_stage=stage,end_stage=stage,input=dict(sample_rate=16000) if audio else dict(text=data))))
+        req=dict(id=1,type='assist_pipeline/run',start_stage=stage,end_stage=stage,input=dict(sample_rate=16000) if audio else dict(text=data))
+        if not audio and context and context.get('assist'):req['conversation_id']=context['assist']
+        ws.send(json.dumps(req))
         while True:
             msg=receive()
             if msg.get('success') is False:raise ValueError()
             event=msg.get('event',{});kind=event.get('type');d=event.get('data') or {}
+            if not audio and context is not None and kind in ('run-start','intent-end'):
+                cid=d.get('conversation_id') or (d.get('intent_output') or {}).get('conversation_id')
+                if cid:context['assist']=cid
             if kind=='run-start' and audio:
                 prefix=bytes([d['runner_data']['stt_binary_handler_id']])
                 for i in range(0,len(data),4096):ws.send_binary(prefix+data[i:i+4096])
@@ -70,14 +75,40 @@ def add(db,pid,kind,body):
     db.execute('insert into memory(owner,kind,body,created) values(?,?,?,?)',(pid,kind,body,int(time.time())))
     return True
 
-def execute(db,header,f,audio=None):
+def dialogue(db,header,audio,token):
+    # One-use continuation bound to a paired phone and its current profile.
+    setup(db)
+    who=identity(db,header)
+    if not who:return dict(answer='Przypisz telefon do profilu w ustawieniach JARVIS.')
+    phone=pairing.digest(header[7:])
+    ctx={}
+    with db:
+        db.execute('create table if not exists turns(key text primary key, phone text, profile integer, expires real, data text)')
+        db.execute('delete from turns where expires<=?',(time.time(),))
+        if token!='start':
+            row=db.execute('select data from turns where key=? and phone=? and profile=?',(pairing.digest(token),phone,who[0])).fetchone()
+            if not row:return dict(answer='Sesja wygasła. Zacznij nową rozmowę.')
+            ctx=json.loads(row[0])
+        db.execute('delete from turns where phone=?',(phone,))
+    result=execute(db,header,{'op':'talk'},audio,ctx,who)
+    if 'error' in result:return dict(answer=result['error'])
+    if ctx.get('end') or identity(db,header)!=who:return result
+    key=secrets.token_hex(16)
+    with db:
+        db.execute('insert into turns values(?,?,?,?,?)',(pairing.digest(key),phone,who[0],time.time()+150,json.dumps(ctx)))
+    return dict(result,session=key)
+
+def execute(db,header,f,audio=None,ctx=None,expected=None):
     setup(db)
     who=identity(db,header)
     if not who:return dict(error='Przypisz telefon w HA → JARVIS → Ustawienia → Domownicy.')
+    if expected and expected!=who:return dict(error='Zmieniono profil.')
     text=''
     if audio is not None:
         try:text=pipeline('stt',audio)
-        except Exception:return dict(answer='Nie rozpoznano mowy. Sprawdź STT preferowanego asystenta HA.')
+        except Exception:
+            if ctx is not None:ctx['end']=True
+            return dict(answer='Nie rozpoznano mowy. Sprawdź STT preferowanego asystenta HA.')
     elif f['op']=='talk':text=clean(f['text'],1000)
     text=re.sub(r'^(?:jarvis|dżarwis|dżarvis|darwis)[, ]+','',text,flags=re.I).strip()
     with db:
@@ -98,6 +129,23 @@ def execute(db,header,f,audio=None):
             return dict(name=name,control=bool(control),rows=rows)
         t=text.strip(' .!?')
         def match(pattern):return re.fullmatch(pattern+r'[, :]+(.+)',t,re.I|re.S)
+        if ctx is not None:
+            topic=ctx.pop('topic',None)
+            note_id=ctx.pop('note',None)
+            if home.norm(t) in ('koniec','stop','zakoncz','koniec rozmowy','zakoncz rozmowe','przestan sluchac','to wszystko','dziekuje to wszystko'):
+                ctx['end']=True
+                return dict(answer='Rozmowa zakończona.')
+            extra=match(r'(?:i jeszcze|dodaj jeszcze|dopisz jeszcze)')
+            if topic=='shop' and extra:t='Dodaj do zakupów '+extra[1]
+            append=match(r'(?:dopisz do (?:tej )?notatki|dopisz do niej)')
+            if append:
+                row=db.execute("select body from memory where id=? and owner=? and kind in ('note','shared')",(note_id,pid)).fetchone()
+                if not row:return dict(answer='Nie mam ostatniej notatki w tej rozmowie.')
+                body=row[0]+'. '+append[1]
+                if len(body)>1000:return dict(answer='Notatka jest za długa.')
+                db.execute('update memory set body=? where id=? and owner=?',(body,note_id,pid))
+                ctx['note']=note_id
+                return dict(answer='Dopisano do notatki.')
         note=r'(?:(?:dodaj|utwórz|zrób) notatkę|(?:zapamiętaj|zapisz|zanotuj)(?: notatkę)?)(?: dla rodziny| prywatnie)?'
         shopping=r'(?:dodaj|dopisz|wrzuć) (?:do zakupów|do listy zakupów|na listę zakupów)'
         if re.fullmatch(note,t,re.I):return dict(answer='Powiedz na przykład: dodaj notatkę, filtr jest w garażu.')
@@ -106,10 +154,12 @@ def execute(db,header,f,audio=None):
         if m:
             shared='dla rodziny' in t[:m.start(1)].casefold()
             add(db,pid,'shared' if shared else 'note',m[1])
+            if ctx is not None:ctx['note']=db.execute('select last_insert_rowid()').fetchone()[0]
             return dict(answer='Zapisano dla rodziny.' if shared else 'Zapisano prywatnie.')
         m=match(shopping) or re.fullmatch(r'(?:dodaj|dopisz|wrzuć) (.+?) (?:do zakupów|do listy zakupów|na listę zakupów)',t,re.I)
         if m:
             items=[s.strip() for s in re.split(r',| i | oraz ',m[1],flags=re.I) if s.strip()]
+            if ctx is not None:ctx['topic']='shop'
             count=sum(add(db,pid,'shop',s) for s in items)
             return dict(answer='Dodano do wspólnej listy. Nowe pozycje: '+str(count))
         m=match(r'(?:kupiłem|kupiłam|kupione)')
@@ -120,6 +170,7 @@ def execute(db,header,f,audio=None):
                     return dict(answer='Oznaczono jako kupione.')
             return dict(answer='Nie znaleziono produktu na liście.')
         if home.norm(t) in ('lista zakupow','co kupic','co mamy kupic','przeczytaj liste zakupow','co jest na liscie zakupow'):
+            if ctx is not None:ctx['topic']='shop'
             return dict(answer=', '.join(x[0] for x in db.execute("select body from memory where kind='shop' and done=0")) or 'Lista jest pusta.')
         m=match(r'(?:(?:znajdź|szukaj|sprawdź) w notatkach|pamięć|notatki)')
         if m or home.norm(t) in ('moje notatki','przeczytaj notatki'):
@@ -134,5 +185,7 @@ def execute(db,header,f,audio=None):
             return dict(answer='Podaj treść po poleceniu, np. Zapamiętaj: filtr jest w garażu.')
         if not control:return dict(answer='Sterowanie Assist jest wyłączone dla tego profilu.')
     # Never send notes or shopping records to the control agent.
-    try:return dict(answer=pipeline('intent',text))
-    except Exception:return dict(answer='Brak potwierdzenia z Assist. Sprawdź stan przed ponowieniem.')
+    try:return dict(answer=pipeline('intent',text) if ctx is None else pipeline('intent',text,ctx))
+    except Exception:
+        if ctx is not None:ctx['end']=True
+        return dict(answer='Brak potwierdzenia z Assist. Sprawdź stan przed ponowieniem.')

@@ -22,6 +22,14 @@ class Voice {
  private final Handler h=new Handler(Looper.getMainLooper());
  private TextToSpeech t;
  private boolean ready;
+ private final Dialogue dialogue=new Dialogue();
+ private void finished(String key,boolean ok){
+  if(!dialogue.consume(key))return;
+  if(!ok){cancel();ui.update("Przerwano odczyt. Rozmowa zakończona.",false);return;}
+  int id=generation;
+  h.postDelayed(()->{if(id==generation)turn("voice",true);},380);
+ }
+ private String session;
  private volatile int generation;
  private volatile boolean recording;
  private static SharedPreferences prefs(Context c){return c.getSharedPreferences("settings",0);}
@@ -43,32 +51,62 @@ class Voice {
  Voice(Context context,View v){
   c=context;ui=v;
   t=new TextToSpeech(c.getApplicationContext(),r->h.post(()->{if(t!=null&&r==0){
+   t.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener(){
+    public void onStart(String key){}
+    public void onDone(String key){h.post(()->finished(key,true));}
+    public void onError(String key){h.post(()->finished(key,false));}
+    public void onStop(String key,boolean interrupted){onError(key);}
+   });
    ready=t.setLanguage(Locale.forLanguageTag("pl-PL"))>=0;
    t.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
   }}));
  }
- void cancel(){generation++;recording=false;if(t!=null)t.stop();}
+ void cancel(){generation++;dialogue.clear();session=null;recording=false;if(t!=null)t.stop();}
  void close(){cancel();if(t!=null)t.shutdown();t=null;}
- void run(String command){
-  cancel(); int id=generation;
+ void run(String command){cancel();turn(command,false);}
+ void converse(){cancel();session="start";turn("voice",true);}
+ private void turn(String command,boolean loop){
+  int id=++generation;
+  String token=loop?session:null;
   boolean mic=command.equals("voice");
   if(mic&&c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0){ui.update("Zezwól na mikrofon na telefonie.",false);return;}
   if(url(c).isEmpty()&&!command.equals("status")){ui.update("Skonfiguruj serwer na telefonie.",false);return;}
   ui.update(mic?"Słucham. Powiedz polecenie.":"Sprawdzam…",true);
   new Thread(()->{
-   String msg;
    try{
     byte[] audio=mic?capture(id):new byte[0];
     if(id!=generation)return;
     if(mic)h.post(()->{if(id==generation)ui.update("Rozpoznaję…",true);});
-    msg=url(c).isEmpty()?"Test lokalny. Synteza mowy działa. Brak połączenia z domem.":request(command,audio);
-   }catch(Exception e){msg=e instanceof NoSpeech?"Nie słyszę polecenia.":"Brak potwierdzenia. Sprawdź serwer, uprawnienia i sieć.";}
-   final String response=msg;
-   h.post(()->{if(id==generation){boolean said=ready&&t!=null&&t.speak(response,0,null,"answer")==0;ui.update(response+(said?"":" • Sprawdź głos PL"),false);}});
+    if(id!=generation)return;
+    if(loop){
+     JSONObject result=new JSONObject(exchange(c,command,audio,token));
+     String reply=result.getString("answer"),next=result.optString("session","");
+     h.post(()->answer(id,reply,next));
+    }else{
+     String reply=url(c).isEmpty()?"Test lokalny. Synteza mowy działa. Brak połączenia z domem.":request(command,audio);
+     h.post(()->answer(id,reply,""));
+    }
+   }catch(Exception e){
+    h.post(()->{if(id==generation){
+     cancel();
+     ui.update(e instanceof NoSpeech?"Nie słyszę polecenia. Koniec nasłuchu.":"Brak potwierdzenia. Sprawdź stan przed ponowieniem.",false);
+    }});
+   }
   }).start();
  }
+ private void answer(int id,String reply,String next){
+  if(id!=generation)return;
+  boolean again=next.matches("[a-f0-9]{32}");
+  session=again?next:null;
+  String key=again?dialogue.waitForSpeech():"answer";
+  boolean said=ready&&t!=null&&t.speak(reply,TextToSpeech.QUEUE_FLUSH,null,key)==TextToSpeech.SUCCESS;
+  if(!said){cancel();ui.update(reply+" • Sprawdź głos PL",false);return;}
+  ui.update(reply,again);
+  if(again)h.postDelayed(()->finished(key,false),90000);
+ }
  static class NoSpeech extends Exception{}
- byte[] capture(int id)throws Exception{
+ synchronized byte[] capture(int id)throws Exception{
+  if(id!=generation)throw new NoSpeech();
   AudioManager am=(AudioManager)c.getSystemService(Context.AUDIO_SERVICE);
   AudioFocusRequest focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
     .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
@@ -99,11 +137,15 @@ class Voice {
  }
  static class HttpFailure extends IOException {final int code;HttpFailure(int code){this.code=code;}}
  static String exchange(Context c,String command,byte[] audio)throws Exception{
+  return exchange(c,command,audio,null);
+ }
+ static String exchange(Context c,String command,byte[] audio,String turnToken)throws Exception{
   String origin,token; synchronized(Voice.class){SharedPreferences p=prefs(c);origin=url(c);
   Cipher a=Cipher.getInstance("AES/GCM/NoPadding");a.init(Cipher.DECRYPT_MODE,key(),new GCMParameterSpec(128,Base64.decode(p.getString("iv",""),2)));
   token=new String(a.doFinal(Base64.decode(p.getString("token",""),2)),"UTF-8");
   } HttpURLConnection conn=(HttpURLConnection)new URL(origin+"/"+command).openConnection();
   try{
+   if(turnToken!=null)conn.setRequestProperty("X-Jarvis-Session",turnToken);
    conn.setConnectTimeout(6000);conn.setReadTimeout(30000);conn.setInstanceFollowRedirects(false);
    conn.setRequestProperty("Authorization","Bearer "+token);conn.setRequestProperty("Content-Type","application/octet-stream");conn.setDoOutput(true);conn.setFixedLengthStreamingMode(audio.length);
    try(OutputStream os=conn.getOutputStream()){os.write(audio);}

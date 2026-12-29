@@ -151,3 +151,9 @@ Otwórz ołówek obok „Dodaj”. Przytrzymaj uchwyt z kropkami i przesuń sekc
 W „Dodaj” wybierz opłatę, podaj pierwszy termin od bieżącego miesiąca i kwotę. W polu „Powtarzaj” wybierz cykl co 1, 3, 6 lub 12 miesięcy. Jeśli w miesiącu brakuje danego dnia, termin przypada na ostatni dzień miesiąca. Opłacenie jednej raty nie kończy cyklu.
 
 Na Androidzie zaznacz przypomnienia i zezwól na powiadomienia. Telefon sprawdza termin od godziny 8 czasu polskiego na 3 dni i dzień przed terminem, w dniu płatności i codziennie po terminie do opłacenia. Harmonogram Androida i brak połączenia mogą opóźnić dostarczenie. Na pozostałych urządzeniach skonfiguruj przypomnienia osobno.
+
+### 2.4 • Rozmowa ciągła na telefonie
+
+Na sparowanym telefonie w zakładce Dom zaznacz „Rozmowa ciągła” i naciśnij „Rozmawiaj z JARVIS”. Po odpowiedzi poczekaj na „Słucham”. Powiedz „Dodaj do zakupów mleko”, następnie „I jeszcze chleb”. Po „Zapisz notatkę, basen” możesz powiedzieć „Dopisz do niej, we wtorek”. Assist dostaje identyfikator rozmowy do kolejnych pytań. Interpretacja kontekstu zależy od wybranego agenta. Wymagany jest profil z Ai do sterowania domem i działający polski głos Androida.
+
+Zakończ przyciskiem, słowami „Koniec rozmowy”, ciszą przez około 8 sekund lub opuszczając aplikację. Przerwanie nie cofa wysłanych poleceń. Nowa rozmowa zaczyna się bez poprzedniego kontekstu. Serwer przechowuje krótkotrwałe identyfikatory kontynuacji powiązane z telefonem i profilem. Wygasają po 150 sekundach i są sprzątane przy kolejnej rozmowie. Notatki i zakupy pozostają zapisane. Android Auto zachowuje tryb pojedynczych poleceń.

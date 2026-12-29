@@ -74,3 +74,48 @@ class Family(unittest.TestCase):
    self.assertIn('Brak potwierdzenia',self.say('Włącz światło'))
    self.say('Zapamiętaj')
    self.assertEqual(p.call_count,1)
+
+ def turn(self,text,key='start',i=0):
+  with patch.object(a,'pipeline',return_value=text) as p:
+   result=a.dialogue(self.db,self.h[i],b'pcm',key)
+   self.assertLessEqual(p.call_count,1)
+   return result
+ def test_continuation(self):
+  key=self.turn('Dodaj do zakupów chleb')['session']
+  self.assertNotIn('session',self.turn('I jeszcze ser',key,1))
+  next_key=self.turn('I jeszcze masło',key)['session']
+  self.assertNotIn('session',self.turn('I jeszcze mak',key))
+  self.assertEqual(self.say('lista zakupów',1),'chleb, masło')
+  key=self.turn('Zapisz notatkę: spotkanie',next_key)['session']
+  key=self.turn('Dopisz do niej: o piątej',key)['session']
+  self.assertIn('spotkanie. o piątej',self.say('moje notatki'))
+  self.assertNotIn('spotkanie',self.say('moje notatki',1))
+  self.assertNotIn('session',self.turn('Zakończ rozmowę.',key))
+  self.assertNotIn('session',self.turn('Dopisz do niej jeszcze',key))
+  self.assertIn('Nie mam',self.turn('Dopisz do niej jutro')['answer'])
+ def test_expiry(self):
+  key=self.turn('Dodaj do zakupów sól')['session']
+  with patch.object(a.time,'time',return_value=a.time.time()+151):
+   self.assertNotIn('session',self.turn('I jeszcze ser',key))
+  self.assertEqual(self.say('lista zakupów'),'sól')
+ def test_assist_thread(self):
+  a.admin(self.db,dict(op='controlProfile',profile=1,allow=True))
+  calls=[]
+  def run(stage,data,ctx=None):
+   if stage=='stt':return 'A w kuchni?'
+   calls.append(ctx.get('assist'))
+   ctx['assist']='cid'
+   return 'OK'
+  with patch.object(a,'pipeline',side_effect=run):
+   key=a.dialogue(self.db,self.h[0],b'a','start')['session']
+   a.dialogue(self.db,self.h[0],b'b',key)
+   a.dialogue(self.db,self.h[0],b'c','start')
+  self.assertEqual(calls,[None,'cid',None])
+ def test_ws_context(self):
+  sock=MagicMock()
+  sock.recv.side_effect=map(json.dumps,[dict(type='auth_required'),dict(type='auth_ok'),dict(event=dict(type='run-start',data=dict(conversation_id='new'))),dict(event=dict(type='intent-end',data=dict(intent_output={'response':{'speech':{'plain':{'speech':'OK'}}}})))])
+  ctx={'assist':'old'}
+  with patch.dict(a.os.environ,SUPERVISOR_TOKEN='test'),patch.object(a.websocket,'create_connection',return_value=sock):
+   self.assertEqual(a.pipeline('intent','test',ctx),'OK')
+  self.assertEqual(ctx['assist'],'new')
+  self.assertEqual(json.loads(sock.send.call_args.args[0])['conversation_id'],'old')

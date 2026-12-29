@@ -8,7 +8,7 @@
 <button onclick="go('reports');$('history').open=true;$('history').scrollIntoView()">Historia wpisów</button><button hidden id="phonePanel" onclick="native.panelHome()">Telefon i sterowanie głosem</button><button hidden id="diagnostics" onclick="native.diagnostics()">Diagnostyka telefonu</button><div id="toneRow"><span>Motyw</span><div id="tones"><button data-tone="obsidian" onclick="tone('obsidian')">Obsydian</button><button data-tone="linen" onclick="tone('linen')">Świt</button></div></div><small>JARVIS Home · 2.2.0</small></section>
 <p id="err" role="alert"></p>
 <div id="overview"><div id="sky"><svg id="orb" aria-hidden="true" viewBox="-56 -56 112 112" fill="none" stroke="currentColor"><circle r="49" opacity=".22" stroke-dasharray="1 3.05" stroke-width="4"/><circle r="41" opacity=".3"/><circle r="41" stroke-width="2" stroke-linecap="round" stroke-dasharray="50 12 4 25 86 82"/><circle r="32" opacity=".35"/><circle r="25" stroke-dasharray="67 12" stroke-width="1.3"/><circle r="16" stroke="none" fill="currentColor" opacity=".11"/><circle r="7" stroke-width="2"/><circle r="3" fill="currentColor"/><circle cx="-24" cy="-33" r="3" fill="currentColor"/></svg><div id="welcome"><div id="today"></div><h2 id="hello">JARVIS</h2><div id="homeState">Łączenie z domem…</div></div><button hidden id="customize" onclick="designer.open()">Dostosuj</button></div>
-<div id="personalBar" hidden><button onclick="voiceTap()" id="talkBtn"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg><span><strong id="talkLabel">Rozmawiaj z JARVIS</strong><small id="talkHint">Dom · Notatki · Zakupy</small></span></button><button onclick="familyOpen('note')">Pamięć</button><button onclick="familyOpen('shop')">Zakupy</button></div><div hidden id="replyBox" role="status"></div><div id="stats">
+<div id="personalBar" hidden><button onclick="voiceTap()" id="talkBtn"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg><span><strong id="talkLabel">Rozmawiaj z JARVIS</strong><small id="talkHint">Dom · Notatki · Zakupy</small></span></button><label id="loopLine" hidden><input type="checkbox" id="loopTalk" checked>Rozmowa ciągła</label><button onclick="familyOpen('note')">Pamięć</button><button onclick="familyOpen('shop')">Zakupy</button></div><div hidden id="replyBox" role="status"></div><div id="stats">
 <div id="tempStat"><small>Temperatura</small><b id="inside">—</b><span id="outside">—</span></div>
 <div id="pvStat"><small>Fotowoltaika</small><b id="pv">—</b><span id="daily">—</span></div>
 <div><small>Otwarte opłaty</small><b id="total">—</b><div id="count"></div></div>
@@ -794,6 +794,7 @@ const tabs=[
 let view='home',pinned=new Set(),available=[],tilesTurn=0
 let calMonth=localDay().slice(0,7),selectedDay=''
 function go(v){
+ if(v!=='home'&&native?.endTalk&&document.body.classList.contains('hearing'))native.endTalk()
  view=v;document.body.dataset.view=v;placeBlocks()
  $('tabTitle').textContent=tabs.find(x=>x[0]===v)[1]
  for(const b of $('dock').children)b.setAttribute('aria-current',b.dataset.page===v?'page':'false')
@@ -1814,6 +1815,8 @@ body.silk{--bg:#101819;--card:#182324;--ink:#f3f6f3;--muted:#a3b3b0;--soft:#1a26
 #personalBar button,#familyTabs button{border-radius:24px;min-height:44px;background:var(--soft);border:none;flex:1;padding:8px 10px}
 #personalBar #talkBtn,#familyTabs .chosen{background:var(--aqua);color:var(--inverted)}
 #personalBar #talkBtn{display:flex;align-items:center;justify-content:center;gap:15px;flex:0 0 100%;min-height:84px;text-align:left;border-radius:22px;padding:14px;letter-spacing:normal}
+#loopLine:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;flex-basis:100%;margin:0;min-height:36px;font-size:14px;color:var(--ink)}
+#loopLine input{width:18px;height:18px;margin:0;accent-color:var(--aqua)}
 #talkBtn strong,#talkBtn small{display:block;color:inherit;text-transform:none;letter-spacing:normal}
 #talkBtn strong{font-size:clamp(16px,4.6vw,20px);font-weight:600}
 #talkBtn small{margin-top:5px;font-size:13px;opacity:.88}
@@ -1852,11 +1855,22 @@ if(native&&native.speak){
  orb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();voiceTap()}}
  $('question').placeholder='Polecenie dla Ai…'
 }else if(native)$('openFamily').hidden=true
-function voiceTap(){native.speak()}
+if(native?.converse){
+ $('loopLine').hidden=false
+ try{$('loopTalk').checked=localStorage.jarvisLoop!=='off'}catch{}
+ $('loopTalk').onchange=()=>{try{localStorage.jarvisLoop=$('loopTalk').checked?'on':'off'}catch{}}
+ new MutationObserver(()=>{if(document.querySelector('dialog[open]')&&document.body.classList.contains('hearing'))native.endTalk()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']})
+}
+function voiceTap(){
+ if(native.converse&&$('loopTalk').checked)native.converse()
+ else native.speak()
+}
 function voiceResult(msg,busy){
  $('replyBox').hidden=false;$('replyBox').textContent=msg
- $('talkLabel').textContent=busy?'Przerwij':'Rozmawiaj z JARVIS'
- $('talkHint').textContent=busy?(msg.startsWith('Słucham')?'Słucham…':'Rozpoznaję…'):'Dom · Notatki · Zakupy'
+ const loop=native.converse&&$('loopTalk').checked
+ $('loopTalk').disabled=busy
+ $('talkLabel').textContent=busy?(loop?'Zakończ rozmowę':'Przerwij'):'Rozmawiaj z JARVIS'
+ $('talkHint').textContent=busy?(msg.startsWith('Słucham')?'Słucham…':msg==='Rozpoznaję…'?msg:'Odpowiadam…'):'Dom · Notatki · Zakupy'
  document.body.classList.toggle('hearing',busy)
  if(!busy&&$('familyDialog').open)familyLoad()
 }
